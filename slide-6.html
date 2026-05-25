@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Protecting Daemon Access · TLS &amp; SSH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-6 .sec-heading { font-size: 40px; margin-bottom: 5px; }
+#slide-6 .sec-desc    { margin-bottom: 10px; font-size: 12.5px; }
+
+.s6-body {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 5px;
+}
+
+/* ── Column cards ── */
+.s6-col {
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surf); padding: 14px 16px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(14px);
+}
+.s6-col::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.s6-tls::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.s6-ssh::before { background: linear-gradient(90deg, var(--green), var(--cyan)); }
+
+#slide-6.active .s6-col:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
+#slide-6.active .s6-col:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.32s, transform 0.45s 0.32s; }
+
+/* ── Column header ── */
+.col-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 9px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 4px; border: 1px solid;
+  margin-bottom: 5px; align-self: flex-start; flex-shrink: 0;
+}
+.badge-blue  { color: var(--blue);  background: var(--blue-dim2); border-color: rgba(37,99,235,0.3); }
+.badge-green { color: var(--green); background: var(--green-dim); border-color: rgba(5,150,105,0.3); }
+
+.col-title {
+  font-size: 15px; font-weight: 800; color: var(--text);
+  line-height: 1.2; margin-bottom: 3px; flex-shrink: 0;
+}
+.col-sub {
+  font-size: 10.5px; color: var(--text2); line-height: 1.5;
+  margin-bottom: 9px; flex-shrink: 0;
+}
+.col-sub strong { color: var(--text); font-weight: 700; }
+
+/* ── Steps ── */
+.steps { display: flex; flex-direction: column; gap: 7px; flex: 1; overflow: hidden; }
+
+.step {
+  flex-shrink: 0;
+  background: var(--surf2); border: 1px solid var(--border2);
+  border-radius: 7px; padding: 8px 11px;
+}
+.step-head {
+  display: flex; align-items: center; gap: 7px; margin-bottom: 4px;
+}
+.step-num {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 800;
+  padding: 1px 7px; border-radius: 3px; border: 1px solid; flex-shrink: 0;
+}
+.sn-blue  { color: var(--blue);  background: var(--blue-dim2); border-color: rgba(37,99,235,0.3); }
+.sn-green { color: var(--green); background: var(--green-dim); border-color: rgba(5,150,105,0.3); }
+.step-title { font-size: 11px; font-weight: 800; color: var(--text); }
+
+/* ── Code blocks ── */
+.cmd {
+  background: #1a2333; border: 1px solid var(--border2);
+  border-radius: 5px; padding: 6px 10px; margin-top: 4px;
+  font-family: var(--mono); font-size: 9px; color: var(--cyan);
+  line-height: 1.75; white-space: pre; overflow-x: hidden;
+}
+.c-dim    { color: #4b6080; }
+.c-key    { color: var(--orange); }
+.c-val    { color: #86efac; }
+.c-flag   { color: var(--cyan); }
+.c-port   { color: var(--red-b); font-weight: 700; }
+
+.step-note {
+  font-size: 10px; color: var(--text2); line-height: 1.5; margin-top: 4px;
+}
+.step-note strong { color: var(--text); font-weight: 700; }
+.step-note code {
+  font-family: var(--mono); font-size: 9px;
+  background: var(--surf); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── Section divider ── */
+.s-div { height: 1px; background: var(--border2); margin: 7px 0; flex-shrink: 0; }
+
+/* ── Mode table ── */
+.mode-table { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.mode-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 10px; line-height: 1.5;
+}
+.mode-flag {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 700;
+  padding: 1px 6px; border-radius: 3px; white-space: nowrap; flex-shrink: 0;
+  border: 1px solid;
+}
+.mf-blue   { color: var(--blue);  background: var(--blue-dim2); border-color: rgba(37,99,235,0.28); }
+.mf-cyan   { color: var(--cyan);  background: var(--cyan-dim);  border-color: rgba(8,145,178,0.28); }
+.mode-desc { color: var(--text2); }
+.mode-desc strong { color: var(--text); font-weight: 700; }
+
+/* ── Warning callout ── */
+.warn-bar {
+  flex-shrink: 0; margin-top: auto; padding-top: 8px;
+  background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.28);
+  border-left: 3px solid var(--orange);
+  border-radius: 0 7px 7px 0; padding: 8px 13px;
+}
+.wb-label {
+  font-family: var(--mono); font-size: 8px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange); margin-bottom: 3px;
+}
+.wb-text { font-size: 10.5px; color: var(--text2); line-height: 1.5; }
+.wb-text strong { color: var(--orange); font-weight: 700; }
+
+/* ── VS divider badge ── */
+.vs-block {
+  flex-shrink: 0; margin-bottom: 9px;
+  background: var(--surf2); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 7px 12px;
+  font-size: 10.5px; color: var(--text2); line-height: 1.55;
+}
+.vs-block strong { color: var(--text); font-weight: 700; }
+.vs-block code {
+  font-family: var(--mono); font-size: 9px;
+  background: var(--surf); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── SSH advantage pills ── */
+.adv-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.adv-item {
+  display: flex; align-items: flex-start; gap: 6px;
+  font-size: 10.5px; color: var(--text2); line-height: 1.5;
+}
+.adv-item::before { content: '✓'; color: var(--green); font-family: var(--mono); font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+.adv-item strong { color: var(--text); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-6">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">02 · Protecting Docker Daemon Access · TLS &amp; SSH</div>
+    <div class="s-idx">06 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:10px;">
+    <div class="sec-label">Criterion 1 · Modern BCP · API Authentication</div>
+    <div class="sec-heading">Daemon Access <span class="hl-cyan">Protection</span></div>
+    <div class="sec-desc">
+      Port <code style="font-family:var(--mono);font-size:11px;background:var(--surf2);padding:1px 5px;border-radius:3px;color:var(--red-b);border:1px solid var(--border2)">2375</code> must <strong>never</strong> be exposed. Docker provides two hardened alternatives — mutual TLS for fine-grained certificate control, and SSH for zero-config reuse of existing infrastructure.
+      Also docker container must talk to each other using docker netwrok, connect ot the deamon only the necessary one solo un container di gestione deve essere connesso al docker deamon sennò ha i lcontrollo totale
+    </div>
+
+    <div class="s6-body">
+
+      <!-- ── LEFT: TLS/HTTPS ── -->
+      <div class="s6-col s6-tls">
+        <span class="col-badge badge-blue">Option A · mTLS</span>
+        <div class="col-title">Protect with HTTPS &amp; Certificate Auth</div>
+        <div class="col-sub">Both daemon and client authenticate via a private CA — <strong>mutual TLS</strong>. Use port <strong style="color:var(--cyan)">2376</strong>.</div>
+
+        <div class="steps">
+
+          <div class="step">
+            <div class="step-head"><span class="step-num sn-blue">STEP 1</span><span class="step-title">Generate CA</span></div>
+            <div class="cmd"><span class="c-dim"># Create private CA key + self-signed cert</span>
+<span class="c-key">openssl</span> genrsa -aes256 -out <span class="c-val">ca-key.pem</span> 4096
+<span class="c-key">openssl</span> req -new -x509 -days 365 -key <span class="c-val">ca-key.pem</span> -sha256 -out <span class="c-val">ca.pem</span></div>
+          </div>
+
+          <div class="step">
+            <div class="step-head"><span class="step-num sn-blue">STEP 2</span><span class="step-title">Server Certificate</span></div>
+            <div class="cmd"><span class="c-key">openssl</span> genrsa -out <span class="c-val">server-key.pem</span> 4096
+<span class="c-key">openssl</span> req -subj <span class="c-val">"/CN=$HOST"</span> -sha256 -new -key <span class="c-val">server-key.pem</span> -out server.csr
+<span class="c-dim"># Add SAN (required) then sign with CA</span>
+<span class="c-key">echo</span> <span class="c-val">"subjectAltName=DNS:$HOST,IP:127.0.0.1"</span> >> extfile.cnf
+<span class="c-key">openssl</span> x509 -req -days 365 -sha256 -in server.csr \
+  -CA <span class="c-val">ca.pem</span> -CAkey <span class="c-val">ca-key.pem</span> -out <span class="c-val">server-cert.pem</span> -extfile extfile.cnf</div>
+          </div>
+
+          <div class="step">
+            <div class="step-head"><span class="step-num sn-blue">STEP 3</span><span class="step-title">Client Certificate</span></div>
+            <div class="cmd"><span class="c-key">openssl</span> genrsa -out <span class="c-val">key.pem</span> 4096
+<span class="c-key">openssl</span> req -subj <span class="c-val">'/CN=client'</span> -new -key <span class="c-val">key.pem</span> -out client.csr
+<span class="c-key">echo</span> <span class="c-val">"extendedKeyUsage=clientAuth"</span> > extfile-client.cnf
+<span class="c-key">openssl</span> x509 -req -days 365 -sha256 -in client.csr \
+  -CA <span class="c-val">ca.pem</span> -CAkey <span class="c-val">ca-key.pem</span> -out <span class="c-val">cert.pem</span> -extfile extfile-client.cnf
+<span class="c-key">chmod</span> 0400 ca-key.pem key.pem server-key.pem  <span class="c-dim"># private keys: read-only</span></div>
+          </div>
+
+          <div class="step">
+            <div class="step-head"><span class="step-num sn-blue">STEP 4</span><span class="step-title">Start Daemon &amp; Connect</span></div>
+            <div class="cmd"><span class="c-dim"># Daemon</span>
+<span class="c-key">dockerd</span> --tlsverify \
+  --tlscacert=<span class="c-val">ca.pem</span> --tlscert=<span class="c-val">server-cert.pem</span> --tlskey=<span class="c-val">server-key.pem</span> \
+  -H=0.0.0.0:<span class="c-port">2376</span>
+<span class="c-dim"># Client (or set DOCKER_HOST + DOCKER_TLS_VERIFY=1)</span>
+<span class="c-key">docker</span> --tlsverify --tlscacert=<span class="c-val">ca.pem</span> \
+  --tlscert=<span class="c-val">cert.pem</span> --tlskey=<span class="c-val">key.pem</span> \
+  -H=$HOST:<span class="c-port">2376</span> version</div>
+
+            <div class="mode-table">
+              <div class="mode-row">
+                <span class="mode-flag mf-blue">--tls</span>
+                <span class="mode-desc">Server-only auth — client not verified</span>
+              </div>
+              <div class="mode-row">
+                <span class="mode-flag mf-cyan">--tlsverify</span>
+                <span class="mode-desc"><strong>Mutual TLS</strong> — both sides authenticate (recommended)</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── RIGHT: SSH ── -->
+      <div class="s6-col s6-ssh">
+        <span class="col-badge badge-green">Option B · SSH</span>
+        <div class="col-title">Protect with SSH — Zero Cert Overhead</div>
+        <div class="col-sub">Reuses existing SSH keys and infrastructure. <strong>No certificates, no CA</strong>, no open TCP port.</div>
+
+        <div class="vs-block">
+          SSH tunnels the Docker socket over an encrypted channel. The daemon stays bound to <code>unix:///var/run/docker.sock</code> — <strong>no TCP exposure at all</strong>. Authentication is handled entirely by SSH.
+        </div>
+
+        <div class="steps">
+
+          <div class="step">
+            <div class="step-head"><span class="step-num sn-green">METHOD A</span><span class="step-title">One-off via DOCKER_HOST</span></div>
+            <div class="cmd"><span class="c-key">export</span> DOCKER_HOST=<span class="c-val">ssh://docker-user@host1.example.com</span>
+<span class="c-key">docker</span> ps   <span class="c-dim"># tunnels through SSH automatically</span></div>
+          </div>
+
+          <div class="step">
+            <div class="step-head"><span class="step-num sn-green">METHOD B</span><span class="step-title">Persistent Context (recommended)</span></div>
+            <div class="cmd"><span class="c-key">docker</span> context create \
+  --docker <span class="c-val">host=ssh://user@host1.example.com</span> \
+  --description <span class="c-val">"Production engine"</span> prod-ctx
+
+<span class="c-key">docker</span> context use prod-ctx
+<span class="c-key">docker</span> ps   <span class="c-dim"># now targets the remote daemon</span></div>
+            <div class="step-note">Use <code>~/.ssh/config</code> with <code>ControlMaster auto</code> + <code>ControlPersist yes</code> to multiplex connections and avoid per-command SSH handshakes.</div>
+          </div>
+
+          <div class="step">
+            <div class="step-head"><span class="step-num sn-green">ADVANTAGES</span><span class="step-title">Why choose SSH</span></div>
+            <div class="adv-list">
+              <div class="adv-item"><strong>No PKI overhead</strong> — no CA, no cert rotation, no expiry management.</div>
+              <div class="adv-item"><strong>No open port</strong> — daemon never exposes TCP; zero network attack surface.</div>
+              <div class="adv-item"><strong>Existing infrastructure</strong> — leverages SSH key management already in place.</div>
+              <div class="adv-item"><strong>Audit trail</strong> — every connection logged by sshd with user identity.</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="s-div"></div>
+
+        <div class="warn-bar">
+          <div class="wb-label">Critical Warning</div>
+          <div class="wb-text">Certificate-authenticated clients have <strong>root-equivalent access</strong> to the host. Guard <code style="font-family:var(--mono);font-size:9px">ca-key.pem</code>, <code style="font-family:var(--mono);font-size:9px">key.pem</code>, and <code style="font-family:var(--mono);font-size:9px">server-key.pem</code> as you would a root password. Never bundle them into images or commit to git.</div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">docs.docker.com/engine/security/protect-access · mTLS port 2376 · SSH tunneling · docker context</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n on" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 5;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

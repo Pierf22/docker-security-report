@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Automated Governance — Trivy &amp; Falco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-mitig-runtime .sec-heading { font-size: 42px; margin-bottom: 6px; }
+#slide-mitig-runtime .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+
+.smr-body {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 15px 17px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.ib-green::before { background: var(--green); }
+.ib-blue::before  { background: var(--blue); }
+
+#slide-mitig-runtime.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-mitig-runtime.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label  { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px; }
+.lb-green  { color: var(--green); }
+.lb-blue   { color: var(--blue); }
+.ib-title  { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
+.ib-body   { font-size: 11.5px; color: var(--text2); line-height: 1.65; margin-bottom: 8px; }
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 5px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.sec-divider { height: 1px; background: var(--border2); margin: 7px 0; }
+
+.sub-heading {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  margin: 7px 0 5px; padding-top: 7px; border-top: 1px solid;
+}
+.sh-green { color: var(--green); border-top-color: rgba(5,150,105,0.22); }
+.sh-blue  { color: var(--blue);  border-top-color: rgba(37,99,235,0.22); }
+
+.bullet-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+.bullet-item { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: var(--text2); line-height: 1.55; }
+.b-green::before { content: '▸'; color: var(--green); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.b-blue::before  { content: '▸'; color: var(--blue);  font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item strong { color: var(--text); font-weight: 700; }
+.bullet-item code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* CI pipeline flow */
+.pipeline-flow { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+.pf-step {
+  display: flex; align-items: center; gap: 9px;
+  padding: 6px 10px; border-radius: 6px; border: 1px solid;
+}
+.pfs-build { background: var(--surf2);    border-color: var(--border2); }
+.pfs-scan  { background: var(--green-dim); border-color: rgba(5,150,105,0.22); }
+.pfs-gate  { background: rgba(5,150,105,0.12); border-color: rgba(5,150,105,0.3); }
+.pfs-push  { background: var(--blue-dim2); border-color: rgba(37,99,235,0.22); }
+.pf-icon   { font-size: 14px; flex-shrink: 0; }
+.pf-text   { font-size: 11px; color: var(--text2); line-height: 1.4; }
+.pf-text strong { color: var(--text); font-weight: 700; }
+.pf-text code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+.pf-arr { text-align: center; color: var(--text3); font-size: 11px; padding: 0 10px; }
+
+/* code block */
+.code-block {
+  background: var(--surf2); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 8px 11px; margin-bottom: 7px;
+  font-family: var(--mono); font-size: 9.5px; color: var(--text2); line-height: 1.75;
+}
+.cb-label { font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 5px; }
+.cb-green { color: var(--green); }
+.cb-blue  { color: var(--blue); }
+.c-green  { color: var(--green); }
+.c-cyan   { color: var(--cyan); }
+.c-blue   { color: var(--blue); }
+.c-orange { color: var(--orange); }
+.c-dim    { color: var(--text3); }
+.c-red    { color: var(--red-b); }
+
+/* falco rule block */
+.falco-rule {
+  background: var(--surf2); border: 1px solid var(--border2);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 6px 6px 0; padding: 7px 10px; margin-bottom: 5px;
+  font-family: var(--mono); font-size: 9px; line-height: 1.7;
+}
+.fr-label {
+  font-size: 8.5px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--blue); margin-bottom: 4px;
+}
+.fr-output {
+  background: rgba(225,29,72,0.07); border: 1px solid rgba(225,29,72,0.18);
+  border-radius: 5px; padding: 6px 9px; margin-bottom: 5px;
+  font-family: var(--mono); font-size: 9px; color: var(--red-b); line-height: 1.65;
+}
+.fr-out-label {
+  font-size: 8.5px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--orange); margin-bottom: 3px;
+}
+
+/* capability chip */
+.cap-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+.cap-chip {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  padding: 2px 7px; border-radius: 3px; border: 1px solid;
+}
+.cc-green { background: var(--green-dim); border-color: rgba(5,150,105,0.22); color: var(--green); }
+.cc-blue  { background: var(--blue-dim2); border-color: rgba(37,99,235,0.22); color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-mitig-runtime">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">05 · Topic 5 — Automated Governance (Trivy Static Scanning &amp; Falco Runtime Protection)</div>
+    <div class="s-idx">13 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:14px;">
+    <div class="sec-label">Criterion 5 · Automated Governance — Continuous Static &amp; Behavioral Telemetry Validation</div>
+    <div class="sec-heading">Trivy Static Scanning &amp; <span class="hl-cyan">Falco Runtime Protection</span></div>
+    <div class="sec-desc">
+      Move from a static compliance model to <strong>continuous, real-time behavioral telemetry validation</strong>. Trivy gates every build before registry publication; Falco intercepts raw syscalls at the kernel layer and fires immediate alerts when behavioral anomalies emerge inside running containers.
+    </div>
+
+    <div class="smr-body">
+
+      <!-- LEFT: Aqua Security Trivy -->
+      <div class="info-block ib-green">
+        <div class="ib-label lb-green">Aqua Security Trivy · Shift-Left · SBOM · CVE Correlation · Dockerfile Lint · CI Gate</div>
+        <div class="ib-title">Static Governance — Aqua Security Trivy</div>
+
+        <div class="ib-body">
+          A comprehensive <strong>shift-left vulnerability scanner</strong> built natively into CI/CD build gates. Trivy performs static inspection of every target container layer before the image is published to any registry, catching CVEs and misconfigurations at the earliest possible point.
+        </div>
+
+        <div class="sub-heading sh-green">Trivy Capabilities</div>
+        <div class="cap-chips">
+          <span class="cap-chip cc-green">SBOM generation</span>
+          <span class="cap-chip cc-green">CVE correlation</span>
+          <span class="cap-chip cc-green">Dockerfile lint</span>
+          <span class="cap-chip cc-green">CI/CD gate</span>
+          <span class="cap-chip cc-green">Secret detection</span>
+        </div>
+
+        <div class="bullet-list">
+          <div class="bullet-item b-green"><strong>SBOM generation:</strong> Static inspection of all Overlay2 layers to build a complete Software Bill of Materials — inventories every OS package, library, and binary, including transitive dependencies invisible in the Dockerfile.</div>
+          <div class="bullet-item b-green"><strong>CVE correlation:</strong> Each SBOM component is mapped against live CVE feeds (NVD, OSV, GitHub Advisory) with CVSS severity, fix availability, and affected version range.</div>
+          <div class="bullet-item b-green"><strong>Dockerfile linting:</strong> Detects security misconfigurations including <code>--privileged</code> flags, hardcoded secrets in <code>ENV</code> instructions, running as root, and missing <code>USER</code> directives.</div>
+        </div>
+
+        <div class="sub-heading sh-green">CI/CD Pipeline Gate</div>
+        <div class="pipeline-flow">
+          <div class="pf-step pfs-build">
+            <span class="pf-icon">🔨</span>
+            <span class="pf-text"><strong>docker build</strong> -t myapp:dev .</span>
+          </div>
+          <div class="pf-arr">↓</div>
+          <div class="pf-step pfs-scan">
+            <span class="pf-icon">🔍</span>
+            <span class="pf-text"><strong>trivy image</strong> --exit-code 1 --severity CRITICAL,HIGH myapp:dev</span>
+          </div>
+          <div class="pf-arr">↓ pass only</div>
+          <div class="pf-step pfs-push">
+            <span class="pf-icon">📤</span>
+            <span class="pf-text"><strong>docker push</strong> registry/myapp:prod — only clean images reach production</span>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="cb-label cb-green">trivy image — SBOM + CVE Gate Command</div>
+          <span class="c-green">trivy</span> image \<br/>
+          &nbsp;&nbsp;<span class="c-cyan">--exit-code 1</span> \<span class="c-dim">          # fail pipeline on CVE</span><br/>
+          &nbsp;&nbsp;<span class="c-cyan">--severity</span> CRITICAL,HIGH \<br/>
+          &nbsp;&nbsp;<span class="c-cyan">--format</span> sarif \<span class="c-dim">          # SARIF output for GitHub</span><br/>
+          &nbsp;&nbsp;myapp:dev
+        </div>
+      </div>
+
+      <!-- RIGHT: Sysdig Falco -->
+      <div class="info-block ib-blue">
+        <div class="ib-label lb-blue">Sysdig Falco · eBPF Telemetry · Behavioral Rules · Real-Time Alerts · Cloud-Native Runtime</div>
+        <div class="ib-title">Runtime Behavioral Governance — Sysdig Falco</div>
+
+        <div class="ib-body">
+          The de facto cloud-native runtime security solution. Falco leverages <strong>low-overhead eBPF programs</strong> or kernel modules to intercept raw system calls directly at the kernel layer — evaluating every container action against a real-time rule engine without modifying workloads.
+        </div>
+
+        <div class="sub-heading sh-blue">eBPF Architecture — Kernel-Space Telemetry</div>
+        <div class="bullet-list">
+          <div class="bullet-item b-blue"><strong>Interception point:</strong> eBPF probes attach at the kernel syscall interface — every <code>execve</code>, <code>open</code>, <code>connect</code>, and <code>clone</code> call from every container is captured with zero sampling and sub-microsecond latency overhead.</div>
+          <div class="bullet-item b-blue"><strong>Rule evaluation:</strong> Captured events are passed through a real-time Falco rule engine. Rules combine process metadata, container identity, file paths, and network connections into behavioral signatures.</div>
+        </div>
+
+        <div class="sub-heading sh-blue">Behavioral Rule Examples &amp; Alert Output</div>
+
+        <div class="falco-rule">
+          <div class="fr-label">Rule 1 — Shell Spawned Inside Web Application Container</div>
+          <span class="c-blue">rule:</span> Shell spawned in container<br/>
+          <span class="c-blue">condition:</span> spawned_process <span class="c-dim">and</span> container<br/>
+          &nbsp;&nbsp;<span class="c-dim">and</span> proc.name <span class="c-dim">in</span> (bash, sh, zsh)<br/>
+          &nbsp;&nbsp;<span class="c-dim">and</span> container.image.repository = <span class="c-orange">"nginx"</span><br/>
+          <span class="c-blue">priority:</span> <span class="c-red">WARNING</span>
+        </div>
+        <div class="fr-output">
+          <div class="fr-out-label">Alert Output</div>
+          2026-05-24T09:14:32 <span style="color:var(--orange)">WARNING</span> Shell spawned in container<br/>
+          &nbsp;&nbsp;user=www-data container=nginx-frontend<br/>
+          &nbsp;&nbsp;shell=<span style="color:var(--red-b)">bash</span> parent=nginx cmdline=bash -i
+        </div>
+
+        <div class="falco-rule">
+          <div class="fr-label">Rule 2 — Sensitive File Read (/etc/shadow)</div>
+          <span class="c-blue">rule:</span> Read sensitive file<br/>
+          <span class="c-blue">condition:</span> open_read <span class="c-dim">and</span> container<br/>
+          &nbsp;&nbsp;<span class="c-dim">and</span> fd.name <span class="c-dim">in</span> (/etc/shadow, /etc/passwd)<br/>
+          <span class="c-blue">priority:</span> <span class="c-red">CRITICAL</span>
+        </div>
+
+        <div class="falco-rule">
+          <div class="fr-label">Rule 3 — Binary File Modification (Post-Exploit Persistence)</div>
+          <span class="c-blue">rule:</span> Write below binary dir<br/>
+          <span class="c-blue">condition:</span> open_write <span class="c-dim">and</span> container<br/>
+          &nbsp;&nbsp;<span class="c-dim">and</span> fd.directory <span class="c-dim">in</span> (/usr/bin, /usr/sbin)<br/>
+          <span class="c-blue">priority:</span> <span class="c-red">ERROR</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">Aqua Security Trivy · Sysdig Falco · eBPF Syscall Interception · SBOM · CVE Correlation · Behavioral Rule Engine</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n on" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 12;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

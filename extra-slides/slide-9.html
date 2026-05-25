@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Container Privilege Vulnerabilities — CWE Taxonomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-9 .sec-heading { font-size: 44px; margin-bottom: 6px; }
+#slide-9 .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+
+.slide-nums { gap: 4px; }
+.slide-nums .n { font-size: 9px; padding: 1px 4px; }
+
+.s9-body {
+  display: grid; grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr; gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 15px 17px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.ib-blue::before { background: var(--blue); }
+.ib-red::before  { background: var(--red); }
+
+#slide-9.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-9.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px; }
+.lb-blue { color: var(--blue); }
+.lb-red  { color: var(--red-b); }
+.ib-title { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
+.ib-body  { font-size: 11.5px; color: var(--text2); line-height: 1.65; margin-bottom: 8px; }
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 5px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* CWE blocks */
+.cwe-block { margin-bottom: 9px; }
+.cwe-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.cwe-id {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  background: var(--red-dim2); color: var(--red-b);
+  border: 1px solid rgba(225,29,72,0.28); border-radius: 4px; padding: 2px 8px; flex-shrink: 0;
+}
+.cwe-name { font-size: 13px; font-weight: 800; color: var(--text); }
+.cwe-def {
+  font-size: 10.5px; color: var(--text3); font-style: italic;
+  line-height: 1.5; margin-bottom: 5px; padding: 5px 9px;
+  background: var(--surf2); border-left: 2px solid var(--blue); border-radius: 0 4px 4px 0;
+}
+
+/* bullet lists */
+.bullet-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+.bullet-item { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: var(--text2); line-height: 1.55; }
+.bullet-item.b-blue::before   { content: '▸'; color: var(--blue);   font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item.b-red::before    { content: '▸'; color: var(--red-b);  font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item.b-orange::before { content: '▸'; color: var(--orange); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item strong { color: var(--text); font-weight: 700; }
+.bullet-item code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* amplification matrix */
+.amp-matrix { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.amp-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 9px; border-radius: 5px; border: 1px solid;
+}
+.amp-base    { background: var(--blue-dim);   border-color: rgba(37,99,235,0.20); }
+.amp-medium  { background: var(--orange-dim); border-color: rgba(217,119,6,0.22); }
+.amp-high    { background: var(--red-dim2);   border-color: rgba(225,29,72,0.28); }
+.amp-risk {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  flex-shrink: 0; min-width: 44px; text-align: center;
+  padding: 2px 5px; border-radius: 3px; border: 1px solid;
+}
+.ar-low  { background: var(--blue-dim2);  color: var(--blue);   border-color: rgba(37,99,235,0.22); }
+.ar-med  { background: var(--orange-dim); color: var(--orange); border-color: rgba(217,119,6,0.22); }
+.ar-high { background: var(--red-dim2);   color: var(--red-b);  border-color: rgba(225,29,72,0.28); }
+.amp-desc { font-size: 10.5px; color: var(--text2); line-height: 1.4; flex: 1; }
+.amp-desc strong { color: var(--text); font-weight: 700; }
+.amp-desc code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* CVSS banner */
+.cvss-banner {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.28);
+  border-radius: 7px; padding: 8px 12px; margin-bottom: 10px;
+}
+.cvss-score-num { font-family: var(--font-disp); font-size: 44px; line-height: 1; color: var(--red-b); flex-shrink: 0; }
+.cvss-right { display: flex; flex-direction: column; gap: 3px; }
+.cvss-sev   { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--red-b); letter-spacing: 0.12em; }
+.cvss-vector { font-family: var(--mono); font-size: 9px; color: var(--text3); letter-spacing: 0.04em; line-height: 1.4; }
+.cvss-meta  { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.cm-pill {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
+  padding: 2px 6px; border-radius: 3px; border: 1px solid;
+}
+.cm-red  { background: var(--red-dim2);   color: var(--red-b); border-color: rgba(225,29,72,0.24); }
+.cm-gray { background: var(--surf2);      color: var(--text2); border-color: var(--border2); }
+
+/* tech-list */
+.tech-list { display: flex; flex-direction: column; gap: 0; margin-bottom: 8px; }
+.tech-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 11.5px; }
+.tech-item:first-child { border-top: none; padding-top: 0; }
+.ti-key { font-family: var(--mono); font-size: 9.5px; font-weight: 700; flex-shrink: 0; min-width: 80px; color: var(--text); padding-top: 2px; }
+.ti-val { flex: 1; color: var(--text2); line-height: 1.55; }
+.ti-val strong { color: var(--text); font-weight: 700; }
+.ti-val code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* exploit steps */
+.exploit-steps { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.e-step { display: flex; align-items: flex-start; gap: 9px; padding: 6px 9px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); }
+.e-step.e-critical { border-color: rgba(225,29,72,0.28); background: var(--red-dim2); }
+.e-num { font-family: var(--font-disp); font-size: 20px; line-height: 1; color: var(--text3); flex-shrink: 0; min-width: 18px; }
+.e-step.e-critical .e-num { color: var(--red-b); }
+.e-body { flex: 1; }
+.e-title { font-size: 11px; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1px; }
+.e-step.e-critical .e-title { color: var(--red-b); }
+.e-desc { font-size: 10.5px; color: var(--text2); line-height: 1.5; }
+.e-desc strong { color: var(--text); font-weight: 700; }
+.e-desc code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+.e-step.e-critical .e-desc strong { color: var(--red-b); }
+
+/* precond strip */
+.precond-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.precond-pill {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  padding: 3px 9px; border-radius: 4px;
+  background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.22);
+  color: var(--orange); display: flex; align-items: center; gap: 4px;
+}
+.precond-pill::before { content: '✗'; font-size: 9px; }
+
+/* sec-divider */
+.sec-divider { height: 1px; background: var(--border2); margin: 7px 0; }
+
+/* kernel warning */
+.kernel-warning {
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.25);
+  border-radius: 6px; padding: 7px 11px; margin-top: 4px;
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 11px; color: var(--red-b); line-height: 1.55;
+}
+.kernel-warning strong { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-9">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">04 · Container Privilege Vulnerabilities</div>
+    <div class="s-idx">09 / 13</div>
+  </div>
+
+  <div class="s-content" style="padding-top:14px;">
+    <div class="sec-label">Criterion 1 · CWE / CVE Description · Privilege Taxonomy</div>
+    <div class="sec-heading">Container Privileges &amp; <span class="hl-red">UID 0 Risk Amplification</span></div>
+    <div class="sec-desc">
+      Running a container as root is not an immediate host escape — it is a <strong>threat multiplier</strong>. Every secondary misconfiguration, kernel flaw, or capability excess is amplified by an order of magnitude when the container process holds UID 0. CWE-250 and CWE-269 describe the underlying failure modes; CVE-2022-0492 demonstrates a concrete exploitation path.
+    </div>
+
+    <div class="s9-body">
+
+      <!-- LEFT: CWE Taxonomy -->
+      <div class="info-block ib-blue">
+        <div class="ib-label lb-blue">CWE-250 · CWE-269 · UID 0 Amplification Model</div>
+        <div class="ib-title">Container Privilege CWE Taxonomy</div>
+
+        <div class="cwe-block">
+          <div class="cwe-header">
+            <span class="cwe-id">CWE-250</span>
+            <span class="cwe-name">Execution with Unnecessary Privileges</span>
+          </div>
+          <div class="cwe-def">"The software performs an operation at a privilege level that is higher than the minimum level required, which creates new weaknesses or amplifies the consequences of other weaknesses."</div>
+          <div class="bullet-list">
+            <div class="bullet-item b-blue">Docker containers run as <strong>UID 0 by default</strong> unless the Dockerfile specifies a <code>USER</code> directive or the runtime enforces <code>runAsNonRoot: true</code>. This is the single most prevalent violation of this CWE in containerised systems.</div>
+            <div class="bullet-item b-blue">The Docker daemon itself runs as <strong>host root</strong> by default (non-rootless mode). Any container breakout immediately inherits full host privileges — the unnecessary privilege is systemic, not incidental.</div>
+            <div class="bullet-item b-blue">Default container capability set (<code>cap_default</code>) includes <code>CAP_NET_BIND_SERVICE</code>, <code>CAP_CHOWN</code>, <code>CAP_FOWNER</code>, <code>CAP_SETUID</code>, <code>CAP_SETGID</code> — none of which are required by the majority of application workloads.</div>
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <div class="cwe-block">
+          <div class="cwe-header">
+            <span class="cwe-id">CWE-269</span>
+            <span class="cwe-name">Improper Privilege Management</span>
+          </div>
+          <div class="cwe-def">"The software does not properly assign, modify, track, or check privileges for an actor, creating an unintended sphere of control over resources."</div>
+          <div class="bullet-list">
+            <div class="bullet-item b-blue">Docker provides no default enforcement of the principle of least privilege — <code>--cap-drop</code>, <code>--user</code>, and <code>--read-only</code> are all opt-in, not opt-out. The <strong>secure configuration requires explicit action</strong>; the insecure configuration requires none.</div>
+            <div class="bullet-item b-blue">Orchestrators copy-paste pod templates that inherit root without security review. Privilege misconfigurations propagate at cluster scale: one insecure template spawning 100 replicas means 100 root-capable processes.</div>
+            <div class="bullet-item b-blue"><code>--privileged</code> completely disables all namespace isolation and capability restrictions — equivalent to running directly on the host. It is granted in production environments routinely for operational convenience.</div>
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <div class="ib-label lb-blue" style="margin-bottom:6px;">UID 0 Amplification — Risk Escalation Matrix</div>
+        <div class="amp-matrix">
+          <div class="amp-row amp-base">
+            <span class="amp-risk ar-low">LOW</span>
+            <div class="amp-desc"><strong>UID 0 alone</strong> — namespace isolation intact, no extra capabilities, no volume mounts. Breakout requires an unpatched kernel exploit only.</div>
+          </div>
+          <div class="amp-row amp-medium">
+            <span class="amp-risk ar-med">MED</span>
+            <div class="amp-desc"><strong>UID 0 + host volume mount</strong> — container writes to host filesystem. Overwrites <code>/etc/cron.d</code>, <code>~/.ssh/authorized_keys</code>, or suid binaries with no kernel exploit needed.</div>
+          </div>
+          <div class="amp-row amp-medium">
+            <span class="amp-risk ar-med">HIGH</span>
+            <div class="amp-desc"><strong>UID 0 + excess capabilities</strong> (<code>CAP_SYS_ADMIN</code>, <code>CAP_NET_ADMIN</code>) — enables namespace operations, raw socket access, cgroup manipulation, and kernel module loading.</div>
+          </div>
+          <div class="amp-row amp-high">
+            <span class="amp-risk ar-high">CRIT</span>
+            <div class="amp-desc"><strong>UID 0 + <code>--privileged</code></strong> — all isolation primitives disabled. Full host device access, host PID namespace, raw disk I/O. Equivalent to uncontained root on the host.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: CVE-2022-0492 -->
+      <div class="info-block ib-red">
+        <div class="ib-label lb-red">CVE-2022-0492 · cgroups v1 release_agent · Container Escape</div>
+        <div class="ib-title">CVE-2022-0492 — cgroups v1 release_agent Exploitation</div>
+
+        <div class="cvss-banner">
+          <div class="cvss-score-num">7.8</div>
+          <div class="cvss-right">
+            <div class="cvss-sev">HIGH · CVSS v3.1</div>
+            <div class="cvss-vector">AV:L / AC:L / PR:L / UI:N / S:U / C:H / I:H / A:H</div>
+            <div class="cvss-meta">
+              <span class="cm-pill cm-red">Kernel &lt; 5.17.2</span>
+              <span class="cm-pill cm-red">cgroups v1</span>
+              <span class="cm-pill cm-gray">Container Escape</span>
+              <span class="cm-pill cm-gray">Published: 2022-03-03</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ib-body">
+          The Linux kernel's cgroups v1 <strong><code>release_agent</code></strong> feature specifies a host-side binary to execute when the last task in a cgroup exits. The vulnerability: a root process inside a container can write to the <code>release_agent</code> file of a cgroup v1 hierarchy, specifying an arbitrary host-side path. The kernel resolves that path in the <strong>host's mount namespace</strong> and executes it with host root privileges — outside all container isolation boundaries.
+        </div>
+
+        <div class="precond-strip">
+          <div class="precond-pill">UID 0 inside container</div>
+          <div class="precond-pill">CAP_DAC_OVERRIDE or CAP_SYS_ADMIN</div>
+          <div class="precond-pill">cgroups v1 mounted (/sys/fs/cgroup)</div>
+          <div class="precond-pill">Kernel &lt; 5.17.2</div>
+        </div>
+
+        <div class="exploit-steps">
+          <div class="e-step">
+            <div class="e-num">1</div>
+            <div class="e-body">
+              <div class="e-title">Identify Writable cgroup v1 Hierarchy</div>
+              <div class="e-desc">Attacker verifies <code>/sys/fs/cgroup/memory/release_agent</code> or another v1 controller is accessible and writable — common when <code>/sys/fs/cgroup</code> is bind-mounted into the container or when <code>CAP_SYS_ADMIN</code> is present.</div>
+            </div>
+          </div>
+          <div class="e-step">
+            <div class="e-num">2</div>
+            <div class="e-body">
+              <div class="e-title">Create a Child cgroup &amp; Enable release_agent</div>
+              <div class="e-desc"><code>mkdir /sys/fs/cgroup/memory/exploit</code>, then write <code>1</code> to <code>notify_on_release</code>. This arms the cgroup to trigger <code>release_agent</code> when empty.</div>
+            </div>
+          </div>
+          <div class="e-step">
+            <div class="e-num">3</div>
+            <div class="e-body">
+              <div class="e-title">Write Attacker-Controlled Path to release_agent</div>
+              <div class="e-desc">Writes the host-side path of a malicious script (e.g. <code>/tmp/exploit.sh</code>) to <code>/sys/fs/cgroup/memory/release_agent</code>. The kernel will resolve this path <strong>in the host's root namespace</strong>.</div>
+            </div>
+          </div>
+          <div class="e-step e-critical">
+            <div class="e-num">4</div>
+            <div class="e-body">
+              <div class="e-title">Trigger &amp; Achieve Host Root Code Execution</div>
+              <div class="e-desc">Spawns a process into the child cgroup, then terminates it. The kernel detects the cgroup is empty and <strong>executes the release_agent on the host with kernel-level privileges</strong> — outside all PID, MNT, and NET namespaces. Full container escape achieved.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-list">
+          <div class="tech-item">
+            <span class="ti-key">Why UID 0</span>
+            <span class="ti-val">Writing to <code>release_agent</code> requires <code>CAP_DAC_OVERRIDE</code> or <code>CAP_SYS_ADMIN</code>. A non-root container without these capabilities <strong>cannot write to cgroup control files</strong> — UID 0 is the direct enabler of this exploit path.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">cgroups v2 Fix</span>
+            <span class="ti-val">The unified cgroups v2 hierarchy <strong>does not implement <code>release_agent</code></strong>. Hosts with cgroups v2 enabled exclusively (Linux ≥ 5.11 default, systemd ≥ 244) are not vulnerable. The fix is architectural, not a patch.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">Mitigation</span>
+            <span class="ti-val">Kernel ≥ 5.17.2 (patch applied). Drop <code>CAP_SYS_ADMIN</code> and <code>CAP_DAC_OVERRIDE</code>. Enforce <code>runAsNonRoot: true</code>. Migrate to cgroups v2. Apply seccomp profile blocking <code>unshare</code> and <code>clone</code> syscalls.</span>
+          </div>
+        </div>
+
+        <div class="kernel-warning">
+          <span>⚠</span>
+          <span><strong>Shared kernel:</strong> this vulnerability exists in the kernel itself — namespace isolation provides zero protection. Every container on the host is exposed simultaneously to any task running as root with <code>CAP_SYS_ADMIN</code>.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">CVE-2022-0492 · CVSS 7.8 HIGH · cgroups v1 release_agent · CWE-250 · CWE-269</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n on" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-3.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-10.html','slide-11.html','slide-12.html','slide-13.html'];
+  const CURRENT = 8;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

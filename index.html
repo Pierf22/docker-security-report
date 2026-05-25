@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker · Network &amp; Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-1">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Security · A.A. 2025/26</div>
+    <div class="s-idx">May 2026</div>
+  </div>
+
+  <div class="s-content" style="justify-content:center; position:relative;">
+    <div class="s1-bg-glow"></div>
+    <div class="s1-bg-glow2"></div>
+    <div class="s1-hero">
+      <div class="s1-left">
+        <div class="s1-eyebrow"><span class="dot"></span>Container Security</div>
+        <div class="s1-title">
+          DOCKER<br/>
+          <span class="t-red">NETWORK</span><br/>
+          <span class="t-blue">&amp; SECURITY</span>
+        </div>
+        <div class="s1-sub">
+          Architecture, attack surface and common vulnerabilities<br/>
+        </div>
+        <div class="s1-line"></div>
+
+      </div>
+
+      <div class="s1-right">
+        <div class="docker-frame">
+          <div class="docker-ring"></div>
+          <div class="docker-ring"></div>
+          <div class="docker-ring"></div>
+          <div class="docker-core">
+            <img src="image.png" alt="Docker"/>
+          </div>
+          <div class="docker-corner"></div>
+          <div class="docker-corner"></div>
+          <div class="docker-corner"></div>
+          <div class="docker-corner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">docker-security-slides · source: docs.docker.com</div>
+        <div class="slide-nums">
+      <span class="n on" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 0;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

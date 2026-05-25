@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualys — Brand Book A4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 32px;
+  }
+
+  .page {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    padding: 14mm 14mm 12mm;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── HEAD ───────────────────────────────── */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 10mm;
+    border-bottom: 0.4mm solid #E5E7EB;
+    flex-shrink: 0;
+  }
+  .head-left { display: flex; align-items: center; gap: 5mm; }
+  .logo-q {
+    width: 13mm; height: 13mm; flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 22pt;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #0B1628;
+    line-height: 1;
+  }
+  .brand-name span { color: #E31837; }
+  .brand-sub {
+    font-size: 7pt;
+    font-weight: 500;
+    color: #9CA3AF;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 1.5mm;
+  }
+  .head-right { text-align: right; }
+  .head-version {
+    font-size: 7pt;
+    color: #9CA3AF;
+    line-height: 1.7;
+  }
+  .head-tagline {
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: #0B1628;
+    max-width: 64mm;
+    line-height: 1.4;
+    margin-top: 1.5mm;
+  }
+  .head-tagline span { color: #E31837; }
+
+  /* ── COLORS ─────────────────────────────── */
+  .section { margin-top: 7mm; flex-shrink: 0; }
+  .section-title {
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9CA3AF;
+    margin-bottom: 3.5mm;
+  }
+
+  .color-row { display: flex; gap: 3mm; }
+  .color-tile {
+    flex: 1;
+    border-radius: 2.5mm;
+    overflow: hidden;
+    border: 0.3mm solid rgba(0,0,0,.07);
+  }
+  .color-swatch { height: 14mm; }
+  .color-info { padding: 2.5mm 3mm; background: #F9FAFB; }
+  .color-label { font-size: 7pt; font-weight: 700; color: #0B1628; }
+  .color-hex   { font-size: 6.5pt; font-family: 'JetBrains Mono', monospace; color: #6B7280; margin-top: 0.5mm; }
+  .color-use   { font-size: 5.5pt; color: #9CA3AF; margin-top: 0.5mm; }
+
+  /* ── TWO-COL MIDDLE ─────────────────────── */
+  .two-col {
+    margin-top: 7mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    flex-shrink: 0;
+  }
+
+  .inner-card {
+    background: #F3F4F6;
+    border-radius: 3mm;
+    padding: 4.5mm;
+  }
+  .inner-card-title {
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9CA3AF;
+    margin-bottom: 3mm;
+  }
+
+  /* Typography card */
+  .type-item { margin-bottom: 3mm; }
+  .type-item:last-child { margin-bottom: 0; }
+  .type-role { font-size: 5.5pt; font-weight: 600; color: #9CA3AF; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 0.8mm; }
+  .type-sample-display { font-size: 16pt; font-weight: 800; color: #0B1628; letter-spacing: -.02em; line-height: 1; }
+  .type-sample-body    { font-size: 9pt;  font-weight: 400; color: #4B5563; line-height: 1.4; }
+  .type-sample-mono    { font-size: 7pt;  font-family: 'JetBrains Mono',monospace; color: #E31837; background: #FEE2E2; padding: 1mm 2mm; border-radius: 1mm; display: inline-block; }
+  .type-meta-line      { font-size: 5.5pt; font-family: 'JetBrains Mono',monospace; color: #9CA3AF; margin-top: 0.8mm; }
+
+  /* Principles card */
+  .principle-item {
+    display: flex;
+    gap: 2.5mm;
+    margin-bottom: 2.5mm;
+    align-items: flex-start;
+  }
+  .principle-item:last-child { margin-bottom: 0; }
+  .principle-num {
+    font-size: 6pt;
+    font-weight: 700;
+    color: #E31837;
+    width: 5mm;
+    flex-shrink: 0;
+    padding-top: 0.3mm;
+  }
+  .principle-text { font-size: 7pt; color: #0B1628; font-weight: 600; line-height: 1.35; }
+  .principle-sub  { font-size: 6pt; color: #6B7280; line-height: 1.4; margin-top: 0.5mm; }
+
+  /* ── PRODUCT ROW ────────────────────────── */
+  .product-row {
+    margin-top: 7mm;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2.5mm;
+    flex-shrink: 0;
+  }
+  .product-tile {
+    background: #0B1628;
+    border-radius: 2.5mm;
+    padding: 3mm 2.5mm;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .product-tile.highlight { border: 0.5mm solid #E31837; }
+  .product-dot { width: 4mm; height: 1mm; background: #E31837; border-radius: 999px; margin-bottom: 2.5mm; }
+  .product-dot.ai { background: #FF3352; }
+  .product-name-sm { font-size: 6pt; font-weight: 700; color: #FFFFFF; line-height: 1.3; }
+  .product-desc-sm { font-size: 5pt; color: #6B7280; line-height: 1.4; margin-top: 1mm; }
+
+  /* ── WORDMARKS ──────────────────────────── */
+  .wordmark-row {
+    margin-top: 7mm;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+    flex-shrink: 0;
+  }
+  .wm-tile {
+    border: 0.3mm solid #E5E7EB;
+    border-radius: 2.5mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5mm 4mm;
+    min-height: 18mm;
+    position: relative;
+  }
+  .wm-tile.dark-bg { background: #0B1628; border-color: #162040; }
+  .wm-tile-label {
+    position: absolute;
+    bottom: 1.5mm; right: 2.5mm;
+    font-size: 5pt;
+    color: #9CA3AF;
+  }
+  .wm-tile.dark-bg .wm-tile-label { color: #2C3A52; }
+
+  .wm-a { font-size: 16pt; font-weight: 900; color: #0B1628; letter-spacing: -.02em; }
+  .wm-a .q { color: #E31837; }
+  .wm-b { font-size: 14pt; font-weight: 900; color: #FFFFFF; letter-spacing: .08em; text-transform: uppercase; }
+  .wm-b .q { color: #E31837; }
+  .wm-c { display: flex; align-items: center; gap: 2.5mm; font-size: 11pt; font-weight: 700; color: #0B1628; }
+  .wm-c-ball {
+    width: 9mm; height: 9mm;
+    background: #E31837;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 13pt; font-weight: 900; flex-shrink: 0;
+    line-height: 1;
+  }
+  .wm-c-text { line-height: 1.2; }
+  .wm-c-top { font-size: 11pt; font-weight: 800; }
+  .wm-c-bottom { font-size: 6pt; font-weight: 500; color: #9CA3AF; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* ── FOOTER ─────────────────────────────── */
+  .footer {
+    margin-top: auto;
+    padding-top: 4mm;
+    border-top: 0.3mm solid #E5E7EB;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .footer-left { font-size: 5.5pt; color: #9CA3AF; font-family: 'JetBrains Mono', monospace; }
+  .footer-right { font-size: 5.5pt; color: #9CA3AF; text-align: right; }
+  .footer-dot { display: inline-block; width: 3mm; height: 3mm; background: #E31837; border-radius: 50%; vertical-align: middle; margin-right: 1.5mm; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEAD -->
+  <div class="head">
+    <div class="head-left">
+      <svg class="logo-q" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="26" cy="26" r="26" fill="#E31837"/>
+        <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle"
+              fill="white" font-family="Inter,sans-serif" font-weight="900" font-size="28">Q</text>
+      </svg>
+      <div>
+        <div class="brand-name"><span>Q</span>UALYS</div>
+        <div class="brand-sub">Enterprise TruRisk Platform</div>
+      </div>
+    </div>
+    <div class="head-right">
+      <div class="head-version">v1.0 · 2026-05-18 · qualys.com</div>
+      <div class="head-tagline">Measure, communicate, and eliminate <span>cyber risk</span> across the extended enterprise.</div>
+    </div>
+  </div>
+
+  <!-- COLORS -->
+  <div class="section">
+    <div class="section-title">Color Hierarchy</div>
+    <div class="color-row">
+      <div class="color-tile">
+        <div class="color-swatch" style="background:#E31837"></div>
+        <div class="color-info">
+          <div class="color-label">Qualys Red</div>
+          <div class="color-hex">#E31837</div>
+          <div class="color-use">Primary · CTA · Icons</div>
+        </div>
+      </div>
+      <div class="color-tile">
+        <div class="color-swatch" style="background:#0B1628"></div>
+        <div class="color-info">
+          <div class="color-label">Deep Navy</div>
+          <div class="color-hex">#0B1628</div>
+          <div class="color-use">Dark surfaces · Headers</div>
+        </div>
+      </div>
+      <div class="color-tile">
+        <div class="color-swatch" style="background:#FFFFFF; border-bottom: 0.3mm solid #E5E7EB"></div>
+        <div class="color-info">
+          <div class="color-label">White</div>
+          <div class="color-hex">#FFFFFF</div>
+          <div class="color-use">Primary surface · BG</div>
+        </div>
+      </div>
+      <div class="color-tile">
+        <div class="color-swatch" style="background:#F3F4F6; border-bottom: 0.3mm solid #E5E7EB"></div>
+        <div class="color-info">
+          <div class="color-label">Gray 100</div>
+          <div class="color-hex">#F3F4F6</div>
+          <div class="color-use">Cards · Hover states</div>
+        </div>
+      </div>
+      <div class="color-tile">
+        <div class="color-swatch" style="background:#9CA3AF"></div>
+        <div class="color-info">
+          <div class="color-label">Gray 400</div>
+          <div class="color-hex">#9CA3AF</div>
+          <div class="color-use">Meta · Placeholder</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TWO-COL: TYPOGRAPHY + PRINCIPLES -->
+  <div class="two-col">
+    <div class="inner-card">
+      <div class="inner-card-title">Typography — Inter</div>
+      <div class="type-item">
+        <div class="type-role">Display</div>
+        <div class="type-sample-display">De-risk your<br><span style="color:#E31837">business.</span></div>
+        <div class="type-meta-line">Inter 800 · 52px · −0.03em</div>
+      </div>
+      <div class="type-item">
+        <div class="type-role">Body</div>
+        <div class="type-sample-body">Trusted by 10,000+ customers across 130+ countries. Six Sigma accuracy — 99.99966%.</div>
+        <div class="type-meta-line">Inter 400 · 15px · 1.65lh</div>
+      </div>
+      <div class="type-item">
+        <div class="type-role">Mono</div>
+        <div class="type-sample-mono">CVE-2024-12345 · CVSS 9.8</div>
+        <div class="type-meta-line">JetBrains Mono 400 · 13px</div>
+      </div>
+    </div>
+
+    <div class="inner-card">
+      <div class="inner-card-title">Principles</div>
+      <div class="principle-item">
+        <div class="principle-num">01</div>
+        <div>
+          <div class="principle-text">Unparalleled visibility, speed, and scale</div>
+          <div class="principle-sub">See your entire attack surface from one unified platform.</div>
+        </div>
+      </div>
+      <div class="principle-item">
+        <div class="principle-num">02</div>
+        <div>
+          <div class="principle-text">Six Sigma accuracy — 99.99966%</div>
+          <div class="principle-sub">Near-zero false positives so teams act on what matters.</div>
+        </div>
+      </div>
+      <div class="principle-item">
+        <div class="principle-num">03</div>
+        <div>
+          <div class="principle-text">The future of risk management is autonomous</div>
+          <div class="principle-sub">Agentic AI eliminates manual toil at enterprise scale.</div>
+        </div>
+      </div>
+      <div class="principle-item">
+        <div class="principle-num">04</div>
+        <div>
+          <div class="principle-text">Enterprise TruRisk — business-level reporting</div>
+          <div class="principle-sub">Communicate cyber risk from asset inventory to the board.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT ROW -->
+  <div class="section">
+    <div class="section-title">Product Family</div>
+  </div>
+  <div class="product-row">
+    <div class="product-tile">
+      <div class="product-dot"></div>
+      <div class="product-name-sm">Asset Mgmt</div>
+      <div class="product-desc-sm">Hybrid IT inventory</div>
+    </div>
+    <div class="product-tile">
+      <div class="product-dot"></div>
+      <div class="product-name-sm">Vuln Mgmt</div>
+      <div class="product-desc-sm">CVE detect & prioritize</div>
+    </div>
+    <div class="product-tile">
+      <div class="product-dot"></div>
+      <div class="product-name-sm">Risk Remediation</div>
+      <div class="product-desc-sm">Close the patch gap</div>
+    </div>
+    <div class="product-tile">
+      <div class="product-dot"></div>
+      <div class="product-name-sm">Threat Detection</div>
+      <div class="product-desc-sm">Real-time threat intel</div>
+    </div>
+    <div class="product-tile">
+      <div class="product-dot"></div>
+      <div class="product-name-sm">Compliance</div>
+      <div class="product-desc-sm">CIS · NIST · PCI · SOC2</div>
+    </div>
+    <div class="product-tile highlight">
+      <div class="product-dot ai"></div>
+      <div class="product-name-sm">Agentic AI</div>
+      <div class="product-desc-sm">Autonomous SecOps</div>
+    </div>
+  </div>
+
+  <!-- WORDMARKS -->
+  <div class="section">
+    <div class="section-title">Wordmarks · Lockups</div>
+  </div>
+  <div class="wordmark-row">
+    <div class="wm-tile">
+      <div class="wm-a"><span class="q">Q</span>UALYS</div>
+      <span class="wm-tile-label">Standard · Light</span>
+    </div>
+    <div class="wm-tile dark-bg">
+      <div class="wm-b"><span class="q">Q</span>UALYS</div>
+      <span class="wm-tile-label">Standard · Dark</span>
+    </div>
+    <div class="wm-tile">
+      <div class="wm-c">
+        <div class="wm-c-ball">Q</div>
+        <div class="wm-c-text">
+          <div class="wm-c-top">QUALYS</div>
+          <div class="wm-c-bottom">TruRisk Platform</div>
+        </div>
+      </div>
+      <span class="wm-tile-label">Product Lockup</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">
+      <span class="footer-dot"></span>
+      /home/pierfo/design/qualys/brand-book-a4.html · See also: design-system.html
+    </div>
+    <div class="footer-right">
+      Qualys Brand Book · v1.0 · 2026-05-18<br>
+      Source: qualys.com · Enterprise TruRisk Platform
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

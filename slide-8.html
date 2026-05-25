@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · CVE-2019-5021 · Supply Chain Attack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-8 .sec-heading { font-size: 40px; margin-bottom: 5px; }
+#slide-8 .sec-desc    { margin-bottom: 10px; font-size: 12.5px; }
+
+.s8-body {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 12px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 5px;
+}
+
+.s8-left  { display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow: hidden; }
+.s8-right { display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow: hidden; }
+
+.cve-card {
+  flex-shrink: 0;
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.30);
+  border-radius: 10px; padding: 11px 15px;
+  display: flex; flex-direction: column; gap: 5px;
+  opacity: 0; transform: translateY(12px);
+}
+#slide-8.active .cve-card { opacity:1; transform:none; transition: opacity 0.4s 0.16s, transform 0.4s 0.16s; }
+
+.cve-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cve-id  { font-family: var(--mono); font-size: 17px; font-weight: 800; color: var(--red-b); }
+.cve-score-pill { display: flex; align-items: center; gap: 5px; background: var(--red-b); border-radius: 5px; padding: 3px 10px; }
+.csp-num   { font-family: var(--mono); font-size: 14px; font-weight: 800; color: #fff; }
+.csp-label { font-family: var(--mono); font-size: 8px; font-weight: 700; color: rgba(255,255,255,0.7); letter-spacing: 0.08em; }
+.cve-chip {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  background: rgba(225,29,72,0.15); border: 1px solid rgba(225,29,72,0.32);
+  border-radius: 4px; padding: 3px 9px; color: var(--red-b);
+}
+.cve-desc-line { font-size: 11.5px; color: var(--text); font-weight: 600; line-height: 1.4; }
+.cve-affected  { font-family: var(--mono); font-size: 9.5px; color: var(--text2); display: flex; gap: 14px; flex-wrap: wrap; }
+.ca-item { display: flex; gap: 4px; align-items: center; }
+.ca-dot  { width: 4px; height: 4px; border-radius: 50%; background: var(--red-b); flex-shrink: 0; }
+
+.flow-card {
+  flex: 1; min-height: 0;
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 13px 16px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(12px);
+}
+.flow-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--red-b), var(--orange));
+}
+#slide-8.active .flow-card { opacity:1; transform:none; transition: opacity 0.45s 0.28s, transform 0.45s 0.28s; }
+
+.fc-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--red-b); margin-bottom: 10px; flex-shrink: 0;
+}
+
+.exec-steps { display: flex; flex-direction: column; gap: 0; }
+.ef-step {
+  display: flex; align-items: flex-start; gap: 11px;
+  position: relative; padding-bottom: 10px;
+}
+.ef-step:last-child { padding-bottom: 0; }
+.ef-step:not(:last-child)::after {
+  content: '';
+  position: absolute; left: 13px; top: 28px; bottom: 0; width: 1px;
+  background: var(--border2);
+}
+.ef-num {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; border: 2px solid;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 10px; font-weight: 800;
+  position: relative; z-index: 1; background: var(--bg);
+}
+.en-1 { border-color: var(--text3);  color: var(--text2); }
+.en-2 { border-color: var(--orange); color: var(--orange); }
+.en-3 { border-color: var(--red-b);  color: var(--red-b); }
+
+.ef-content { flex: 1; }
+.ef-action { font-size: 11.5px; font-weight: 800; color: var(--text); margin-bottom: 3px; line-height: 1.3; }
+.ef-detail { font-size: 10.5px; color: var(--text2); line-height: 1.55; }
+.ef-detail strong { color: var(--text); font-weight: 700; }
+.ef-detail code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+.danger { color: var(--red-b); font-weight: 700; }
+
+.code-snip {
+  margin-top: 6px;
+  background: #1a2333; border: 1px solid var(--border2);
+  border-radius: 5px; padding: 6px 10px;
+  font-family: var(--mono); font-size: 9px; line-height: 1.7;
+}
+.cs-dim { color: #4b6080; }
+.cs-bad { color: var(--red-b); }
+
+.amp-bar {
+  flex-shrink: 0; margin-top: 4px;
+  background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.28);
+  border-left: 3px solid var(--orange); border-radius: 0 7px 7px 0; padding: 8px 13px;
+}
+.ab-label { font-family: var(--mono); font-size: 8px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange); margin-bottom: 3px; }
+.ab-text  { font-size: 10.5px; color: var(--text2); line-height: 1.5; }
+.ab-text strong { color: var(--orange); font-weight: 700; }
+
+.s8-card {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 13px 15px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(12px);
+}
+.s8-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.sc-blue::before   { background: var(--blue); }
+.sc-orange::before { background: var(--orange); }
+
+#slide-8.active .s8-right .s8-card:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.36s, transform 0.45s 0.36s; }
+#slide-8.active .s8-right .s8-card:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.48s, transform 0.45s 0.48s; }
+
+.sc-label { font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px; }
+.ll-blue   { color: var(--blue); }
+.ll-orange { color: var(--orange); }
+.sc-title  { font-size: 13.5px; font-weight: 800; color: var(--text); margin-bottom: 7px; }
+.sc-body   { font-size: 11px; color: var(--text2); line-height: 1.6; }
+.sc-body strong { color: var(--text); font-weight: 700; }
+.sc-body code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.impact-list { display: flex; flex-direction: column; gap: 5px; flex: 1; margin-top: 6px; }
+.impact-item { display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: var(--text2); line-height: 1.55; }
+.impact-item::before { content: '▸'; color: var(--red-b); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.impact-item strong { color: var(--text); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-8">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">03 · CVE-2019-5021 · Supply Chain Attack</div>
+    <div class="s-idx">08 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:10px;">
+    <div class="sec-label">Criterion 2 · Real-World Supply Chain Attack</div>
+    <div class="sec-heading">CVE-2019-5021 &amp; <span class="hl-red">Layer Inheritance</span></div>
+    <div class="sec-desc">
+      Official Alpine Linux images shipped to millions of production pipelines with a <strong>blank root password</strong> active by default — a silent upstream flaw that UnionFS inheritance baked into every downstream enterprise image automatically.
+    $ cat /etc/shadow | grep root
+root:::0:::::
+    </div>
+
+    <div class="s8-body">
+
+      <div class="s8-left">
+        <div class="cve-card">
+          <div class="cve-top">
+            <span class="cve-id">CVE-2019-5021</span>
+            <div class="cve-score-pill"><span class="csp-num">9.8</span><span class="csp-label">CVSS&nbsp;CRITICAL</span></div>
+            <span class="cve-chip">Null Authentication</span>
+            <span class="cve-chip">Privilege Escalation</span>
+          </div>
+          <div class="cve-desc-line">Official Alpine Docker images — blank root password baked into base layer · versions 3.3 – 3.9</div>
+          <div class="cve-affected">
+            <div class="ca-item"><span class="ca-dot"></span>Affected: Alpine 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9</div>
+            <div class="ca-item"><span class="ca-dot"></span>Root cause: CWE-1104 · upstream base layer flaw</div>
+          </div>
+        </div>
+
+        <div class="flow-card">
+          <div class="fc-label">Attack Mechanics &amp; Cascade</div>
+          <div class="exec-steps">
+
+            <div class="ef-step">
+              <div class="ef-num en-1">1</div>
+              <div class="ef-content">
+                <div class="ef-action">Upstream Flaw — Silent Poison at the Source</div>
+                <div class="ef-detail">The <strong>unauthenticated root configuration</strong> exists silently in the official base layer on Docker Hub. The <code>/etc/shadow</code> entry for root contains an empty password field. Millions of pulls, zero warnings.</div>
+              </div>
+            </div>
+
+            <div class="ef-step">
+              <div class="ef-num en-2">2</div>
+              <div class="ef-content">
+                <div class="ef-action">Downstream Inheritance — Irreversible Contamination</div>
+                <div class="ef-detail">A developer builds their application with <code>FROM alpine:3.8</code>. The blank root password is <strong>permanently hard-baked</strong> into the production image via UnionFS. No subsequent <code>RUN</code> instruction can remove the original <code>/etc/shadow</code> from layer 1.</div>
+                <div class="code-snip"><span class="cs-bad">FROM alpine:3.8</span>       <span class="cs-dim"># null root passwd baked in forever</span>
+RUN adduser -D appuser
+USER appuser          <span class="cs-dim"># dropped privs — but su still works</span></div>
+              </div>
+            </div>
+
+            <div class="ef-step">
+              <div class="ef-num en-3">3</div>
+              <div class="ef-content">
+                <div class="ef-action">Exploitation Loophole — One Command to Root</div>
+                <div class="ef-detail">An attacker with any code execution inside the container runs <code>su</code>. The password prompt accepts an <span class="danger">empty string</span>. Full root inside the container — zero credentials required, zero privileges originally held.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="amp-bar">
+          <div class="ab-label">Amplification Factor</div>
+          <div class="ab-text">Malicious <strong>typosquatting</strong> on public registries exploits this layer-inheritance model — one poisoned base image propagates its flaw to thousands of downstream corporate projects simultaneously, with no build-time warning.</div>
+        </div>
+      </div>
+
+      <div class="s8-right">
+        <div class="s8-card sc-blue">
+          <div class="sc-label ll-blue">Root Cause · Why Layer Inheritance Makes This Catastrophic</div>
+          <div class="sc-title">CWE-1104 — The Inherited Trust Problem</div>
+          <div class="sc-body">
+            Docker's UnionFS model is built for efficiency — layers are shared, cached, and reused. This same architecture means <strong>every security flaw in a parent layer is silently inherited</strong> by every child image with no quarantine primitive.
+          </div>
+          <div class="sc-body" style="margin-top:7px;">
+            <code>FROM alpine:3.8</code> does not copy only the files you need — it inherits the <strong>entire security posture</strong> of the base, including misconfigurations, CVEs, and credentials baked by upstream build processes.
+          </div>
+          <div class="code-snip" style="margin-top:7px;"><span class="cs-dim"># /etc/shadow inside Alpine 3.3–3.9 base layer:</span>
+<span class="cs-bad">root::17338:0::::::</span>  <span class="cs-dim"># empty password field — inherited by all children</span></div>
+        </div>
+
+        <div class="s8-card sc-orange" style="flex: 1;">
+          <div class="sc-label ll-orange">Impact · Blast Radius</div>
+          <div class="sc-title">What the Flaw Enables</div>
+          <div class="impact-list">
+            <div class="impact-item"><strong>Instant privilege escalation:</strong> Any code execution path — web RCE, command injection, deserialization — becomes trivial root escalation via <code>su</code> with an empty password.</div>
+            <div class="impact-item"><strong>Persistence across rebuilds:</strong> The flaw lives in a shared, cached base layer — every rebuild using the same tag re-inherits it silently, with no warning in the build log.</div>
+            <div class="impact-item"><strong>Registry-scale propagation:</strong> &gt;100M pulls of affected Alpine versions. Every consuming project's CI/CD pipeline silently distributed the flaw to its own downstream consumers.</div>
+            <div class="impact-item"><strong>Typosquatting surface:</strong> Attackers clone legitimate base images with near-identical names, injecting the same null-auth pattern into images that appear trusted but are never verified.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">CVE-2019-5021 · CVSS 9.8 · Alpine 3.3–3.9 · CWE-1104 · UnionFS layer inheritance · null root password</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n on" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 7;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

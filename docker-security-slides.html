@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker · Network &amp; Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:         #ffffff;
+  --bg2:        #f8fafc;
+  --surf:       #f1f5f9;
+  --surf2:      #e2e8f0;
+  --surf3:      #cbd5e1;
+  --border:     rgba(15,23,42,0.08);
+  --border2:    rgba(15,23,42,0.14);
+  --text:       #0f172a;
+  --text2:      #475569;
+  --text3:      #94a3b8;
+  --blue:       #2563eb;
+  --blue-b:     #3b82f6;
+  --cyan:       #0891b2;
+  --red:        #e11d48;
+  --red-b:      #f43f5e;
+  --orange:     #d97706;
+  --green:      #059669;
+  --blue-dim:   rgba(37,99,235,0.08);
+  --blue-dim2:  rgba(37,99,235,0.13);
+  --cyan-dim:   rgba(8,145,178,0.08);
+  --red-dim:    rgba(225,29,72,0.08);
+  --red-dim2:   rgba(225,29,72,0.14);
+  --orange-dim: rgba(217,119,6,0.09);
+  --green-dim:  rgba(5,150,105,0.08);
+  --font-disp:  'Bebas Neue', sans-serif;
+  --font:       'Mulish', sans-serif;
+  --mono:       'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: #ffffff;
+  width: 100vw; height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Grid noise texture overlay ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  pointer-events: none; z-index: 9999;
+  opacity: 0.6;
+}
+
+/* ── Deck ── */
+.deck { width: 100%; height: 100%; position: relative; }
+
+.slide {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.4,0,0.2,1);
+  overflow: hidden;
+}
+.slide.active { opacity: 1; pointer-events: all; }
+
+/* Subtle diagonal grid on every slide */
+.slide::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(15,23,42,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,23,42,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ── Top accent bar ── */
+.top-bar {
+  height: 3px; flex-shrink: 0; position: relative; z-index: 2;
+  background: linear-gradient(90deg, var(--blue) 0%, var(--cyan) 40%, var(--red) 100%);
+}
+
+/* ── Header ── */
+.s-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 60px 13px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; position: relative; z-index: 2;
+}
+.s-course { font-family: var(--mono); font-size: 11px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+.s-topic  { font-family: var(--mono); font-size: 11px; color: var(--cyan); font-weight: 500; letter-spacing: 0.06em; }
+.s-idx    { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+/* ── Footer ── */
+.s-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 60px 14px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0; position: relative; z-index: 2;
+}
+.s-foot .foot-left { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+.slide-nums { display: flex; gap: 8px; }
+.slide-nums .n {
+  font-family: var(--mono); font-size: 11px; color: var(--text3);
+  cursor: pointer; padding: 2px 5px; transition: color 0.2s; font-weight: 600;
+  border-radius: 3px;
+}
+.slide-nums .n:hover { color: var(--blue-b); }
+.slide-nums .n.on { color: var(--cyan); }
+.nav-hint { font-size: 10px; color: var(--text3); font-family: var(--mono); display: flex; gap: 6px; align-items: center; }
+.key {
+  background: var(--surf); border: 1px solid var(--border2);
+  border-radius: 3px; padding: 1px 8px; font-size: 10px; color: var(--text2);
+  font-family: var(--mono);
+}
+
+/* ── Content wrapper ── */
+.s-content {
+  flex: 1; display: flex; flex-direction: column;
+  padding: 0 60px; overflow: hidden; position: relative; z-index: 1;
+}
+
+/* ── Section label + heading (shared) ── */
+.sec-label {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--cyan); margin-bottom: 4px;
+  opacity: 0; transform: translateX(-8px);
+  transition: opacity 0.4s 0.05s, transform 0.4s 0.05s;
+}
+.sec-heading {
+  font-family: var(--font-disp);
+  font-size: 52px; letter-spacing: 0.02em;
+  line-height: 1.0; color: var(--text); margin-bottom: 10px;
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 0.5s 0.12s, transform 0.5s 0.12s;
+}
+.sec-heading .hl-blue   { color: var(--blue-b); }
+.sec-heading .hl-cyan   { color: var(--cyan); }
+.sec-heading .hl-red    { color: var(--red-b); }
+.sec-desc {
+  font-size: 14px; color: var(--text2); line-height: 1.7;
+  max-width: 780px; margin-bottom: 22px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.45s 0.22s, transform 0.45s 0.22s;
+}
+.sec-desc strong { color: var(--text); font-weight: 700; }
+
+.slide.active .sec-label,
+.slide.active .sec-heading,
+.slide.active .sec-desc { opacity: 1; transform: translateY(0) translateX(0); }
+
+
+/* ═══════════════════════════════════════
+   SLIDE 1 — TITLE
+═══════════════════════════════════════ */
+.s1-bg-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+  right: -100px; top: 50%; transform: translateY(-50%);
+  pointer-events: none;
+}
+.s1-bg-glow2 {
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244,63,94,0.06) 0%, transparent 70%);
+  right: 200px; bottom: 40px;
+  pointer-events: none;
+}
+
+.s1-hero {
+  flex: 1; display: flex; align-items: center;
+  gap: 80px; padding: 0 0 8px;
+}
+.s1-left { flex: 1; position: relative; z-index: 1; }
+
+.s1-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--blue-dim2); border: 1px solid rgba(59,130,246,0.25);
+  border-radius: 4px; padding: 6px 14px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--blue-b); font-weight: 600;
+  margin-bottom: 24px;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 0.45s 0.1s, transform 0.45s 0.1s;
+}
+.s1-eyebrow .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cyan); flex-shrink: 0;
+  box-shadow: 0 0 6px var(--cyan);
+}
+
+.s1-title {
+  font-family: var(--font-disp);
+  font-size: 108px; letter-spacing: 0.04em;
+  line-height: 0.9; color: var(--text);
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.5s 0.18s, transform 0.5s 0.18s;
+}
+.s1-title .t-red  { color: var(--red); text-shadow: 0 0 40px rgba(244,63,94,0.3); }
+.s1-title .t-blue { color: var(--blue-b); }
+.s1-title .t-dim  { color: var(--text3); font-size: 70px; }
+
+.s1-sub {
+  font-size: 16px; font-weight: 400; color: var(--text2);
+  margin-top: 20px; line-height: 1.6; letter-spacing: 0.01em;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 0.45s 0.3s, transform 0.45s 0.3s;
+}
+.s1-sub strong { color: var(--text); font-weight: 700; }
+
+.s1-line {
+  width: 48px; height: 2px; background: linear-gradient(90deg, var(--blue), var(--cyan));
+  margin: 20px 0;
+  opacity: 0; transition: opacity 0.4s 0.4s;
+}
+
+.s1-tags {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.45s 0.48s, transform 0.45s 0.48s;
+}
+.s1-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surf); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 7px 13px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--text2);
+}
+.s1-tag .td { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* Docker SVG composition */
+.s1-right {
+  flex-shrink: 0;
+  opacity: 0; transform: scale(0.9) translateY(10px);
+  transition: opacity 0.6s 0.22s, transform 0.6s 0.22s;
+  position: relative; z-index: 1;
+}
+.docker-frame {
+  width: 280px; height: 280px;
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.docker-ring {
+  position: absolute; border-radius: 50%; border: 1px solid;
+}
+.docker-ring:nth-child(1) {
+  inset: 0; border-color: rgba(59,130,246,0.12);
+  animation: pulse-ring 4s ease-in-out infinite;
+}
+.docker-ring:nth-child(2) {
+  inset: 28px; border-color: rgba(6,182,212,0.10);
+  animation: pulse-ring 4s ease-in-out infinite 0.8s;
+}
+.docker-ring:nth-child(3) {
+  inset: 56px; border-color: rgba(59,130,246,0.08);
+  animation: pulse-ring 4s ease-in-out infinite 1.6s;
+}
+@keyframes pulse-ring {
+  0%,100% { opacity: 0.5; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.03); }
+}
+.docker-core {
+  width: 140px; height: 140px;
+  background: linear-gradient(145deg, var(--surf) 0%, var(--bg2) 100%);
+  border: 1px solid rgba(59,130,246,0.25);
+  border-radius: 32px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 40px rgba(37,99,235,0.12), inset 0 1px 0 rgba(15,23,42,0.04);
+}
+.docker-corner {
+  position: absolute; width: 10px; height: 10px;
+}
+.docker-corner:nth-child(5)  { top: 18px; left: 18px; border-top: 2px solid var(--blue); border-left: 2px solid var(--blue); }
+.docker-corner:nth-child(6)  { top: 18px; right: 18px; border-top: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+.docker-corner:nth-child(7)  { bottom: 18px; left: 18px; border-bottom: 2px solid var(--blue); border-left: 2px solid var(--blue); }
+.docker-corner:nth-child(8)  { bottom: 18px; right: 18px; border-bottom: 2px solid var(--red); border-right: 2px solid var(--red); }
+
+#slide-1.active .s1-eyebrow,
+#slide-1.active .s1-title,
+#slide-1.active .s1-sub,
+#slide-1.active .s1-line,
+#slide-1.active .s1-tags,
+#slide-1.active .s1-right { opacity: 1; transform: translateY(0) scale(1); }
+
+
+/* ═══════════════════════════════════════
+   SLIDE 2 — WHAT IS DOCKER
+═══════════════════════════════════════ */
+.s2-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 8px;
+}
+
+.info-block {
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 6px;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before {
+  content: ''; position: absolute; top: 0; left: 0;
+  right: 0; height: 2px;
+}
+.ib-blue::before   { background: var(--blue); }
+.ib-cyan::before   { background: var(--cyan); }
+.ib-red::before    { background: var(--red); }
+.ib-orange::before { background: var(--orange); }
+.ib-green::before  { background: var(--green); }
+
+#slide-2.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-2.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.34s, transform 0.45s 0.34s; }
+#slide-2.active .info-block:nth-child(3) { opacity:1; transform:none; transition: opacity 0.45s 0.43s, transform 0.45s 0.43s; }
+#slide-2.active .info-block:nth-child(4) { opacity:1; transform:none; transition: opacity 0.45s 0.52s, transform 0.45s 0.52s; }
+
+.ib-label {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 2px;
+}
+.ib-label.lb-blue   { color: var(--blue-b); }
+.ib-label.lb-cyan   { color: var(--cyan); }
+.ib-label.lb-red    { color: var(--red-b); }
+.ib-label.lb-orange { color: var(--orange); }
+.ib-label.lb-green  { color: var(--green); }
+
+.ib-title {
+  font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.2;
+}
+.ib-body {
+  font-size: 12.5px; color: var(--text2); line-height: 1.6; margin-top: 2px;
+}
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 11px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 6px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* architecture flow in block 1 */
+.arch-flow {
+  display: flex; align-items: center; gap: 4px; margin-top: 6px; flex-wrap: wrap;
+}
+.af-node {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  padding: 4px 9px; border-radius: 4px; white-space: nowrap;
+}
+.af-node.n-blue   { background: var(--blue-dim2); color: var(--blue-b); border: 1px solid rgba(59,130,246,0.25); }
+.af-node.n-cyan   { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(6,182,212,0.25); }
+.af-node.n-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(245,158,11,0.25); }
+.af-node.n-red    { background: var(--red-dim); color: var(--red-b); border: 1px solid rgba(244,63,94,0.25); }
+.af-arr { color: var(--text3); font-size: 12px; flex-shrink: 0; }
+
+/* namespace pills */
+.ns-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.ns-pill {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  background: var(--blue-dim); border: 1px solid rgba(59,130,246,0.2);
+  color: var(--blue-b); border-radius: 4px; padding: 3px 8px;
+}
+.ns-pill.np-cyan  { background: var(--cyan-dim); border-color: rgba(6,182,212,0.2); color: var(--cyan); }
+.ns-pill.np-green { background: var(--green-dim); border-color: rgba(16,185,129,0.2); color: var(--green); }
+
+/* use case list */
+.uc-list { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+.uc-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 12px; color: var(--text2); line-height: 1.45;
+}
+.uc-item::before {
+  content: '▸'; color: var(--green); font-size: 10px;
+  margin-top: 2px; flex-shrink: 0; font-family: var(--mono);
+}
+.uc-item strong { color: var(--text); }
+
+/* image layer diagram */
+.layer-mini { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+.lm-row {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  padding: 4px 8px; border-radius: 4px;
+}
+.lm-row.rw  { background: rgba(59,130,246,0.08); color: var(--blue-b); border: 1px solid rgba(59,130,246,0.15); }
+.lm-row.ro  { background: var(--surf2); color: var(--text2); border: 1px solid var(--border); }
+.lm-tag { font-family: var(--mono); font-size: 9px; color: var(--text3); margin-left: auto; }
+
+
+/* ═══════════════════════════════════════
+   SLIDE 3 — VM vs Docker + Vulns
+═══════════════════════════════════════ */
+.s3-body {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.compare-col {
+  display: flex; flex-direction: column;
+  opacity: 0; transform: translateY(16px);
+}
+.compare-col:nth-child(1) { transition: opacity 0.5s 0.16s, transform 0.5s 0.16s; }
+.compare-col:nth-child(2) { transition: opacity 0.5s 0.28s, transform 0.5s 0.28s; }
+#slide-3.active .compare-col { opacity: 1; transform: translateY(0); }
+
+.col-head {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border2);
+}
+.col-head .ch-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+.layer-stack { display: flex; flex-direction: column; gap: 5px; }
+
+.layer {
+  padding: 9px 13px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border: 1px solid;
+}
+.layer .l-name { font-size: 13px; font-weight: 700; }
+.layer .l-tag  { font-family: var(--mono); font-size: 10px; flex-shrink: 0; }
+
+.l-app    { background: var(--blue-dim); border-color: rgba(59,130,246,0.2); }
+.l-app    .l-name { color: var(--blue-b); } .l-app .l-tag { color: var(--text3); }
+.l-gos    { background: var(--green-dim); border-color: rgba(16,185,129,0.2); }
+.l-gos    .l-name { color: var(--green); } .l-gos .l-tag { color: var(--text3); }
+.l-hyp    { background: var(--cyan-dim); border-color: rgba(6,182,212,0.2); }
+.l-hyp    .l-name { color: var(--cyan); } .l-hyp .l-tag { color: var(--text3); }
+.l-hw     { background: var(--surf2); border-color: var(--border2); }
+.l-hw     .l-name { color: var(--text2); } .l-hw .l-tag { color: var(--text3); }
+.l-cont   { background: var(--blue-dim); border-color: rgba(59,130,246,0.2); }
+.l-cont   .l-name { color: var(--blue-b); } .l-cont .l-tag { color: var(--text3); }
+.l-runc   { background: var(--orange-dim); border-color: rgba(245,158,11,0.2); }
+.l-runc   .l-name { color: var(--orange); } .l-runc .l-tag { color: var(--text3); }
+.l-kernel { background: var(--red-dim2); border-color: rgba(244,63,94,0.3); }
+.l-kernel .l-name { color: var(--red-b); } .l-kernel .l-tag { color: var(--red-b); font-weight: 600; }
+
+.arch-caption {
+  font-family: var(--mono); font-size: 10px; text-align: center;
+  margin: 6px 0 12px; letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+.vuln-list { display: flex; flex-direction: column; gap: 7px; flex: 1; }
+
+.vuln-item {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 13px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.vuln-sev {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  padding: 3px 8px; border-radius: 100px; flex-shrink: 0;
+  letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1px; border: 1px solid;
+}
+.sev-crit { background: var(--red-dim2);    border-color: rgba(244,63,94,0.35); color: var(--red-b); }
+.sev-high { background: var(--orange-dim);  border-color: rgba(245,158,11,0.3); color: var(--orange); }
+.sev-med  { background: var(--blue-dim);    border-color: rgba(59,130,246,0.25); color: var(--blue-b); }
+
+.vi-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.vi-desc { font-size: 11.5px; color: var(--text2); line-height: 1.5; }
+.vi-desc code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 5px; color: var(--cyan);
+  border: 1px solid var(--border2);
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+
+<!-- ═══════════════════════════════════════
+     SLIDE 1 — TITLE
+═══════════════════════════════════════ -->
+<div class="slide active" id="slide-1">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-idx">May 2026</div>
+  </div>
+
+  <div class="s-content" style="justify-content:center; position:relative;">
+    <div class="s1-bg-glow"></div>
+    <div class="s1-bg-glow2"></div>
+    <div class="s1-hero">
+      <div class="s1-left">
+        <div class="s1-eyebrow"><span class="dot"></span>Container Security</div>
+        <div class="s1-title">
+          DOCKER<br/>
+          <span class="t-red">NETWORK</span><br/>
+          <span class="t-blue">&amp; SECURITY</span>
+        </div>
+        <div class="s1-sub">
+          Architecture, attack surface and common vulnerabilities,<br/>
+        </div>
+        <div class="s1-line"></div>
+ 
+      </div>
+
+      <div class="s1-right">
+        <div class="docker-frame">
+          <div class="docker-ring"></div>
+          <div class="docker-ring"></div>
+          <div class="docker-ring"></div>
+          <div class="docker-core">
+            <svg width="84" viewBox="0 0 80 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5"  y="24" width="10" height="9" rx="2" fill="#3b82f6"/>
+              <rect x="18" y="24" width="10" height="9" rx="2" fill="#3b82f6"/>
+              <rect x="31" y="24" width="10" height="9" rx="2" fill="#3b82f6"/>
+              <rect x="44" y="24" width="10" height="9" rx="2" fill="#3b82f6"/>
+              <rect x="5"  y="13" width="10" height="9" rx="2" fill="#60a5fa"/>
+              <rect x="18" y="13" width="10" height="9" rx="2" fill="#60a5fa"/>
+              <rect x="31" y="13" width="10" height="9" rx="2" fill="#60a5fa"/>
+              <rect x="18" y="2"  width="10" height="9" rx="2" fill="#06b6d4"/>
+              <path d="M63 30C61 23 55 21 50 23C49 17 43 15 38 18" stroke="#06b6d4" stroke-width="2" stroke-linecap="round"/>
+              <path d="M3 33C3 33 8 43 22 43H56C65 43 70 36 70 31H3Z" fill="#3b82f6" opacity="0.35"/>
+            </svg>
+          </div>
+          <div class="docker-corner"></div>
+          <div class="docker-corner"></div>
+          <div class="docker-corner"></div>
+          <div class="docker-corner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">docker-security-slides · source: docs.docker.com</div>
+    <div class="slide-nums">
+      <span class="n on" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     SLIDE 2 — WHAT IS DOCKER
+═══════════════════════════════════════ -->
+<div class="slide" id="slide-2">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">01 · Docker Overview</div>
+    <div class="s-idx">02 / 03</div>
+  </div>
+
+  <div class="s-content" style="padding-top:20px;">
+    <div class="sec-label">What is Docker?</div>
+    <div class="sec-heading">Open Platform for <span class="hl-cyan">Containerised</span> Applications</div>
+    <div class="sec-desc">
+      Docker is an <strong>open platform</strong> for developing, shipping, and running applications. It separates applications from infrastructure, enabling fast delivery. Containers share the host OS kernel — no hypervisor — using Linux <strong>namespaces</strong> and <strong>cgroups</strong>.
+    </div>
+
+    <div class="s2-body">
+
+      <!-- Block 1: Client-Server Architecture -->
+      <div class="info-block ib-blue">
+        <div class="ib-label lb-blue">Client · Daemon · Registry</div>
+        <div class="ib-title">Client-Server Architecture</div>
+        <div class="ib-body">
+          The Docker <strong>client</strong> sends commands to <code>dockerd</code> via REST API over a UNIX socket or network. The daemon manages all objects and delegates lifecycle to <strong>containerd → runc</strong>.
+        </div>
+        <div class="arch-flow">
+          <span class="af-node n-blue">Docker CLI</span>
+          <span class="af-arr">→</span>
+          <span class="af-node n-blue">dockerd</span>
+          <span class="af-arr">→</span>
+          <span class="af-node n-cyan">containerd</span>
+          <span class="af-arr">→</span>
+          <span class="af-node n-orange">runc</span>
+          <span class="af-arr">→</span>
+          <span class="af-node n-red">Linux Kernel</span>
+        </div>
+      </div>
+
+      <!-- Block 2: Images & Containers -->
+      <div class="info-block ib-cyan">
+        <div class="ib-label lb-cyan">Docker Objects</div>
+        <div class="ib-title">Images &amp; Containers</div>
+        <div class="ib-body">
+          <strong>Images</strong> are read-only layered templates (Dockerfile → layers). <strong>Containers</strong> are runnable instances with a thin read-write layer on top — isolated via namespaces.
+        </div>
+        <div class="layer-mini">
+          <div class="lm-row rw">Read-Write Layer (container) <span class="lm-tag">runtime</span></div>
+          <div class="lm-row ro">Image Layer N — app binaries <span class="lm-tag">RO</span></div>
+          <div class="lm-row ro">Image Layer 2 — deps <span class="lm-tag">RO</span></div>
+          <div class="lm-row ro">Image Layer 1 — base OS <span class="lm-tag">RO</span></div>
+        </div>
+      </div>
+
+      <!-- Block 3: Isolation Primitives -->
+      <div class="info-block ib-orange">
+        <div class="ib-label lb-orange">Kernel Primitives</div>
+        <div class="ib-title">Namespaces &amp; cgroups</div>
+        <div class="ib-body">
+          Each container runs in its own set of <strong>Linux namespaces</strong> for process/filesystem/network isolation. <strong>cgroups</strong> enforce CPU, memory, and I/O resource limits.
+        </div>
+        <div class="ns-grid">
+          <span class="ns-pill">PID</span>
+          <span class="ns-pill">NET</span>
+          <span class="ns-pill">MNT</span>
+          <span class="ns-pill">IPC</span>
+          <span class="ns-pill">UTS</span>
+          <span class="ns-pill">USER</span>
+          <span class="ns-pill np-cyan">cgroups v2</span>
+          <span class="ns-pill np-cyan">seccomp</span>
+          <span class="ns-pill np-green">AppArmor</span>
+        </div>
+      </div>
+
+      <!-- Block 4: Registries & Use Cases -->
+      <div class="info-block ib-green">
+        <div class="ib-label lb-green">Registries &amp; Use Cases</div>
+        <div class="ib-title">Docker Hub &amp; Why Containers</div>
+        <div class="ib-body">
+          Images are stored in <strong>registries</strong> — Docker Hub is the default public registry. Private registries (Harbor, ECR) for enterprise use.
+        </div>
+        <div class="uc-list">
+          <div class="uc-item"><strong>CI/CD pipelines</strong> — consistent env from dev to prod</div>
+          <div class="uc-item"><strong>Portability</strong> — laptop → data center → cloud, unchanged</div>
+          <div class="uc-item"><strong>Density</strong> — no guest OS overhead vs VMs; hundreds per host</div>
+          <div class="uc-item"><strong>Microservices</strong> — isolated, independently deployable units</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">source: docs.docker.com/get-started/docker-overview</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n on" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     SLIDE 3 — VM vs Docker + Vulns
+═══════════════════════════════════════ -->
+<div class="slide" id="slide-3">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">02 · Isolation Model &amp; Vulnerabilities</div>
+    <div class="s-idx">03 / 03</div>
+  </div>
+
+  <div class="s-content" style="padding-top:18px;">
+    <div class="sec-label">VM vs Docker · Attack Surface</div>
+    <div class="sec-heading" style="font-size:44px;margin-bottom:14px;">
+      Isolation Model &amp; <span class="hl-red">Known Vulnerabilities</span>
+    </div>
+
+    <div class="s3-body">
+
+      <!-- Left: stacks -->
+      <div class="compare-col">
+        <div class="col-head" style="color:var(--green);">
+          <span class="ch-dot" style="background:var(--green);"></span>
+          Virtual Machine — Strong Isolation
+        </div>
+        <div class="layer-stack">
+          <div class="layer l-app">
+            <span class="l-name">Application</span>
+            <span class="l-tag">guest process</span>
+          </div>
+          <div class="layer l-gos">
+            <span class="l-name">Guest OS (full kernel)</span>
+            <span class="l-tag">per-VM kernel</span>
+          </div>
+          <div class="layer l-hyp">
+            <span class="l-name">Hypervisor (VMware / KVM)</span>
+            <span class="l-tag">hardware emulation</span>
+          </div>
+          <div class="layer l-hw">
+            <span class="l-name">Physical Hardware</span>
+            <span class="l-tag">host</span>
+          </div>
+        </div>
+        <div class="arch-caption" style="color:var(--green);">✓ separate kernel — strong boundary</div>
+
+        <div class="col-head" style="color:var(--red-b); margin-top:2px;">
+          <span class="ch-dot" style="background:var(--red);"></span>
+          Docker Container — Shared Kernel
+        </div>
+        <div class="layer-stack">
+          <div class="layer l-cont">
+            <span class="l-name">Container A</span>
+            <span class="l-tag">PID/net/mnt ns</span>
+          </div>
+          <div class="layer l-cont">
+            <span class="l-name">Container B</span>
+            <span class="l-tag">PID/net/mnt ns</span>
+          </div>
+          <div class="layer l-runc">
+            <span class="l-name">runc / containerd</span>
+            <span class="l-tag">OCI runtime</span>
+          </div>
+          <div class="layer l-kernel">
+            <span class="l-name">Host Linux Kernel</span>
+            <span class="l-tag">⚠ shared — single failure pt</span>
+          </div>
+        </div>
+        <div class="arch-caption" style="color:var(--red-b);">✗ all containers share one kernel</div>
+      </div>
+
+      <!-- Right: vulnerabilities -->
+      <div class="compare-col">
+        <div class="col-head" style="color:var(--red-b);">
+          <span class="ch-dot" style="background:var(--red);"></span>
+          Key Docker Vulnerabilities
+        </div>
+        <div class="vuln-list">
+          <div class="vuln-item">
+            <span class="vuln-sev sev-crit">CRIT</span>
+            <div>
+              <div class="vi-name">Container Escape — CVE-2019-5736</div>
+              <div class="vi-desc">runc file-descriptor leak: malicious image/exec overwrites the runc binary on host → full root access. No extra tool required.</div>
+            </div>
+          </div>
+          <div class="vuln-item">
+            <span class="vuln-sev sev-crit">CRIT</span>
+            <div>
+              <div class="vi-name">Docker Socket Exposure</div>
+              <div class="vi-desc">Mounting <code>/var/run/docker.sock</code> grants full daemon API — trivial host escape via <code>docker run --privileged</code>.</div>
+            </div>
+          </div>
+          <div class="vuln-item">
+            <span class="vuln-sev sev-high">HIGH</span>
+            <div>
+              <div class="vi-name">Privileged Container Escape</div>
+              <div class="vi-desc"><code>--privileged</code> disables all namespace isolation: full <code>/dev</code>, host filesystem mount, kernel module loading.</div>
+            </div>
+          </div>
+          <div class="vuln-item">
+            <span class="vuln-sev sev-high">HIGH</span>
+            <div>
+              <div class="vi-name">Image Supply Chain Attacks</div>
+              <div class="vi-desc">Untrusted public images embed backdoors/miners. Docker Content Trust (DCT) is off by default — no signature enforcement on pulls.</div>
+            </div>
+          </div>
+          <div class="vuln-item">
+            <span class="vuln-sev sev-med">MED</span>
+            <div>
+              <div class="vi-name">Shared Kernel — CVE-2022-0847 (Dirty Pipe)</div>
+              <div class="vi-desc">Unpatched host kernel CVEs exploitable from inside any container. Namespace isolation offers zero protection against kernel exploits.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">source: docs.docker.com/engine/security</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n on" onclick="goTo(2)">03</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+
+</div><!-- /deck -->
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+
+  function goTo(idx) {
+    slides[current].classList.remove('active');
+    current = (idx + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    document.querySelectorAll('.slide-nums .n').forEach((n, i) => {
+      n.classList.toggle('on', i % slides.length === current);
+    });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight',' ','ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(current + 1); }
+    else if (['ArrowLeft','ArrowUp'].includes(e.key))   { e.preventDefault(); goTo(current - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(current + 1) : goTo(current - 1);
+  });
+</script>
+</body>
+</html>

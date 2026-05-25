@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Shared Kernel Model & Architectural Criticism</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+/* ── SLIDE 5 LOCAL OVERRIDES ── */
+#slide-5 .sec-heading { font-size: 44px; margin-bottom: 6px; }
+#slide-5 .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+
+.s5-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+  gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 15px 17px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.ib-cyan::before   { background: var(--cyan); }
+.ib-orange::before { background: var(--orange); }
+
+#slide-5.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-5.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px;
+}
+.lb-cyan   { color: var(--cyan); }
+.lb-orange { color: var(--orange); }
+
+.ib-title { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
+
+.ib-body {
+  font-size: 11.5px; color: var(--text2); line-height: 1.65; margin-bottom: 8px;
+}
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── shared kernel stat banner ── */
+.kernel-stat {
+  display: flex; align-items: stretch; gap: 8px;
+  margin-bottom: 10px;
+}
+.ks-box {
+  flex: 1; background: var(--cyan-dim); border: 1px solid rgba(8,145,178,0.22);
+  border-radius: 6px; padding: 7px 10px; text-align: center;
+}
+.ks-num { font-family: var(--font-disp); font-size: 30px; color: var(--cyan); line-height: 1; }
+.ks-label { font-family: var(--mono); font-size: 8.5px; color: var(--text3); margin-top: 2px; letter-spacing: 0.08em; }
+
+/* ── section heading within block ── */
+.sub-heading {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cyan); margin: 8px 0 4px;
+  padding-top: 8px; border-top: 1px solid var(--border2);
+}
+.sub-heading:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+
+.sub-heading-orange { color: var(--orange); }
+
+/* ── bullet list ── */
+.bullet-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+.bullet-item {
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 11px; color: var(--text2); line-height: 1.55;
+}
+.bullet-item.cyan::before  { content: '▸'; color: var(--cyan); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item.orange::before { content: '▸'; color: var(--orange); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item strong { color: var(--text); font-weight: 700; }
+.bullet-item code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── CVE examples row ── */
+.cve-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.cve-chip {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  padding: 3px 8px; border-radius: 4px;
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.24);
+  color: var(--red-b); line-height: 1.3; text-align: center;
+}
+.cve-chip span { display: block; font-size: 8px; color: var(--text3); font-weight: 400; }
+
+/* ── flaw block (arch criticism) ── */
+.flaw-block { margin-bottom: 9px; }
+.flaw-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+}
+.flaw-num {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.28);
+  color: var(--orange); border-radius: 3px; padding: 2px 7px;
+  flex-shrink: 0;
+}
+.flaw-title { font-size: 13px; font-weight: 800; color: var(--text); }
+.flaw-body {
+  font-size: 11px; color: var(--text2); line-height: 1.55; padding-left: 4px;
+}
+.flaw-body strong { color: var(--text); font-weight: 700; }
+.flaw-body code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── divider ── */
+.sec-divider { height: 1px; background: var(--border2); margin: 7px 0; }
+
+/* ── kernel warning ── */
+.kernel-warning {
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.25);
+  border-radius: 6px; padding: 7px 11px; margin-bottom: 8px;
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 11px; color: var(--red-b); line-height: 1.55;
+}
+.kernel-warning strong { font-weight: 700; }
+
+/* ── references ── */
+.ref-block {
+  margin-top: auto; padding-top: 8px;
+  border-top: 1px solid var(--border2);
+}
+.ref-label {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 4px;
+}
+.ref-links { display: flex; flex-direction: column; gap: 3px; }
+.ref-link {
+  font-family: var(--mono); font-size: 10px; color: var(--blue);
+  text-decoration: none; transition: color 0.2s;
+  display: flex; align-items: center; gap: 5px;
+}
+.ref-link::before { content: '↗'; font-size: 9px; flex-shrink: 0; }
+.ref-link:hover { color: var(--cyan); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-5">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">02 · CVE-2019-5736 · Architectural Context</div>
+    <div class="s-idx">05 / 13</div>
+  </div>
+
+  <div class="s-content" style="padding-top:14px;">
+    <div class="sec-label">Criterion 2 · Technological Context &amp; Architectural Criticism</div>
+    <div class="sec-heading">Shared Kernel &amp; <span class="hl-cyan">Legacy Design Flaws</span></div>
+    <div class="sec-desc">
+      A low-level architectural critique of the traditional containerisation paradigm. CVE-2019-5736 is not an isolated bug — it is the direct consequence of foundational design decisions made when Docker prioritised developer ergonomics over security, and when the shared-kernel model was left insufficiently hardened by default.
+    </div>
+
+    <div class="s5-body">
+
+      <!-- ── LEFT: Shared Kernel Model ── -->
+      <div class="info-block ib-cyan">
+        <div class="ib-label lb-cyan">Direct Kernel Exposure · No Hypervisor Boundary</div>
+        <div class="ib-title">The Shared Kernel Model</div>
+
+        <div class="ib-body">
+          Unlike a virtual machine, a container process issues syscalls <strong>directly against the host kernel</strong> with no interposing hypervisor layer. The kernel is the only isolation primitive — and it is shared by every container and the host simultaneously.
+        </div>
+
+        <div class="kernel-stat">
+          <div class="ks-box">
+            <div class="ks-num">335</div>
+            <div class="ks-label">syscalls exposed<br/>x86-64 without seccomp</div>
+          </div>
+          <div class="ks-box" style="background:var(--red-dim2); border-color:rgba(225,29,72,0.20);">
+            <div class="ks-num" style="color:var(--red-b);">0</div>
+            <div class="ks-label">hypervisor layers<br/>between container &amp; kernel</div>
+          </div>
+          <div class="ks-box" style="background:var(--orange-dim); border-color:rgba(217,119,6,0.20);">
+            <div class="ks-num" style="color:var(--orange);">∞</div>
+            <div class="ks-label">containers affected<br/>by a single kernel CVE</div>
+          </div>
+        </div>
+
+        <div class="sub-heading">Kernel CVEs That Affect All Containers Simultaneously</div>
+        <div class="cve-row">
+          <div class="cve-chip">CVE-2022-0847<span>Dirty Pipe · LPE</span></div>
+          <div class="cve-chip">CVE-2016-5195<span>Dirty COW · LPE</span></div>
+          <div class="cve-chip">CVE-2022-2588<span>Route of Death</span></div>
+          <div class="cve-chip">CVE-2021-3490<span>eBPF verifier</span></div>
+          <div class="cve-chip">CVE-2023-0386<span>OverlayFS · LPE</span></div>
+        </div>
+        <div class="bullet-list">
+          <div class="bullet-item cyan">Each of these is exploitable from inside an <strong>unprivileged container</strong> — namespaces provide zero protection against kernel-level vulnerabilities.</div>
+          <div class="bullet-item cyan">Exploiting the kernel from inside a container yields <strong>host root</strong> directly, bypassing all namespace, cgroup, and capability boundaries.</div>
+        </div>
+
+        <div class="sub-heading">Why Running the Current Kernel Version Is a Mandatory Baseline</div>
+        <div class="bullet-list">
+          <div class="bullet-item cyan">Security patches for kernel exploits are delivered <strong>exclusively via kernel upgrades</strong> — no userspace mitigation can substitute for a patched kernel.</div>
+          <div class="bullet-item cyan">Namespace and cgroup primitives are <strong>enforced by the kernel itself</strong>: a compromised kernel can disable or circumvent all of them unconditionally.</div>
+          <div class="bullet-item cyan">Running kernel <code>5.15.60</code> on a host where <code>5.15.160</code> is current means ~100 unpatched security fixes are absent — including potential container-escape primitives.</div>
+          <div class="bullet-item cyan">Operational baseline: <code>uname -r</code> must match the latest stable/LTS release; enforce via automated patching (<code>unattended-upgrades</code>, live-patch services).</div>
+        </div>
+
+        <div class="sub-heading">/proc as Attack Surface</div>
+        <div class="bullet-list">
+          <div class="bullet-item cyan">The <code>/proc</code> pseudofilesystem exposes kernel state, running process attributes, and — critically — <code>/proc/&lt;pid&gt;/exe</code>, a symlink to the executable of any visible process.</div>
+          <div class="bullet-item cyan">Without strict MNT + PID namespace configuration, container processes can traverse <code>/proc</code> to access host-level process state and sensitive kernel interfaces.</div>
+          <div class="bullet-item cyan">CVE-2019-5736 exploits this directly: <code>/proc/&lt;runc-pid&gt;/fd/N</code> provides a file descriptor to the host runc binary — readable and eventually writable.</div>
+        </div>
+
+        <div class="ref-block">
+          <div class="ref-label">References</div>
+          <div class="ref-links">
+            <a class="ref-link" href="https://unit42.paloaltonetworks.com/breaking-docker-via-runc-explaining-cve-2019-5736/" target="_blank" rel="noopener">unit42.paloaltonetworks.com · Breaking Docker via runc</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT: Architectural Criticism ── -->
+      <div class="info-block ib-orange">
+        <div class="ib-label lb-orange">Legacy Design Flaws · Inherently Broken Default BCP</div>
+        <div class="ib-title">Architectural Criticism</div>
+
+        <div class="ib-body">
+          CVE-2019-5736 was not an unforeseeable edge case — it was the predictable result of three compounding architectural decisions that violated the principle of least privilege at every layer of the container runtime stack.
+        </div>
+
+        <!-- Flaw 1 -->
+        <div class="flaw-block">
+          <div class="flaw-header">
+            <span class="flaw-num">FLAW 01</span>
+            <span class="flaw-title">UID 0 Inside = UID 0 Outside (Default)</span>
+          </div>
+          <div class="flaw-body">
+            Default Docker (all versions prior to rootless mode) maps container UID 0 directly to <strong>host UID 0 with no user namespace remapping</strong>. The kernel's user namespace feature — which would create an explicit UID boundary — was available since Linux 3.8 (2013) but was <strong>never enabled by default</strong>. Any process running as root inside a container held kernel-equivalent root-level capabilities on the host side of the namespace boundary. There was no technical justification for this default after 2013; the choice was ergonomic, not security-driven.
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- Flaw 2 -->
+        <div class="flaw-block">
+          <div class="flaw-header">
+            <span class="flaw-num">FLAW 02</span>
+            <span class="flaw-title">runc Exposes Host fd via /proc/self/exe</span>
+          </div>
+          <div class="flaw-body">
+            When <code>docker exec</code> spawns runc to join a running container, runc holds an <strong>open file descriptor to its own host-side binary</strong> via <code>/proc/self/exe</code>. runc transitions into the container's PID namespace <strong>without closing, sealing, or sandboxing this fd</strong>. The container process can enumerate <code>/proc/&lt;runc-pid&gt;/fd/</code>, identify the fd pointing to the host runc binary, and obtain a reference to a privileged host resource. This is a textbook violation of fd sanitization best practice at any privilege boundary crossing — standard in OS design, absent here.
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- Flaw 3 -->
+        <div class="flaw-block">
+          <div class="flaw-header">
+            <span class="flaw-num">FLAW 03</span>
+            <span class="flaw-title">Legacy BCP Was Structurally Insufficient</span>
+          </div>
+          <div class="flaw-body">
+            Pre-2019 Best Current Practice: "use standard namespaces and trust the kernel boundary." This was <strong>inherently flawed</strong> for four compounding reasons: (1) user namespace remapping was opt-in, not the default — the most critical isolation primitive was disabled; (2) runc performed <strong>no fd sanitization</strong> at namespace boundary transitions; (3) default container capabilities (<code>CAP_DAC_OVERRIDE</code>, <code>CAP_FOWNER</code>, <code>CAP_NET_ADMIN</code>) were unnecessarily broad, amplifying any escape; (4) default seccomp profiles were absent in early Docker versions, leaving the full kernel syscall table exposed. The "isolation boundary" was a software convention enforced by a shared, unprivileged kernel — not a hardware security primitive. Any single runc bug could collapse the entire boundary.
+          </div>
+        </div>
+
+        <div class="kernel-warning">
+          <span>⚠</span>
+          <span><strong>Consequence:</strong> in 2019, the shared-kernel paradigm with default configuration provided weaker multi-tenant isolation than a VM hypervisor — while being marketed as production-ready container isolation.</span>
+        </div>
+
+        <div class="ref-block">
+          <div class="ref-label">References</div>
+          <div class="ref-links">
+            <a class="ref-link" href="https://unit42.paloaltonetworks.com/breaking-docker-via-runc-explaining-cve-2019-5736/" target="_blank" rel="noopener">unit42.paloaltonetworks.com · Breaking Docker via runc</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">unit42.paloaltonetworks.com · Breaking Docker via runc — CVE-2019-5736</div>
+        <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n on" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 4;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

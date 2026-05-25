@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · CVE-2019-5736 Definition & CWE Mapping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+/* ── SLIDE 4 LOCAL OVERRIDES ── */
+#slide-4 .sec-heading { font-size: 44px; margin-bottom: 6px; }
+#slide-4 .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+
+.s4-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+  gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 15px 17px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.ib-blue::before { background: var(--blue); }
+.ib-red::before  { background: var(--red); }
+
+#slide-4.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-4.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px;
+}
+.lb-blue { color: var(--blue); }
+.lb-red  { color: var(--red-b); }
+.ib-title { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 8px; }
+
+.ib-body {
+  font-size: 11.5px; color: var(--text2); line-height: 1.65; margin-bottom: 8px;
+}
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── CVSS score banner ── */
+.cvss-banner {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.28);
+  border-radius: 7px; padding: 8px 12px; margin-bottom: 10px;
+}
+.cvss-score-num {
+  font-family: var(--font-disp); font-size: 44px; line-height: 1;
+  color: var(--red-b); flex-shrink: 0;
+}
+.cvss-right { display: flex; flex-direction: column; gap: 3px; }
+.cvss-sev {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  color: var(--red-b); letter-spacing: 0.12em;
+}
+.cvss-vector {
+  font-family: var(--mono); font-size: 9px; color: var(--text3);
+  letter-spacing: 0.04em; line-height: 1.4;
+}
+.cvss-meta {
+  display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px;
+}
+.cm-pill {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
+  padding: 2px 6px; border-radius: 3px; border: 1px solid;
+}
+.cm-red    { background: var(--red-dim2); color: var(--red-b); border-color: rgba(225,29,72,0.24); }
+.cm-orange { background: var(--orange-dim); color: var(--orange); border-color: rgba(217,119,6,0.22); }
+.cm-blue   { background: var(--blue-dim2); color: var(--blue); border-color: rgba(37,99,235,0.22); }
+.cm-gray   { background: var(--surf2); color: var(--text2); border-color: var(--border2); }
+
+/* ── tech list (key: val rows) ── */
+.tech-list { display: flex; flex-direction: column; gap: 0; margin-bottom: 8px; }
+.tech-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 6px 0; border-top: 1px solid var(--border);
+  font-size: 11.5px;
+}
+.tech-item:first-child { border-top: none; padding-top: 0; }
+.ti-key {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  flex-shrink: 0; min-width: 80px; color: var(--text); padding-top: 2px;
+}
+.ti-val { flex: 1; color: var(--text2); line-height: 1.55; }
+.ti-val strong { color: var(--text); font-weight: 700; }
+.ti-val code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── CWE sections ── */
+.cwe-block { margin-bottom: 10px; }
+.cwe-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 5px;
+}
+.cwe-id {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  background: var(--red-dim2); color: var(--red-b);
+  border: 1px solid rgba(225,29,72,0.28); border-radius: 4px;
+  padding: 2px 8px; flex-shrink: 0;
+}
+.cwe-name {
+  font-size: 13px; font-weight: 800; color: var(--text);
+}
+.cwe-def {
+  font-size: 10.5px; color: var(--text3); font-style: italic;
+  line-height: 1.5; margin-bottom: 5px; padding: 5px 9px;
+  background: var(--surf2); border-left: 2px solid var(--red-b); border-radius: 0 4px 4px 0;
+}
+
+.bullet-list { display: flex; flex-direction: column; gap: 3px; }
+.bullet-item {
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 11px; color: var(--text2); line-height: 1.5;
+}
+.bullet-item::before {
+  content: '▸'; color: var(--red-b); font-size: 10px;
+  margin-top: 1px; flex-shrink: 0; font-family: var(--mono);
+}
+.bullet-item strong { color: var(--text); font-weight: 700; }
+.bullet-item code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── impact callout ── */
+.impact-callout {
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.25);
+  border-radius: 6px; padding: 8px 11px; margin-bottom: 8px;
+}
+.impact-callout .ic-head {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--red-b); margin-bottom: 4px;
+}
+.impact-callout .ic-body {
+  font-size: 11px; color: var(--text2); line-height: 1.55;
+}
+.impact-callout .ic-body strong { color: var(--red-b); font-weight: 700; }
+
+/* ── divider ── */
+.sec-divider {
+  height: 1px; background: var(--border2); margin: 8px 0;
+}
+
+/* ── references ── */
+.ref-block {
+  margin-top: auto; padding-top: 8px;
+  border-top: 1px solid var(--border2);
+}
+.ref-label {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 4px;
+}
+.ref-links { display: flex; flex-direction: column; gap: 3px; }
+.ref-link {
+  font-family: var(--mono); font-size: 10px; color: var(--blue);
+  text-decoration: none; transition: color 0.2s;
+  display: flex; align-items: center; gap: 5px;
+}
+.ref-link::before { content: '↗'; font-size: 9px; flex-shrink: 0; }
+.ref-link:hover { color: var(--cyan); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-4">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">02 · CVE-2019-5736 · runc Container Escape</div>
+    <div class="s-idx">04 / 13</div>
+  </div>
+
+  <div class="s-content" style="padding-top:14px;">
+    <div class="sec-label">Criterion 1 · CWE / CVE Description</div>
+    <div class="sec-heading">CVE-2019-5736 &amp; <span class="hl-red">CWE Taxonomy</span></div>
+    <div class="sec-desc">
+      Formal classification of the runc container-escape vulnerability. CVSS v3 score <strong>10.0 Critical</strong> — the maximum possible severity. Exploitable without prior privileges on any host running Docker, containerd, CRI-O, or any OCI-compliant runtime backed by runc ≤ 1.0-rc6.
+    </div>
+
+    <div class="s4-body">
+
+      <!-- ── LEFT: CVE Technical Breakdown ── -->
+      <div class="info-block ib-blue">
+        <div class="ib-label lb-blue">Affected Component · runc · OCI Runtime Specification</div>
+        <div class="ib-title">CVE-2019-5736 — Technical Breakdown</div>
+
+        <div class="cvss-banner">
+          <div class="cvss-score-num">10.0</div>
+          <div class="cvss-right">
+            <div class="cvss-sev">CRITICAL · CVSS v3.0</div>
+            <div class="cvss-vector">AV:L / AC:L / PR:N / UI:R / S:C / C:H / I:H / A:H</div>
+            <div class="cvss-meta">
+              <span class="cm-red">Scope: Changed</span>
+              <span class="cm-red">C/I/A: High</span>
+              <span class="cm-orange">AC: Low</span>
+              <span class="cm-gray">PR: None · UI: Required</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-list">
+          <div class="tech-item">
+            <span class="ti-key">Published</span>
+            <span class="ti-val">2019-02-11 · Fixed: 2019-02-18 (runc <strong>v1.0-rc7</strong>, Docker 18.09.2, containerd 1.2.4)</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">Root Cause</span>
+            <span class="ti-val"><code>runc</code> holds an open, unprotected file descriptor to <code>/proc/self/exe</code> (its own host binary) while transitioning into the container's PID namespace — without closing or sealing it beforehand.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">Attack Vector</span>
+            <span class="ti-val"><strong>Local</strong> — attacker must already have code execution inside a container. Triggered when the host operator runs <code>docker exec</code> or starts a new container from a malicious image.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">Affected Runtimes</span>
+            <span class="ti-val">Docker ≤ 18.09.1 · containerd-ctr ≤ 1.2.3 · Kubernetes CRI-O ≤ 1.11.8 · Podman (runc-backed). Any OCI runtime delegating to runc ≤ 1.0-rc6.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">Vuln Type</span>
+            <span class="ti-val"><strong>Container Escape / Arbitrary File Write / Privilege Escalation to Host Root</strong>. Attacker overwrites the host-side <code>runc</code> binary via a writable <code>/proc</code> file descriptor.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">Impact</span>
+            <span class="ti-val">Complete host compromise. Attacker-controlled code executes as <strong>UID 0 on the host</strong> — outside all container namespaces, on the next invocation of any Docker command.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">Scope: Changed</span>
+            <span class="ti-val">CVSS "Scope Changed" indicates the vulnerability's impact <strong>crosses the container boundary</strong> into the host security domain — the defining characteristic of a container escape.</span>
+          </div>
+        </div>
+
+        <div class="ref-block">
+          <div class="ref-label">References</div>
+          <div class="ref-links">
+            <a class="ref-link" href="https://nvd.nist.gov/vuln/detail/CVE-2019-5736" target="_blank" rel="noopener">nvd.nist.gov/vuln/detail/CVE-2019-5736</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT: CWE Mapping ── -->
+      <div class="info-block ib-red">
+        <div class="ib-label lb-red">Formal Taxonomy · Multi-Tenant Isolation Breakdown</div>
+        <div class="ib-title">CWE Mapping &amp; Isolation Failure Analysis</div>
+
+        <div class="ib-body">
+          CVE-2019-5736 maps to two interlocking CWEs whose combination creates the full exploit chain. Neither CWE alone is sufficient — together they allow a contained process to become a host-root process.
+        </div>
+
+        <!-- CWE-269 -->
+        <div class="cwe-block">
+          <div class="cwe-header">
+            <span class="cwe-id">CWE-269</span>
+            <span class="cwe-name">Improper Privilege Management</span>
+          </div>
+          <div class="cwe-def">"The software does not properly assign, modify, track, or check privileges, creating an unintended sphere of control over resources that the actor should not have access to."</div>
+          <div class="bullet-list">
+            <div class="bullet-item"><strong>runc retains an open fd</strong> to <code>/proc/self/exe</code> after entering the container's PID namespace — no fd sanitization or sealing occurs at the namespace crossing boundary.</div>
+            <div class="bullet-item">The <strong>container process inherits visibility</strong> of this fd via <code>/proc/&lt;runc-pid&gt;/fd/</code>, giving it a direct reference to a privileged host binary.</div>
+            <div class="bullet-item"><strong>No privilege dropping</strong> occurs between runc's host-level context and its in-container execution phase — the privilege set remains unnecessarily broad throughout.</div>
+            <div class="bullet-item">The fd is <strong>eventually writable</strong>: once runc begins exiting and the reference count falls, the process can race to open it <code>O_WRONLY</code> and overwrite the host binary.</div>
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- CWE-250 -->
+        <div class="cwe-block">
+          <div class="cwe-header">
+            <span class="cwe-id">CWE-250</span>
+            <span class="cwe-name">Execution with Unnecessary Privileges</span>
+          </div>
+          <div class="cwe-def">"The software performs an operation at a privilege level that is higher than the minimum level required, which creates new weaknesses or amplifies the consequences of other weaknesses."</div>
+          <div class="bullet-list">
+            <div class="bullet-item"><strong>Container UID 0 maps to host UID 0</strong> by default — no user namespace remapping is applied. Root inside the container is root outside if isolation fails.</div>
+            <div class="bullet-item">runc does not shed capabilities such as <code>CAP_DAC_OVERRIDE</code> or <code>CAP_FOWNER</code> before engaging container processes — capabilities that enable the binary overwrite to succeed.</div>
+            <div class="bullet-item">The <strong>attack requires zero prior privileges</strong> on the host (PR:None in CVSS): the container's UID 0 is sufficient to perform every exploit step.</div>
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- Multi-tenant impact -->
+        <div class="impact-callout">
+          <div class="ic-head">Multi-Tenant Isolation Breakdown</div>
+          <div class="ic-body">
+            In shared cloud, CI/CD, or serverless infrastructure, a single exploited container yields <strong>full host root</strong> — compromising every co-located workload, all secrets mounted into any container, and the host OS itself. The isolation boundary collapses entirely. This is the maximum possible impact in a multi-tenant containerised environment.
+          </div>
+        </div>
+
+        <div class="ref-block">
+          <div class="ref-label">References</div>
+          <div class="ref-links">
+            <a class="ref-link" href="https://nvd.nist.gov/vuln/detail/CVE-2019-5736" target="_blank" rel="noopener">nvd.nist.gov/vuln/detail/CVE-2019-5736</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">NVD · CVE-2019-5736 · CVSS:3.0/AV:L/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H</div>
+        <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n on" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 3;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

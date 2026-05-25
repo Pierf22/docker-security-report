@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Orchestrator Privilege Misconfig & OverlayFS LPE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-10 .sec-heading { font-size: 44px; margin-bottom: 6px; }
+#slide-10 .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+
+.slide-nums { gap: 4px; }
+.slide-nums .n { font-size: 9px; padding: 1px 4px; }
+
+.s10-body {
+  display: grid; grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr; gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 15px 17px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.ib-cyan::before   { background: var(--cyan); }
+.ib-orange::before { background: var(--orange); }
+
+#slide-10.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-10.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px; }
+.lb-cyan   { color: var(--cyan); }
+.lb-orange { color: var(--orange); }
+.ib-title { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
+.ib-body  { font-size: 11.5px; color: var(--text2); line-height: 1.65; margin-bottom: 8px; }
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 5px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.sub-heading {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; margin: 8px 0 5px;
+  padding-top: 8px; border-top: 1px solid var(--border2);
+}
+.sub-heading.sh-cyan   { color: var(--cyan);   border-top-color: rgba(8,145,178,0.22); }
+.sub-heading.sh-orange { color: var(--orange); border-top-color: rgba(217,119,6,0.22); }
+.sub-heading:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+
+.bullet-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+.bullet-item { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: var(--text2); line-height: 1.55; }
+.bullet-item.b-cyan::before   { content: '▸'; color: var(--cyan);   font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item.b-orange::before { content: '▸'; color: var(--orange); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item.b-red::before    { content: '▸'; color: var(--red-b);  font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item strong { color: var(--text); font-weight: 700; }
+.bullet-item code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* volume danger table */
+.vol-table { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+.vol-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 5px 8px; border-radius: 5px; border: 1px solid;
+}
+.vol-danger { background: rgba(225,29,72,0.08); border-color: rgba(225,29,72,0.25); }
+.vol-high   { background: var(--orange-dim);    border-color: rgba(217,119,6,0.24); }
+.vol-med    { background: var(--surf2);          border-color: var(--border2); }
+.vol-path {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  flex-shrink: 0; min-width: 160px; padding-top: 1px;
+}
+.vol-danger .vol-path { color: var(--red-b); }
+.vol-high   .vol-path { color: var(--orange); }
+.vol-med    .vol-path { color: var(--text2); }
+.vol-desc { font-size: 10.5px; color: var(--text2); line-height: 1.4; flex: 1; }
+.vol-desc strong { color: var(--text); font-weight: 700; }
+
+/* CVE pair block */
+.cve-pair { display: flex; flex-direction: column; gap: 6px; margin-bottom: 9px; }
+.cve-card {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 11px;
+}
+.cve-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.cve-tag {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  background: var(--orange-dim); color: var(--orange);
+  border: 1px solid rgba(217,119,6,0.28); border-radius: 4px; padding: 2px 8px; flex-shrink: 0;
+}
+.cve-card-title { font-size: 12px; font-weight: 800; color: var(--text); }
+.cve-card-cvss {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  margin-left: auto; color: var(--red-b); flex-shrink: 0;
+}
+.cve-card-body { font-size: 11px; color: var(--text2); line-height: 1.55; }
+.cve-card-body strong { color: var(--text); font-weight: 700; }
+.cve-card-body code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* flaw blocks */
+.flaw-block { margin-bottom: 8px; }
+.flaw-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.flaw-num {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.28);
+  color: var(--orange); border-radius: 3px; padding: 2px 7px; flex-shrink: 0;
+}
+.flaw-title { font-size: 13px; font-weight: 800; color: var(--text); }
+.flaw-body  { font-size: 11px; color: var(--text2); line-height: 1.55; padding-left: 4px; }
+.flaw-body strong { color: var(--text); font-weight: 700; }
+.flaw-body code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.sec-divider { height: 1px; background: var(--border2); margin: 7px 0; }
+
+/* kernel warning */
+.kernel-warning {
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.25);
+  border-radius: 6px; padding: 7px 11px; margin-top: 4px;
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 11px; color: var(--red-b); line-height: 1.55;
+}
+.kernel-warning strong { font-weight: 700; }
+
+/* stat chips */
+.stat-row { display: flex; gap: 6px; margin-bottom: 9px; flex-wrap: wrap; }
+.stat-chip {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  padding: 3px 9px; border-radius: 4px; border: 1px solid;
+  background: var(--cyan-dim); border-color: rgba(8,145,178,0.22); color: var(--cyan);
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-10">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">04 · Orchestrator Privilege Misconfig &amp; OverlayFS LPE</div>
+    <div class="s-idx">10 / 13</div>
+  </div>
+
+  <div class="s-content" style="padding-top:14px;">
+    <div class="sec-label">Criterion 2 · Technological Context &amp; Architectural Criticism</div>
+    <div class="sec-heading">Kubernetes at Scale &amp; <span class="hl-cyan">The Non-Root Illusion</span></div>
+    <div class="sec-desc">
+      Orchestrators like Kubernetes automate privilege decisions at a scale that amplifies misconfigurations across entire clusters. Meanwhile, the assumption that <strong>"non-root containers are safe"</strong> is disproved by kernel-level vulnerabilities such as CVE-2023-2640 and CVE-2023-32629, which are exploitable by unprivileged container users against the shared host kernel.
+    </div>
+
+    <div class="s10-body">
+
+      <!-- LEFT: Kubernetes Technological Context -->
+      <div class="info-block ib-cyan">
+        <div class="ib-label lb-cyan">Kubernetes · Scale-Out Privilege Misconfigurations · hostPath Risks</div>
+        <div class="ib-title">Orchestrator Context: Privilege at Cluster Scale</div>
+
+        <div class="ib-body">
+          Kubernetes manages container lifecycle through declarative YAML manifests. Security-relevant fields in pod specs — user identity, capability sets, volume mounts — are <strong>silently defaulted to insecure values</strong> unless explicitly configured. At cluster scale, a single insecure template replicating across 50 nodes means 50 root-capable attack surfaces.
+        </div>
+
+        <div class="sub-heading sh-cyan" style="margin-top:0;padding-top:0;border-top:none;">Template-Based Privilege Propagation</div>
+        <div class="stat-row">
+          <span class="stat-chip">securityContext: {} = root by default</span>
+          <span class="stat-chip">automountServiceAccountToken: true by default</span>
+          <span class="stat-chip">No PodSecurityAdmission before K8s 1.25</span>
+        </div>
+        <div class="bullet-list">
+          <div class="bullet-item b-cyan">A pod spec without <code>securityContext.runAsNonRoot: true</code> starts as <strong>UID 0</strong> unless the container image specifies otherwise. No warning, no error — the cluster silently runs root workloads.</div>
+          <div class="bullet-item b-cyan"><code>hostPID: true</code> in DaemonSets grants the pod access to all host processes; combined with root, enables sending signals to init and reading <code>/proc/&lt;host-pid&gt;/mem</code>.</div>
+          <div class="bullet-item b-cyan"><code>hostNetwork: true</code> bypasses the NET namespace; the container sees all host network interfaces, can sniff traffic, and bind to any host port — including the kubelet API on port 10250.</div>
+          <div class="bullet-item b-cyan"><code>privileged: true</code> in <code>initContainers</code> is frequently overlooked in security reviews — it grants full host capabilities to the init phase with no restrictions on what it can modify before the main container starts.</div>
+          <div class="bullet-item b-cyan">RBAC tokens mounted at <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code> are valid Kubernetes API credentials — automatically available to any pod, enabling cluster-wide privilege escalation if RBAC is misconfigured.</div>
+        </div>
+
+        <div class="sub-heading sh-cyan">hostPath Volume Mounts — Dangerous Even as Non-Root</div>
+        <div class="vol-table">
+          <div class="vol-row vol-danger">
+            <div class="vol-path">/var/run/docker.sock</div>
+            <div class="vol-desc"><strong>Full Docker daemon API access</strong> — equivalent to host root. Any process in the container can run arbitrary containers, exec into any existing container, or read all container secrets.</div>
+          </div>
+          <div class="vol-row vol-danger">
+            <div class="vol-path">/sys/fs/cgroup</div>
+            <div class="vol-desc">Exposes cgroup v1 hierarchies. Direct attack surface for <strong>CVE-2022-0492</strong> release_agent exploitation from any root-capable container on the node.</div>
+          </div>
+          <div class="vol-row vol-danger">
+            <div class="vol-path">/etc (rw)</div>
+            <div class="vol-desc">Write access to host configuration: <code>/etc/cron.d</code>, <code>/etc/sudoers</code>, <code>/etc/ld.so.preload</code>, SSH authorized_keys. <strong>Persistence and LPE without a kernel exploit.</strong></div>
+          </div>
+          <div class="vol-row vol-high">
+            <div class="vol-path">/proc (host)</div>
+            <div class="vol-desc">Exposes full host kernel state via <code>/proc</code>. Read env vars of all host processes (<code>/proc/&lt;pid&gt;/environ</code>), memory maps, open file descriptors.</div>
+          </div>
+          <div class="vol-row vol-high">
+            <div class="vol-path">/var/log (rw)</div>
+            <div class="vol-desc">Write access allows log tampering and audit trail erasure. Read access leaks Kubernetes audit logs, kubelet credentials, and application secrets from adjacent pods.</div>
+          </div>
+          <div class="vol-row vol-med">
+            <div class="vol-path">/tmp (hostPath)</div>
+            <div class="vol-desc">Even seemingly harmless paths can expose IPC socket files, partial credentials in tempfiles, or serve as drop zones for malicious shared-library injection.</div>
+          </div>
+        </div>
+
+        <div class="bullet-list">
+          <div class="bullet-item b-cyan"><strong>hostPath volumes bypass MNT namespace isolation entirely.</strong> A pod with <code>hostPath: path: /</code> and <code>readOnly: false</code> has unrestricted host filesystem access regardless of UID — the namespace provides zero protection once the volume is mounted.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Architectural Criticism & OverlayFS CVEs -->
+      <div class="info-block ib-orange">
+        <div class="ib-label lb-orange">False Security · CVE-2023-2640 · CVE-2023-32629 · Mandatory Kernel Baseline</div>
+        <div class="ib-title">Architectural Criticism: The Non-Root False Security Model</div>
+
+        <div class="ib-body">
+          The security posture "this container runs as non-root, therefore it is safe" is a <strong>fundamentally incorrect threat model</strong>. Non-root eliminates UID-0-dependent attack paths — it does not eliminate kernel-level attack paths. CVE-2023-2640 and CVE-2023-32629 (GameOver(lay), Wiz Research 2023) demonstrate a complete kernel privilege escalation from an unprivileged container user.
+        </div>
+
+        <!-- CVE pair -->
+        <div class="sub-heading sh-orange" style="margin-top:0;padding-top:0;border-top:none;">CVE-2023-2640 &amp; CVE-2023-32629 — Ubuntu OverlayFS LPE</div>
+        <div class="cve-pair">
+          <div class="cve-card">
+            <div class="cve-card-head">
+              <span class="cve-tag">CVE-2023-2640</span>
+              <span class="cve-card-title">OverlayFS — Unprivileged File Capabilities Set</span>
+              <span class="cve-card-cvss">CVSS 7.8 HIGH</span>
+            </div>
+            <div class="cve-card-body">
+              Ubuntu-specific OverlayFS kernel patch allows an <strong>unprivileged user</strong> to set extended file capabilities on files within the merged OverlayFS view, even when those capabilities exceed what is permitted in the user namespace. A non-root container user creates a file in an overlayfs-backed volume and sets <code>cap_setuid</code> or <code>cap_sys_admin</code> capabilities on it — capabilities that the user would not normally be permitted to assign.
+            </div>
+          </div>
+          <div class="cve-card">
+            <div class="cve-card-head">
+              <span class="cve-tag">CVE-2023-32629</span>
+              <span class="cve-card-title">OverlayFS — Unprivileged setuid/setgid File Creation</span>
+              <span class="cve-card-cvss">CVSS 7.8 HIGH</span>
+            </div>
+            <div class="cve-card-body">
+              Unprivileged users can create files with <strong>setuid or setgid bits</strong> set in an overlayfs upper directory. When these files are executed in a context where UID mapping allows the setuid bit to take effect, the process gains elevated privileges. Combined with CVE-2023-2640, the attacker can chain both vulnerabilities to achieve <strong>full host root escalation</strong> from an unprivileged container process.
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-heading sh-orange">Why This Demolishes the Non-Root Security Model</div>
+        <div class="flaw-block">
+          <div class="flaw-header">
+            <span class="flaw-num">FLAW 01</span>
+            <span class="flaw-title">Non-Root Does Not Prevent Kernel Exploitation</span>
+          </div>
+          <div class="flaw-body">
+            Both CVEs require only a <strong>volume mount that triggers overlayfs operations</strong> — available to any pod with a hostPath or PersistentVolumeClaim. <code>runAsUser: 1000</code> is irrelevant: the kernel vulnerability is in the overlayfs subsystem, not in access-control logic. Any user-level process can interact with the overlayfs upper directory and trigger the flaw.
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <div class="flaw-block">
+          <div class="flaw-header">
+            <span class="flaw-num">FLAW 02</span>
+            <span class="flaw-title">Ubuntu Custom Patches Diverge from Upstream Security</span>
+          </div>
+          <div class="flaw-body">
+            Both vulnerabilities exist <strong>exclusively in Ubuntu's custom OverlayFS kernel patches</strong>, not in the upstream Linux kernel. Ubuntu's out-of-tree modifications created a security regression that was not caught by upstream kernel review. Production Kubernetes clusters running on Ubuntu (the most common Linux distribution in AWS EKS, GKE, and AKS default node images) were vulnerable. <strong>Enterprise distributions are not automatically "safer" than upstream.</strong>
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <div class="flaw-block">
+          <div class="flaw-header">
+            <span class="flaw-num">FLAW 03</span>
+            <span class="flaw-title">Namespace Isolation Provides Zero Kernel Exploit Protection</span>
+          </div>
+          <div class="flaw-body">
+            MNT, PID, NET, and USER namespaces are security boundaries <strong>enforced by the kernel being exploited</strong>. A kernel vulnerability that escalates privileges operates below the namespace layer — the isolation model collapses at the exact moment of exploitation. <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, and capability dropping do not prevent kernel-level LPE, they only reduce the attack surface for userspace exploits.
+          </div>
+        </div>
+
+        <div class="kernel-warning">
+          <span>⚠</span>
+          <span><strong>Mandatory Baseline — Current Kernel Version:</strong> CVE-2023-2640 and CVE-2023-32629 are patched in Ubuntu kernels released after 2023-07-24 (USN-6250-1). Running the <strong>current kernel version</strong> is the sole effective defence against these specific LPE vectors. Automate: <code>unattended-upgrades</code> with <code>Unattended-Upgrade::Allowed-Origins</code> including the security pocket, plus live-patching (Canonical Livepatch, kpatch) for zero-downtime kernel security updates.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">CVE-2023-2640 · CVE-2023-32629 · GameOver(lay) · Ubuntu OverlayFS · Kubernetes hostPath</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n on" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-3.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-10.html','slide-11.html','slide-12.html','slide-13.html'];
+  const CURRENT = 9;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

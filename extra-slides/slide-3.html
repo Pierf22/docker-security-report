@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker · Namespaces &amp; cgroups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-3 .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+#slide-3 .sec-heading { font-size: 46px; margin-bottom: 6px; }
+
+.s3-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+  gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.ib-cyan::before   { background: var(--cyan); }
+.ib-orange::before { background: var(--orange); }
+
+#slide-3.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-3.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px;
+}
+.lb-cyan   { color: var(--cyan); }
+.lb-orange { color: var(--orange); }
+
+.ib-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
+
+.ib-body {
+  font-size: 12px; color: var(--text2); line-height: 1.65; margin-bottom: 10px;
+}
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── namespace table ── */
+.ns-table { display: flex; flex-direction: column; gap: 0; margin-bottom: 10px; }
+.ns-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 7px 0; border-top: 1px solid var(--border);
+  font-size: 11.5px;
+}
+.ns-row:first-child { border-top: none; padding-top: 0; }
+
+.ns-badge {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  padding: 2px 7px; border-radius: 3px; flex-shrink: 0;
+  min-width: 40px; text-align: center; margin-top: 1px; border: 1px solid;
+}
+.ns-b-pid  { background: var(--blue-dim2); color: var(--blue);   border-color: rgba(37,99,235,0.22); }
+.ns-b-net  { background: var(--cyan-dim);  color: var(--cyan);   border-color: rgba(8,145,178,0.22); }
+.ns-b-mnt  { background: var(--orange-dim);color: var(--orange); border-color: rgba(217,119,6,0.22); }
+.ns-b-ipc  { background: var(--green-dim); color: var(--green);  border-color: rgba(5,150,105,0.22); }
+.ns-b-uts  { background: var(--surf2);     color: var(--text2);  border-color: var(--border2); }
+.ns-b-user { background: var(--red-dim2);  color: var(--red-b);  border-color: rgba(225,29,72,0.22); }
+
+.ns-content { flex: 1; }
+.ns-name { font-size: 11.5px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
+.ns-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.ns-desc strong { color: var(--text); font-weight: 700; }
+
+/* ── kernel bar ── */
+.kernel-bar {
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.22);
+  border-radius: 5px; padding: 6px 12px;
+  font-family: var(--mono); font-size: 10px; color: var(--red-b);
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 600; margin-bottom: 0;
+}
+.kernel-bar .kb-sub { font-weight: 400; color: var(--text3); font-size: 9px; }
+
+/* ── cgroups table ── */
+.cg-table { display: flex; flex-direction: column; gap: 0; margin-bottom: 10px; }
+.cg-row-t {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 7px 0; border-top: 1px solid var(--border);
+  font-size: 11.5px;
+}
+.cg-row-t:first-child { border-top: none; padding-top: 0; }
+
+.cg-sub {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  color: var(--orange); flex-shrink: 0; min-width: 68px;
+  padding-top: 1px;
+}
+.cg-content { flex: 1; }
+.cg-name { font-size: 11.5px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
+.cg-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.cg-desc strong { color: var(--text); font-weight: 700; }
+.cg-desc code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── kernel warning ── */
+.kernel-warning {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.25);
+  border-radius: 6px; padding: 8px 11px;
+  font-size: 11px; color: var(--red-b); line-height: 1.55;
+}
+.kw-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+.kw-text strong { font-weight: 700; }
+
+/* ── v2 badge ── */
+.cgv2-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.22);
+  color: var(--orange); border-radius: 4px; padding: 3px 9px;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-3">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">02 · Linux Namespaces &amp; cgroups</div>
+    <div class="s-idx">03 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:16px;">
+    <div class="sec-label">OS-Level Virtualisation</div>
+    <div class="sec-heading">Namespaces &amp; <span class="hl-cyan">cgroups</span></div>
+    <div class="sec-desc">
+      Containers implement isolation through two complementary kernel primitives: <strong>namespaces</strong> control <em>what a process can see</em>, and <strong>cgroups</strong> control <em>how much of the shared resources it can use</em>. Together they make a container feel like a separate machine — without any virtualisation overhead.
+    </div>
+
+    <div class="s3-body">
+
+      <!-- ── BLOCK 1 · Linux Namespaces ── -->
+      <div class="info-block ib-cyan">
+        <div class="ib-label lb-cyan">Isolamento · "Limits what you can see"</div>
+        <div class="ib-title">Linux Namespaces</div>
+        <div class="ib-body">
+          A Linux kernel feature that partitions global system resources into independent instances. Each container is associated with its own set of namespaces — processes inside see only the resources within those namespaces, not the host's or other containers'. Two containers can each have PID 1, their own <code>eth0</code>, and their own root filesystem simultaneously.
+        </div>
+
+        <div class="ns-table">
+          <div class="ns-row">
+            <span class="ns-badge ns-b-pid">PID</span>
+            <div class="ns-content">
+              <div class="ns-name">Process ID</div>
+              <div class="ns-desc">Each container has its own PID number space. The container's first process is <strong>PID 1</strong>; it cannot enumerate or signal host processes.</div>
+            </div>
+          </div>
+          <div class="ns-row">
+            <span class="ns-badge ns-b-net">NET</span>
+            <div class="ns-content">
+              <div class="ns-name">Network</div>
+              <div class="ns-desc">Provides an isolated <strong>network stack</strong> — interfaces, IP addresses, routing tables, iptables rules, and ports — per container. Containers communicate via virtual ethernet pairs (<code>veth</code>).</div>
+            </div>
+          </div>
+          <div class="ns-row">
+            <span class="ns-badge ns-b-mnt">MNT</span>
+            <div class="ns-content">
+              <div class="ns-name">Mount</div>
+              <div class="ns-desc">Isolates the <strong>filesystem mount table</strong>. The container sees a completely different root filesystem from the host, constructed by overlay2 from image layers.</div>
+            </div>
+          </div>
+          <div class="ns-row">
+            <span class="ns-badge ns-b-ipc">IPC</span>
+            <div class="ns-content">
+              <div class="ns-name">Interprocess Communication</div>
+              <div class="ns-desc">Isolates <strong>shared memory segments, semaphores, and message queues</strong> so processes in different containers cannot communicate via IPC primitives.</div>
+            </div>
+          </div>
+          <div class="ns-row">
+            <span class="ns-badge ns-b-uts">UTS</span>
+            <div class="ns-content">
+              <div class="ns-name">Hostname / Domain</div>
+              <div class="ns-desc">Allows each container to have an independent <strong>hostname</strong> and NIS domain name, separate from the host.</div>
+            </div>
+          </div>
+          <div class="ns-row">
+            <span class="ns-badge ns-b-user">USER</span>
+            <div class="ns-content">
+              <div class="ns-name">User ID</div>
+              <div class="ns-desc">Maps container UIDs/GIDs to different host UIDs. <strong>UID 0 inside ≠ root on host</strong> — the foundation of rootless containers and a key security primitive.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kernel-bar">
+          <span>Shared Linux Kernel</span>
+          <span class="kb-sub">no guest OS · namespaces are a kernel view, not a boundary</span>
+        </div>
+      </div>
+
+      <!-- ── BLOCK 2 · cgroups ── -->
+      <div class="info-block ib-orange">
+        <div class="ib-label lb-orange">Limitazione Risorse · "Limits how much you can use"</div>
+        <div class="ib-title">Control Groups (cgroups)</div>
+        <div class="ib-body">
+          cgroups organise Linux processes into a hierarchy and enforce <strong>per-group resource quotas</strong>. Docker assigns each container its own cgroup subtree. This prevents a single container from exhausting host resources (noisy-neighbour problem) and makes resource accounting per-container precise.
+        </div>
+
+        <div class="cgv2-badge">cgroups v2 · unified hierarchy · Linux ≥ 4.5 · default since Docker 20.10</div>
+
+        <div class="cg-table">
+          <div class="cg-row-t">
+            <span class="cg-sub">cpu</span>
+            <div class="cg-content">
+              <div class="cg-name">CPU Bandwidth &amp; Weight</div>
+              <div class="cg-desc">Hard quota via <code>cpu.max</code> (e.g. 50ms per 100ms period = 50% of one core). Relative priority via <code>cpu.weight</code> when the CPU is contended.</div>
+            </div>
+          </div>
+          <div class="cg-row-t">
+            <span class="cg-sub">memory</span>
+            <div class="cg-content">
+              <div class="cg-name">Memory Cap &amp; OOM</div>
+              <div class="cg-desc">Hard limit via <code>memory.max</code>. When exceeded, the kernel invokes the <strong>OOM killer on the container's processes</strong> — not on the host — protecting system stability.</div>
+            </div>
+          </div>
+          <div class="cg-row-t">
+            <span class="cg-sub">io</span>
+            <div class="cg-content">
+              <div class="cg-name">Block I/O Throttle</div>
+              <div class="cg-desc">Caps read/write bandwidth and IOPS per storage device via <code>io.max</code>, preventing one container from saturating disk and starving others.</div>
+            </div>
+          </div>
+          <div class="cg-row-t">
+            <span class="cg-sub">net_cls</span>
+            <div class="cg-content">
+              <div class="cg-name">Network QoS Tagging</div>
+              <div class="cg-desc">Tags outgoing packets with a <strong>class ID</strong> so the traffic-control subsystem (<code>tc</code>) can apply per-container bandwidth policies and QoS rules.</div>
+            </div>
+          </div>
+          <div class="cg-row-t">
+            <span class="cg-sub">pids</span>
+            <div class="cg-content">
+              <div class="cg-name">Process Count Limit</div>
+              <div class="cg-desc">Caps the total number of processes/threads a container can create via <code>pids.max</code>. Directly mitigates <strong>fork-bomb denial-of-service</strong> attacks from inside the container.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kernel-warning">
+          <span class="kw-icon">⚠</span>
+          <span class="kw-text">The kernel is <strong>shared</strong> across all containers and the host. Namespace and cgroup primitives are <em>software boundaries enforced by the kernel itself</em> — a kernel exploit bypasses all of them. Always run the <strong>current host kernel version</strong> to ensure security patches against local privilege-escalation are active.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">source: docs.docker.com/engine/security · man 7 namespaces · man 7 cgroups</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n on" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-3.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 2;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

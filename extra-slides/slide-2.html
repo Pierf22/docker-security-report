@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker · Architecture & Objects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-2 .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+#slide-2 .sec-heading { font-size: 46px; margin-bottom: 6px; }
+
+.s2-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+  gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.ib-blue::before  { background: var(--blue); }
+.ib-green::before { background: var(--green); }
+
+#slide-2.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-2.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px;
+}
+.lb-blue  { color: var(--blue); }
+.lb-green { color: var(--green); }
+
+.ib-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
+
+.ib-body {
+  font-size: 12px; color: var(--text2); line-height: 1.65; margin-bottom: 10px;
+}
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── flow ── */
+.arch-flow {
+  display: flex; align-items: center; gap: 4px; margin-bottom: 12px; flex-wrap: wrap;
+}
+.af-node {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  padding: 4px 10px; border-radius: 4px; white-space: nowrap;
+}
+.n-blue   { background: var(--blue-dim2); color: var(--blue);   border: 1px solid rgba(37,99,235,0.22); }
+.n-cyan   { background: var(--cyan-dim);  color: var(--cyan);   border: 1px solid rgba(8,145,178,0.22); }
+.n-orange { background: var(--orange-dim);color: var(--orange); border: 1px solid rgba(217,119,6,0.22); }
+.n-red    { background: var(--red-dim);   color: var(--red-b);  border: 1px solid rgba(225,29,72,0.22); }
+.af-arr   { color: var(--text3); font-size: 11px; flex-shrink: 0; }
+
+/* ── tech list ── */
+.tech-list { display: flex; flex-direction: column; gap: 0; }
+.tech-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 11.5px; color: var(--text2); line-height: 1.6;
+  padding: 7px 0; border-top: 1px solid var(--border);
+}
+.tech-item:first-child { border-top: none; padding-top: 0; }
+.ti-key {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  flex-shrink: 0; min-width: 76px; color: var(--text); padding-top: 2px;
+}
+.ti-val { flex: 1; }
+.ti-val strong { color: var(--text); font-weight: 700; }
+.ti-val code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── image layers ── */
+.layer-section { margin-bottom: 12px; }
+.layer-head {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3);
+  margin-bottom: 5px;
+}
+.layer-stack-img { display: flex; flex-direction: column; gap: 4px; }
+.lm-row {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  padding: 5px 9px; border-radius: 5px;
+}
+.lm-row.rw { background: var(--blue-dim2); color: var(--blue); border: 1px solid rgba(37,99,235,0.20); }
+.lm-row.ro { background: var(--surf2); color: var(--text2); border: 1px solid var(--border); }
+.lm-tag { font-family: var(--mono); font-size: 8.5px; color: var(--text3); margin-left: auto; }
+
+/* ── registry ── */
+.reg-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; margin-bottom: 10px; }
+.reg-badge {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  padding: 3px 9px; border-radius: 4px; border: 1px solid;
+}
+.rb-hub  { background: var(--blue-dim);   border-color: rgba(37,99,235,0.22); color: var(--blue); }
+.rb-priv { background: var(--green-dim);  border-color: rgba(5,150,105,0.22); color: var(--green); }
+.rb-oci  { background: var(--orange-dim); border-color: rgba(217,119,6,0.22); color: var(--orange); }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-2">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">01 · Docker Overview</div>
+    <div class="s-idx">02 / 03</div>
+  </div>
+
+  <div class="s-content" style="padding-top:16px;">
+    <div class="sec-label">What is Docker?</div>
+    <div class="sec-heading">Architecture &amp; <span class="hl-cyan">Docker Objects</span></div>
+    <div class="sec-desc">
+      Docker is an <strong>open platform</strong> for building, shipping, and running applications inside lightweight, isolated containers. It uses a <strong>client-server architecture</strong>: the client talks to a daemon which manages all container lifecycle operations through a layered runtime stack.
+    </div>
+
+    <div class="s2-body">
+
+      <!-- ── BLOCK 1 · Architecture ── -->
+      <div class="info-block ib-blue">
+        <div class="ib-label lb-blue">Daemon · REST API · containerd · runc</div>
+        <div class="ib-title">Docker Architecture</div>
+        <div class="ib-body">
+          The <strong>Docker client</strong> sends commands to <code>dockerd</code> over a <strong>REST API</strong> via a UNIX socket (<code>/var/run/docker.sock</code>) or TCP. The daemon manages all Docker objects and delegates container lifecycle operations to a chain of runtimes, each with a distinct responsibility.
+        </div>
+
+        <div class="arch-flow">
+          <span class="af-node n-blue">Docker CLI</span>
+          <span class="af-arr">─REST─›</span>
+          <span class="af-node n-blue">dockerd</span>
+          <span class="af-arr">→</span>
+          <span class="af-node n-cyan">containerd</span>
+          <span class="af-arr">→</span>
+          <span class="af-node n-orange">runc</span>
+          <span class="af-arr">→</span>
+          <span class="af-node n-red">Linux Kernel</span>
+        </div>
+
+        <div class="tech-list">
+          <div class="tech-item">
+            <span class="ti-key">dockerd</span>
+            <span class="ti-val">The Docker <strong>daemon</strong>. Listens for API requests, manages images, containers, networks, and volumes. Orchestrates the full lifecycle by delegating to containerd.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">containerd</span>
+            <span class="ti-val">Industry-standard <strong>high-level runtime</strong> (CNCF project). Handles image pull/push, snapshot management, and container lifecycle: create → start → stop → delete. Runs as a long-lived system daemon.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">runc</span>
+            <span class="ti-val"><strong>OCI-compliant low-level runtime</strong>. Calls the Linux kernel directly — sets up namespaces and cgroups, then execs the container process. <strong>Exits immediately</strong> after the container is created.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">shim</span>
+            <span class="ti-val">Once runc exits, <code>containerd-shim</code> becomes the container's <strong>parent process</strong>. Keeps stdio open, reports exit codes to containerd, and enables <strong>daemonless container operation</strong> — the container survives a containerd restart.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BLOCK 2 · Docker Objects ── -->
+      <div class="info-block ib-green">
+        <div class="ib-label lb-green">Images · Containers · Registries</div>
+        <div class="ib-title">Docker Objects</div>
+        <div class="ib-body">
+          Docker manages three core objects. An <strong>image</strong> is a read-only, layered filesystem template built from a Dockerfile. A <strong>container</strong> is a runnable instance of an image: the same read-only layers plus a thin <strong>Copy-on-Write writable layer</strong> on top, merged by the <strong>overlay2</strong> Union Filesystem driver. Multiple containers from the same image <em>share</em> all read-only layers — only their CoW deltas differ.
+        </div>
+
+        <div class="layer-section">
+          <div class="layer-head">Union Filesystem — overlay2 (CoW)</div>
+          <div class="layer-stack-img">
+            <div class="lm-row rw">Container RW layer — CoW delta, per-container writable space <span class="lm-tag">runtime · mutable</span></div>
+            <div class="lm-row ro">Image layer N — application binaries &amp; config <span class="lm-tag">RO · SHA256</span></div>
+            <div class="lm-row ro">Image layer 2 — runtime dependencies (libs, packages) <span class="lm-tag">RO · SHA256</span></div>
+            <div class="lm-row ro">Image layer 1 — base OS (e.g. <code>debian:slim</code>, <code>alpine</code>) <span class="lm-tag">RO · SHA256</span></div>
+          </div>
+        </div>
+
+        <div class="tech-list">
+          <div class="tech-item">
+            <span class="ti-key">Container</span>
+            <span class="ti-val">A <strong>runnable, isolated process</strong> — not a VM. Shares the host kernel; isolated via its own set of <strong>namespaces</strong>. Ephemeral: data written to the RW layer is lost when the container is removed unless persisted with a <strong>volume</strong>.</span>
+          </div>
+          <div class="tech-item">
+            <span class="ti-key">Registry</span>
+            <span class="ti-val">A content-addressable store for distributing images. Layers are identified by <strong>SHA256 digest</strong> — only missing layers are transferred on pull. <strong>Docker Hub</strong> is the default public registry; enterprises use private registries for access control and compliance.</span>
+          </div>
+        </div>
+
+        <div class="reg-row">
+          <span class="reg-badge rb-hub">Docker Hub</span>
+          <span class="reg-badge rb-priv">Harbor (CNCF)</span>
+          <span class="reg-badge rb-priv">AWS ECR</span>
+          <span class="reg-badge rb-priv">GCR / ACR</span>
+          <span class="reg-badge rb-oci">OCI Image Spec</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">source: docs.docker.com/get-started/docker-overview</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n on" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-3.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-10.html','slide-11.html','slide-12.html','slide-13.html'];
+  const CURRENT = 1;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

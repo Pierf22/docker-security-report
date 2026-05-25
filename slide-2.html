@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker · Architecture &amp; Isolation Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-2 .sec-heading { font-size: 40px; margin-bottom: 4px; }
+#slide-2 .sec-desc    { margin-bottom: 10px; font-size: 12px; line-height: 1.5; }
+
+/* ── Two-column master ── */
+.s2-master {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 4px;
+}
+
+/* ── Left: flex column with 3 zones ── */
+.s2-left {
+  display: flex; flex-direction: column;
+  gap: 8px; min-height: 0; overflow: hidden;
+}
+
+/* Zone 1: two cards side by side */
+.s2-top-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  flex: 3; min-height: 0;
+}
+
+/* Zone 2: engine pipeline */
+.s2-engine {
+  flex: 2; min-height: 0;
+  background: var(--surf); border: 1px solid rgba(8,145,178,0.25);
+  border-radius: 10px; padding: 11px 14px 12px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(12px);
+}
+.s2-engine::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan), var(--orange));
+}
+.s2-engine::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(8,145,178,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8,145,178,0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none; z-index: 0;
+}
+
+/* Zone 3: volumes & network strip */
+.s2-net {
+  flex-shrink: 0;
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 9px 13px;
+  display: flex; gap: 10px; align-items: stretch;
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(12px);
+}
+.s2-net::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--green);
+}
+
+/* ── Base card ── */
+.s2-card {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 13px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden; min-height: 0;
+  opacity: 0; transform: translateY(12px);
+}
+.s2-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.c-blue::before   { background: var(--blue); }
+.c-orange::before { background: var(--orange); }
+
+/* Staggered entrance animations */
+#slide-2.active .s2-top-row .s2-card:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
+#slide-2.active .s2-top-row .s2-card:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.28s, transform 0.45s 0.28s; }
+#slide-2.active .s2-engine { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
+#slide-2.active .s2-net    { opacity:1; transform:none; transition: opacity 0.45s 0.52s, transform 0.45s 0.52s; }
+
+/* ── Card typography ── */
+.c-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 2px;
+}
+.cl-blue   { color: var(--blue); }
+.cl-cyan   { color: var(--cyan); }
+.cl-orange { color: var(--orange); }
+.cl-green  { color: var(--green); }
+
+.c-title {
+  font-size: 13px; font-weight: 800; color: var(--text);
+  line-height: 1.2; margin-bottom: 6px;
+}
+.c-body {
+  font-size: 10px; color: var(--text2); line-height: 1.55;
+}
+.c-body strong { color: var(--text); font-weight: 700; }
+
+/* ── VM vs Container mini comparison ── */
+.vm-compare {
+  display: flex; gap: 7px; align-items: stretch; margin-bottom: 7px;
+}
+.vmc-col {
+  flex: 1; border-radius: 6px; border: 1px solid var(--border2); overflow: hidden;
+}
+.vmc-col-head {
+  font-family: var(--mono); font-size: 8px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 7px; text-align: center;
+}
+.vmc-vm   .vmc-col-head { background: var(--red-dim2);  color: var(--red-b); }
+.vmc-cont .vmc-col-head { background: var(--green-dim); color: var(--green); }
+.vmc-stack {
+  display: flex; flex-direction: column; gap: 1px; padding: 4px;
+}
+.vmc-layer {
+  font-family: var(--mono); font-size: 7.5px; font-weight: 600;
+  padding: 2px 5px; border-radius: 3px; text-align: center;
+}
+.vl-app   { background: var(--blue-dim2); color: var(--blue); }
+.vl-gos   { background: var(--red-dim);   color: var(--red-b); }
+.vl-hyp   { background: var(--orange-dim); color: var(--orange); }
+.vl-hw    { background: var(--surf2);     color: var(--text3); }
+.vl-proc  { background: var(--blue-dim2); color: var(--blue); }
+.vl-kern  { background: var(--green-dim); color: var(--green); }
+.vmc-vs {
+  display: flex; align-items: center;
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  color: var(--text3); flex-shrink: 0;
+}
+
+/* ── Layer stack ── */
+.layer-stack { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.ls-row {
+  display: flex; align-items: center;
+  padding: 3px 7px; border-radius: 4px; border: 1px solid;
+  font-size: 8.5px; font-weight: 600; font-family: var(--mono);
+}
+.ls-rw   { background: var(--blue-dim2); border-color: rgba(37,99,235,0.22); color: var(--blue); }
+.ls-ro   { background: var(--surf2);     border-color: var(--border2);        color: var(--text2); }
+.ls-base { background: var(--orange-dim); border-color: rgba(217,119,6,0.22); color: var(--orange); }
+.ls-tag  { margin-left: auto; font-size: 7.5px; font-weight: 400; color: var(--text3); }
+.ls-badge {
+  font-family: var(--mono); font-size: 7px; font-weight: 800;
+  padding: 1px 4px; border-radius: 2px;
+  background: var(--blue); color: white;
+  margin-right: 5px; flex-shrink: 0; letter-spacing: 0.06em;
+}
+
+/* ── Engine pipeline ── */
+.engine-header {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 9px;
+  position: relative; z-index: 1; flex-shrink: 0;
+}
+.engine-header .c-title { margin-bottom: 0; }
+
+.engine-pipeline {
+  flex: 1; min-height: 0;
+  display: flex; align-items: stretch; gap: 0;
+  position: relative; z-index: 1;
+}
+
+.ep-node {
+  flex: 1; border-radius: 8px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 3px;
+  border: 1px solid;
+}
+.ep-blue   { background: var(--blue-dim2); border-color: rgba(37,99,235,0.28); }
+.ep-cyan   { background: var(--cyan-dim);  border-color: rgba(8,145,178,0.28); }
+.ep-orange { background: var(--orange-dim); border-color: rgba(217,119,6,0.28); }
+
+.ep-step {
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7;
+}
+.ep-blue   .ep-step { color: var(--blue); }
+.ep-cyan   .ep-step { color: var(--cyan); }
+.ep-orange .ep-step { color: var(--orange); }
+
+.ep-name {
+  font-family: var(--mono); font-size: 16px; font-weight: 700; line-height: 1;
+}
+.ep-blue   .ep-name { color: var(--blue); }
+.ep-cyan   .ep-name { color: var(--cyan); }
+.ep-orange .ep-name { color: var(--orange); }
+
+.ep-role {
+  font-size: 10px; font-weight: 800; color: var(--text);
+}
+.ep-desc {
+  font-size: 9px; color: var(--text2); line-height: 3;
+  flex: 1; margin-top: 3px;
+}
+.ep-desc strong { color: var(--text); font-weight: 700; }
+
+.ep-connector {
+  display: flex; align-items: center; padding: 0 8px; flex-shrink: 0;
+}
+.ep-conn-inner {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.ep-conn-line {
+  width: 28px; height: 2px;
+  background: linear-gradient(90deg, var(--border2), var(--text3));
+  position: relative;
+}
+.ep-conn-line::after {
+  content: '';
+  position: absolute; right: -6px; top: -4px;
+  border-left: 7px solid var(--text3);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+.ep-conn-label {
+  font-family: var(--mono); font-size: 7.5px; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* ── Volumes & Network strip ── */
+.s2-net-title {
+  flex-shrink: 0; display: flex; flex-direction: column; justify-content: center;
+  padding-right: 10px; border-right: 1px solid var(--border2); min-width: 75px;
+}
+.s2-net-label  { font-family: var(--mono); font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 1px; }
+.s2-net-title-text { font-size: 12px; font-weight: 800; color: var(--text); line-height: 1.2; }
+
+.s2-net-items { flex: 1; display: flex; gap: 7px; }
+.s2-net-item {
+  flex: 1; background: var(--surf2); border: 1px solid var(--border2);
+  border-radius: 7px; padding: 7px 9px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.sni-head {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--text);
+}
+.sni-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.d-green  { background: var(--green); }
+.d-blue   { background: var(--blue); }
+.d-orange { background: var(--orange); }
+.sni-body { font-size: 9px; color: var(--text2); line-height: 1.45; }
+.sni-body code {
+  font-family: var(--mono); font-size: 8px;
+  background: var(--surf); border-radius: 2px;
+  padding: 0 3px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── Right: image panels ── */
+.s2-right {
+  display: flex; flex-direction: column;
+  gap: 8px; min-height: 0; overflow: hidden;
+}
+.img-panel {
+  flex: 1; min-height: 0; border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surf);
+  display: flex; flex-direction: column; overflow: hidden;
+  opacity: 0; transform: translateX(14px);
+}
+#slide-2.active .img-panel:nth-child(1) { opacity:1; transform:none; transition: opacity 0.5s 0.28s, transform 0.5s 0.28s; }
+#slide-2.active .img-panel:nth-child(2) { opacity:1; transform:none; transition: opacity 0.5s 0.42s, transform 0.5s 0.42s; }
+
+.ip-top { height: 2px; flex-shrink: 0; }
+.ipt-blue   { background: var(--blue); }
+.ipt-orange { background: var(--orange); }
+
+.ip-body {
+  flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px; overflow: hidden;
+  background: #edf2f7;
+  position: relative;
+}
+.ip-body::after {
+  content: '';
+  position: absolute; inset: 7px;
+  border: 1px solid rgba(15,23,42,0.06);
+  border-radius: 5px;
+  pointer-events: none;
+}
+.ip-body img {
+  width: 100%; height: 100%;
+  object-fit: contain; border-radius: 3px;
+  position: relative; z-index: 1;
+}
+
+.ip-caption {
+  flex-shrink: 0; padding: 5px 11px 7px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ipc-name {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--text2);
+}
+.ipc-sub {
+  font-family: var(--mono); font-size: 8.5px; color: var(--text3);
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-2">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">01 · Docker Architecture &amp; Isolation Model</div>
+    <div class="s-idx">02 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:8px;">
+    <div class="sec-label">Background · Docker Fundamentals</div>
+    <div class="sec-heading">Architecture &amp; <span class="hl-cyan">Isolation Model</span></div>
+    <div class="sec-desc">
+      Unlike classic VMs that emulate an entire computer, Docker creates <strong>isolated processes</strong> sharing the host kernel — no guest OS, near-zero overhead, identical behaviour across environments.
+    </div>
+
+    <div class="s2-master">
+
+      <!-- ── LEFT COLUMN ── -->
+      <div class="s2-left">
+
+        <!-- Zone 1: top row with two concept cards -->
+        <div class="s2-top-row">
+
+          <!-- What is Docker — VM vs Container comparison -->
+<div class="s2-card c-blue">
+  <div class="c-label cl-blue">Concept · Lightweight Virtualization</div>
+  <div class="c-title">What is Docker?</div>
+
+  <div class="c-body">
+    <p>Containers are <strong>isolated processes</strong> — not emulated machines. Because all containers share the host's current kernel rather than booting a full guest OS, they guarantee millisecond startup, near-zero memory overhead, and identical behaviour in dev, staging, and production.</p>
+    <p>This lightweight isolation is powered by two core Linux kernel features: <strong>Namespaces</strong> restrict what a container can <em>see</em> (isolating files, networks, and processes), while <strong>Control Groups (cgroups)</strong> restrict what a container can <em>use</em> (limiting CPU, memory, and disk I/O).</p>
+  </div>
+</div>
+          <!-- Images & Containers — layer model -->
+          <div class="s2-card c-orange">
+            <div class="c-label cl-orange">Storage · UnionFS · Overlay2 · CoW</div>
+            <div class="c-title">Images &amp; Layers</div>
+            <div class="layer-stack">
+              <div class="ls-row ls-rw">
+                <span class="ls-badge">R/W</span>
+                Container layer
+                <span class="ls-tag">ephemeral · lost on stop</span>
+              </div>
+              <div class="ls-row ls-ro">App layer — COPY . /app<span class="ls-tag">read-only</span></div>
+              <div class="ls-row ls-ro">Deps — RUN pip install<span class="ls-tag">read-only</span></div>
+              <div class="ls-row ls-base">Base image ubuntu:22.04<span class="ls-tag">read-only</span></div>
+            </div>
+        <div class="c-body">
+  <p>To understand Docker's efficiency, it is crucial to distinguish between the two core states of your application:</p>
+
+  <ul style="padding-left: 1.2rem; margin-bottom: 1rem;">
+    <li style="margin-bottom: 0.5rem;">
+      <strong>The Image (The Blueprint):</strong> An immutable, read-only template containing your application code, runtime, and dependencies. It is built by stacking multiple static layers.
+    </li>
+    <li>
+      <strong>The Container (The Running Instance):</strong> The live, executing environment created from that image.
+    </li>
+  </ul>
+
+  
+  
+</div>
+          </div>
+
+        </div>
+
+        <!-- Zone 2: Engine pipeline — horizontal hero diagram -->
+        <div class="s2-engine">
+          <div class="engine-header">
+            <div class="c-label cl-cyan">Engine · Daemon → containerd → runc</div>
+            <div class="c-title">How the Engine Works</div>
+          </div>
+          <div class="engine-pipeline">
+
+            <div class="ep-node ep-blue">
+              <div class="ep-step">01 · Brain</div>
+              <div class="ep-name">dockerd</div>
+              <div class="ep-role">Docker Daemon</div>
+              <div class="ep-desc">Receives CLI commands, manages the overall system, exposes the <strong>REST API socket</strong>. Entry point for all Docker operations.</div>
+            </div>
+
+            <div class="ep-connector">
+              <div class="ep-conn-inner">
+                <div class="ep-conn-line"></div>
+                <div class="ep-conn-label">delegates</div>
+              </div>
+            </div>
+
+            <div class="ep-node ep-cyan">
+              <div class="ep-step">02 · Lifecycle</div>
+              <div class="ep-name">containerd</div>
+              <div class="ep-role">Runtime Manager</div>
+              <div class="ep-desc">Pulls images from registries, stores them locally, and manages the full container <strong>start / stop / delete lifecycle</strong>.</div>
+            </div>
+
+            <div class="ep-connector">
+              <div class="ep-conn-inner">
+                <div class="ep-conn-line"></div>
+                <div class="ep-conn-label">spawns</div>
+              </div>
+            </div>
+
+            <div class="ep-node ep-orange">
+              <div class="ep-step">03 · OCI Runtime</div>
+              <div class="ep-name">runc</div>
+              <div class="ep-role">Kernel Interface</div>
+              <div class="ep-desc">Low-level OCI runtime. Talks directly to the kernel to create <strong>namespaces &amp; cgroups</strong> — the actual isolation barriers.</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Zone 3: Volumes & Network strip -->
+        <div class="s2-net">
+          <div class="s2-net-title">
+            <div class="s2-net-label">Persistence · Net</div>
+            <div class="s2-net-title-text">Volumes &amp;<br/>Networking</div>
+          </div>
+          <div class="s2-net-items">
+            <div class="s2-net-item">
+              <div class="sni-head"><span class="sni-dot d-green"></span>Volumes</div>
+              <div class="sni-body">Managed bridge between host directory and container path. Data survives container restarts and removal.</div>
+            </div>
+            <div class="s2-net-item">
+              <div class="sni-head"><span class="sni-dot d-blue"></span>Bind Mounts</div>
+              <div class="sni-body">Direct path mapping <code>-v /host:/ctr</code>. Flexible but host-path dependent. Common source of misconfigurations.</div>
+            </div>
+            <div class="s2-net-item">
+              <div class="sni-head"><span class="sni-dot d-orange"></span>iptables</div>
+              <div class="sni-body">Docker auto-configures firewall rules. Ports exposed to the host only via explicit <code>-p host:ctr</code> mapping.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT COLUMN: image panels ── -->
+      <div class="s2-right">
+
+        <div class="img-panel" style="flex: 1;">
+          <div class="ip-top ipt-blue"></div>
+          <div class="ip-body">
+            <img src="docker_architecture.png" alt="Docker Architecture — Daemon, containerd, runc" />
+          </div>
+          <div class="ip-caption">
+            <span class="ipc-name">Engine Architecture</span>
+            <span class="ipc-sub">dockerd → containerd → runc</span>
+          </div>
+        </div>
+
+        <div class="img-panel" style="flex: 1;">
+          <div class="ip-top ipt-orange"></div>
+          <div class="ip-body">
+            <img src="docker_layer.png" alt="Docker Image Layers — UnionFS Overlay2" />
+          </div>
+          <div class="ip-caption">
+            <span class="ipc-name">Image Layer Model</span>
+            <span class="ipc-sub">UnionFS · Overlay2 · CoW</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">docs.docker.com · OCI Runtime Specification · Linux kernel namespaces &amp; cgroups</div>
+        <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n on" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 1;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

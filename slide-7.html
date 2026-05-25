@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Supply Chain &amp; Image Insecurity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-7 .sec-heading { font-size: 40px; margin-bottom: 5px; }
+#slide-7 .sec-desc    { margin-bottom: 10px; font-size: 12.5px; }
+
+.s7-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 5px;
+}
+
+.s7-col {
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surf); padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 0;
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(14px);
+}
+.s7-col::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.s7-left::before  { background: linear-gradient(90deg, var(--red-b), var(--blue)); }
+.s7-right::before { background: var(--orange); }
+
+#slide-7.active .s7-col:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
+#slide-7.active .s7-col:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.32s, transform 0.45s 0.32s; }
+
+/* ── CWE badges ── */
+.cwe-row { display: flex; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
+.cwe-mini {
+  flex: 1; background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.28);
+  border-radius: 7px; padding: 7px 10px;
+}
+.cm-id   { font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--red-b); }
+.cm-name { font-size: 10px; font-weight: 700; color: var(--text); margin-top: 1px; }
+.cm-def  { font-size: 9.5px; color: var(--text2); line-height: 1.45; margin-top: 2px; }
+
+/* ── Context block ── */
+.ctx-block {
+  background: var(--surf2); border: 1px solid var(--border2);
+  border-radius: 7px; padding: 9px 12px; margin-bottom: 10px; flex-shrink: 0;
+}
+.ctx-label {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px;
+}
+.ctx-body { font-size: 10.5px; color: var(--text2); line-height: 1.6; }
+.ctx-body strong { color: var(--text); font-weight: 700; }
+.ctx-body code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── Layer inheritance diagram ── */
+.layer-chain { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.lc-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 9px; border-radius: 5px; border: 1px solid;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+}
+.lc-base  { background: var(--surf2);          border-color: var(--border2);         color: var(--text2); }
+.lc-vuln  { background: var(--red-dim2);        border-color: rgba(225,29,72,0.32);   color: var(--red-b); }
+.lc-child { background: var(--orange-dim);      border-color: rgba(217,119,6,0.28);   color: var(--orange); }
+.lc-tag   { margin-left: auto; font-size: 8px; font-weight: 400; opacity: 0.8; white-space: nowrap; }
+.lc-arrow { text-align: center; font-size: 10px; color: var(--text3); font-family: var(--mono); padding-left: 14px; }
+
+/* ── Section divider ── */
+.sec-div { height: 1px; background: var(--border2); margin: 9px 0; flex-shrink: 0; }
+
+/* ── Column label / sub-head ── */
+.sub-head {
+  font-family: var(--mono); font-size: 9px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 6px; flex-shrink: 0;
+}
+.sh-red    { color: var(--red-b); }
+.sh-orange { color: var(--orange); }
+
+/* ── Criticism blocks ── */
+.crit-block { flex-shrink: 0; margin-bottom: 10px; }
+.crit-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.crit-badge {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 800;
+  padding: 2px 9px; border-radius: 3px; flex-shrink: 0; border: 1px solid;
+}
+.cb-orange { background: var(--orange-dim); border-color: rgba(217,119,6,0.28); color: var(--orange); }
+.cb-red    { background: var(--red-dim2);   border-color: rgba(225,29,72,0.28);  color: var(--red-b); }
+.crit-title { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.2; }
+
+.crit-body { font-size: 11px; color: var(--text2); line-height: 1.6; margin-bottom: 5px; }
+.crit-body strong { color: var(--text); font-weight: 700; }
+.crit-body code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── Tag mutation diagram ── */
+.tag-diagram { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.td-row { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9.5px; }
+.td-tag {
+  padding: 3px 9px; border-radius: 4px; font-weight: 700; border: 1px solid; flex-shrink: 0;
+}
+.tdt-mutable { background: var(--orange-dim); border-color: rgba(217,119,6,0.28); color: var(--orange); }
+.tdt-hash    { background: var(--green-dim);  border-color: rgba(5,150,105,0.28); color: var(--green); }
+.td-arrow { color: var(--text3); }
+.td-val { color: var(--text2); font-size: 9px; }
+.td-val.danger { color: var(--red-b); font-weight: 700; }
+
+/* ── DCT criticism items ── */
+.dct-items { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+.dct-item {
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 10.5px; color: var(--text2); line-height: 1.5;
+}
+.dct-item::before { content: '✗'; font-family: var(--mono); font-size: 10px; color: var(--red-b); flex-shrink: 0; margin-top: 1px; }
+.dct-item strong { color: var(--text); font-weight: 700; }
+
+/* ── Consequence callout ── */
+.consequence {
+  margin-top: auto;
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.25);
+  border-left: 3px solid var(--red-b); border-radius: 0 7px 7px 0;
+  padding: 8px 13px;
+}
+.cons-label {
+  font-family: var(--mono); font-size: 8px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--red-b); margin-bottom: 3px;
+}
+.cons-text { font-size: 10.5px; color: var(--text2); line-height: 1.5; }
+.cons-text strong { color: var(--red-b); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-7">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">03 · Supply Chain &amp; Image Insecurity</div>
+    <div class="s-idx">07 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:10px;">
+    <div class="sec-label">Criterion 2 · CWE Taxonomy &amp; Technological Context</div>
+    <div class="sec-heading">Supply Chain &amp; <span class="hl-red">Image Insecurity</span></div>
+    <div class="sec-desc">
+      Containers rely heavily on base images pulled from public registries. The UnionFS layer graph dictates that a child image <strong>inherits the complete security posture</strong> of every ancestor — making the supply chain the single largest, most invisible attack surface.
+    </div>
+
+    <div class="s7-body">
+
+      <!-- LEFT: CWE + layer inheritance -->
+      <div class="s7-col s7-left">
+
+        <div class="cwe-row">
+          <div class="cwe-mini">
+            <div class="cm-id">CWE-1104</div>
+            <div class="cm-name">Use of Unmaintained Third-Party Components</div>
+            <div class="cm-def">Base images shipped from public registries embed unmaintained, unpatched OS packages — inherited by every downstream consumer silently.</div>
+          </div>
+          <div class="cwe-mini">
+            <div class="cm-id">CWE-494</div>
+            <div class="cm-name">Download of Code Without Integrity Check</div>
+            <div class="cm-def">Pulling an image by mutable tag provides zero guarantee the bytes received match any previously audited version.</div>
+          </div>
+        </div>
+
+        <div class="ctx-block">
+          <div class="ctx-label">Technological Context · UnionFS Layer Inheritance</div>
+          <div class="ctx-body">
+            Overlay2 stacks read-only layers into a single merged view. A vulnerability present in any ancestor layer is <strong>permanently embedded</strong> in every derived image — regardless of how many <code>RUN</code> instructions follow. There is no surgical removal.
+          </div>
+          <div class="layer-chain">
+            <div class="lc-row lc-vuln">alpine:3.8 — base layer<span class="lc-tag">CVE / null root password baked in</span></div>
+            <div class="lc-arrow">↓ FROM alpine:3.8</div>
+            <div class="lc-row lc-child">company/app:latest<span class="lc-tag">inherits flaw — no opt-out</span></div>
+            <div class="lc-arrow">↓ FROM company/app:latest</div>
+            <div class="lc-row lc-child">customer/service:prod<span class="lc-tag">flaw 3 levels deep · still present</span></div>
+          </div>
+        </div>
+
+        <div class="sub-head sh-red">Why Registry Pull Is Not Enough</div>
+        <div class="ctx-body">
+          Pulling from a trusted registry name gives no cryptographic guarantee. Without digest pinning, every pull is a potential surprise — the bytes may have changed since the last audit, with no alert to the consumer.
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Criticisms -->
+      <div class="s7-col s7-right">
+
+        <!-- Criticism 1: Mutable Tags -->
+        <div class="crit-block">
+          <div class="crit-header">
+            <span class="crit-badge cb-orange">Criticism 1</span>
+            <span class="crit-title">The Mutable Tag Trap</span>
+          </div>
+          <div class="crit-body">
+            Tags like <code>:latest</code> or <code>:stable</code> are <strong>mutable pointers</strong> — publishers can silently overwrite them with a completely different layer hash. This destroys build determinism and allows zero-days to be injected into the supply chain without any consumer notification.
+          </div>
+          <div class="tag-diagram">
+            <div class="td-row">
+              <span class="td-tag tdt-mutable">:latest</span>
+              <span class="td-arrow">→ digest</span>
+              <span class="td-val">sha256:a1b2c3… <span style="color:var(--text3)">(audited)</span></span>
+            </div>
+            <div class="td-row" style="padding-left:2px; color:var(--text3); font-size:9px;">after silent push by publisher ↓</div>
+            <div class="td-row">
+              <span class="td-tag tdt-mutable">:latest</span>
+              <span class="td-arrow">→ digest</span>
+              <span class="td-val danger">sha256:f9e8d7… ← DIFFERENT</span>
+            </div>
+          </div>
+          <div class="crit-body" style="margin-top:5px;">
+            Build pipeline re-pulls and deploys the new image silently. Hash-mismatch alerts are bypassed because the tag, not the digest, is checked. <strong>Zero consumer awareness.</strong>
+          </div>
+        </div>
+
+        <div class="sec-div"></div>
+
+        <!-- Criticism 2: DCT obsolescence -->
+        <div class="crit-block">
+          <div class="crit-header">
+            <span class="crit-badge cb-red">Criticism 2</span>
+            <span class="crit-title">DCT / Notary v1 — Architectural Obsolescence</span>
+          </div>
+          <div class="crit-body">
+            Docker Content Trust (DCT) and Notary v1 are an <strong>industry-retired baseline</strong> due to critical structural limitations. They cannot meet the demands of modern, multi-party supply chains.
+          </div>
+          <div class="dct-items">
+            <div class="dct-item"><strong>OCI incompatibility:</strong> DCT breaks the OCI Distribution Spec — signatures are stored out-of-band in a separate Notary server, not inside the registry itself.</div>
+            <div class="dct-item"><strong>Infrastructure burden:</strong> Requires operating and securing an external Notary v1 database — a significant operational cost with its own attack surface.</div>
+            <div class="dct-item"><strong>Single-signer model:</strong> Cannot support multi-party approval chains (vendor sign + CI confirm + scanner pass) required by enterprise security policies.</div>
+            <div class="dct-item"><strong>Long-lived key risk:</strong> Relies on persistent offline root keys that, if leaked, compromise the entire signing infrastructure permanently.</div>
+          </div>
+        </div>
+
+        <div class="consequence">
+          <div class="cons-label">Bottom Line</div>
+          <div class="cons-text">A mutable tag + an uninspected base image is a <strong>zero-click supply chain backdoor</strong>. The blast radius is every downstream image built FROM it — potentially thousands of production deployments.</div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">CWE-1104 · CWE-494 · UnionFS layer inheritance · Mutable tag trap · DCT / Notary v1 obsolescence</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n on" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 6;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

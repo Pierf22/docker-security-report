@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualys — Design System Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red:        #E31837;
+    --red-dark:   #B91225;
+    --red-light:  #FF3352;
+    --navy:       #0B1628;
+    --navy-mid:   #162040;
+    --slate:      #2C3A52;
+    --gray-600:   #4B5563;
+    --gray-400:   #9CA3AF;
+    --gray-200:   #E5E7EB;
+    --gray-100:   #F3F4F6;
+    --white:      #FFFFFF;
+
+    --font-sans:  'Inter', system-ui, sans-serif;
+    --font-mono:  'JetBrains Mono', monospace;
+
+    --radius-sm:  4px;
+    --radius-md:  8px;
+    --radius-lg:  12px;
+    --radius-xl:  20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--white);
+    color: var(--navy);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* ── Layout ────────────────────────────────────────────── */
+  .page-wrap { max-width: 1160px; margin: 0 auto; padding: 0 40px 80px; }
+
+  section { margin-top: 72px; }
+
+  h2.section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    border-bottom: 1px solid var(--gray-200);
+    padding-bottom: 12px;
+    margin-bottom: 32px;
+  }
+
+  /* ── Header ────────────────────────────────────────────── */
+  .ds-header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 64px 40px 56px;
+  }
+  .ds-header-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .ds-logo {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .ds-logo-q {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+  }
+  .ds-wordmark {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--white);
+  }
+  .ds-wordmark span { color: var(--red); }
+  .ds-tagline {
+    font-size: 15px;
+    color: var(--gray-400);
+    margin-top: 8px;
+    max-width: 480px;
+  }
+  .ds-meta {
+    font-size: 12px;
+    color: var(--gray-400);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* ── Color ─────────────────────────────────────────────── */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .color-card {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+  }
+  .color-swatch {
+    height: 96px;
+  }
+  .color-info {
+    padding: 12px 14px;
+    background: var(--white);
+  }
+  .color-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .color-hex {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--gray-600);
+    margin-top: 2px;
+  }
+  .color-usage {
+    font-size: 11px;
+    color: var(--gray-400);
+    margin-top: 4px;
+  }
+
+  /* ── Typography ─────────────────────────────────────────── */
+  .type-samples { display: flex; flex-direction: column; gap: 24px; }
+  .type-sample { border-bottom: 1px solid var(--gray-100); padding-bottom: 24px; }
+  .type-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 8px;
+  }
+  .type-meta {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--gray-400);
+    margin-top: 6px;
+  }
+
+  .weight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .weight-card {
+    background: var(--gray-100);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+  }
+  .weight-sample {
+    font-size: 28px;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .weight-label {
+    font-size: 11px;
+    color: var(--gray-400);
+  }
+
+  /* ── Principles ─────────────────────────────────────────── */
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .principle-card {
+    background: var(--gray-100);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    border-left: 4px solid var(--red);
+  }
+  .principle-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 8px;
+  }
+  .principle-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .principle-body {
+    font-size: 13px;
+    color: var(--gray-600);
+    line-height: 1.6;
+  }
+
+  /* ── Components ─────────────────────────────────────────── */
+  .components-wrap { display: flex; flex-direction: column; gap: 48px; }
+  .comp-group-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 16px;
+  }
+  .comp-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  /* Buttons */
+  .btn {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 2px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .15s ease;
+  }
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+    padding: 10px 22px;
+    border-color: var(--red);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--red);
+    padding: 10px 22px;
+    border-color: var(--red);
+  }
+  .btn-dark {
+    background: var(--navy);
+    color: var(--white);
+    padding: 10px 22px;
+    border-color: var(--navy);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--navy);
+    padding: 10px 22px;
+    border-color: var(--gray-200);
+  }
+  .btn-sm { font-size: 12px; padding: 7px 16px; }
+  .btn-lg { font-size: 16px; padding: 13px 28px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 11px;
+    letter-spacing: .02em;
+  }
+  .badge-red    { background: #FEE2E2; color: #991B1B; }
+  .badge-navy   { background: var(--navy); color: var(--white); }
+  .badge-gray   { background: var(--gray-100); color: var(--gray-600); }
+  .badge-dot::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    display: block;
+  }
+
+  /* Cards */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-accent {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--red);
+  }
+  .card-icon-wrap {
+    width: 44px; height: 44px;
+    background: #FEE2E2;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .card-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .card-body  { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+  .card-link  {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 13px; font-weight: 600; color: var(--red);
+    text-decoration: none; margin-top: 14px;
+  }
+
+  /* Input */
+  .input-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-label { font-size: 12px; font-weight: 600; color: var(--gray-600); }
+  .input {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--navy);
+    width: 240px;
+    outline: none;
+  }
+  .input:focus { border-color: var(--red); }
+  .input-error { border-color: var(--red); }
+
+  /* Nav chip */
+  .nav-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .nav-chip {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    background: var(--white);
+    cursor: pointer;
+  }
+  .nav-chip.active {
+    background: var(--red);
+    color: var(--white);
+    border-color: var(--red);
+  }
+
+  /* Alert/Banner */
+  .alert {
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .alert-icon { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; }
+  .alert-critical { background: #FEE2E2; color: #7F1D1D; border-left: 4px solid var(--red); }
+  .alert-warning  { background: #FFF7ED; color: #7C2D12; border-left: 4px solid #F97316; }
+  .alert-info     { background: #EFF6FF; color: #1E3A5F; border-left: 4px solid #3B82F6; }
+
+  /* Progress bar */
+  .progress-row { display: flex; flex-direction: column; gap: 12px; max-width: 480px; }
+  .progress-item { }
+  .progress-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 5px; }
+  .progress-track { height: 6px; background: var(--gray-200); border-radius: 999px; overflow: hidden; }
+  .progress-fill  { height: 100%; border-radius: 999px; background: var(--red); }
+
+  /* ── Product Family ─────────────────────────────────────── */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .product-tile {
+    background: var(--navy);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  .product-tile::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.05);
+  }
+  .product-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    margin-bottom: 12px;
+  }
+  .product-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .product-desc { font-size: 12px; color: var(--gray-400); line-height: 1.5; }
+
+  /* ── Wordmarks ──────────────────────────────────────────── */
+  .wordmark-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .wordmark-tile {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 28px;
+    min-height: 120px;
+    position: relative;
+  }
+  .wordmark-tile.dark { background: var(--navy); border-color: var(--navy-mid); }
+  .wordmark-label {
+    position: absolute;
+    bottom: 10px; right: 14px;
+    font-size: 10px;
+    color: var(--gray-400);
+  }
+
+  .wm-1 { font-size: 32px; font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
+  .wm-1 .q-mark { color: var(--red); }
+  .wm-2 { font-size: 28px; font-weight: 900; color: var(--white); letter-spacing: .05em; text-transform: uppercase; }
+  .wm-2 .accent { color: var(--red); }
+  .wm-3 {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 26px; font-weight: 700; color: var(--navy);
+  }
+  .wm-3-q {
+    width: 42px; height: 42px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--white);
+    font-size: 24px;
+    font-weight: 900;
+  }
+
+  /* ── Footer ─────────────────────────────────────────────── */
+  .ds-footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--gray-200);
+    font-size: 12px;
+    color: var(--gray-400);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ds-footer code { font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────── -->
+<header class="ds-header">
+  <div class="ds-header-inner">
+    <div>
+      <div class="ds-logo">
+        <svg class="ds-logo-q" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="28" fill="#E31837"/>
+          <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle"
+                fill="white" font-family="Inter,sans-serif" font-weight="900" font-size="30">Q</text>
+        </svg>
+        <div>
+          <div class="ds-wordmark"><span>Q</span>UALYS</div>
+        </div>
+      </div>
+      <p class="ds-tagline" style="margin-top:16px">
+        Measure, communicate, and eliminate cyber risk across the extended enterprise.
+      </p>
+    </div>
+    <div class="ds-meta">
+      Design System Reference<br>
+      qualys.com · v1.0 · 2026-05-18<br>
+      <span style="color:#E31837">Enterprise TruRisk Platform</span>
+    </div>
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  <!-- ── COLOR HIERARCHY ────────────────────────────────── -->
+  <section>
+    <h2 class="section-label">Color Hierarchy</h2>
+    <div class="color-grid">
+      <div class="color-card">
+        <div class="color-swatch" style="background:#E31837"></div>
+        <div class="color-info">
+          <div class="color-name">Qualys Red</div>
+          <div class="color-hex">#E31837</div>
+          <div class="color-usage">Primary — CTA, brand accent, icons</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#0B1628"></div>
+        <div class="color-info">
+          <div class="color-name">Deep Navy</div>
+          <div class="color-hex">#0B1628</div>
+          <div class="color-usage">Primary dark — headers, nav, text</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#FFFFFF; border-bottom:1px solid #E5E7EB"></div>
+        <div class="color-info">
+          <div class="color-name">White</div>
+          <div class="color-hex">#FFFFFF</div>
+          <div class="color-usage">Primary surface — page background</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EXTENDED PALETTE ───────────────────────────────── -->
+  <section>
+    <h2 class="section-label">Extended Palette</h2>
+    <div class="color-grid">
+      <div class="color-card">
+        <div class="color-swatch" style="background:#B91225"></div>
+        <div class="color-info">
+          <div class="color-name">Red Dark</div>
+          <div class="color-hex">#B91225</div>
+          <div class="color-usage">Hover, pressed states</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#FF3352"></div>
+        <div class="color-info">
+          <div class="color-name">Red Light</div>
+          <div class="color-hex">#FF3352</div>
+          <div class="color-usage">Highlight, focus rings</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#162040"></div>
+        <div class="color-info">
+          <div class="color-name">Navy Mid</div>
+          <div class="color-hex">#162040</div>
+          <div class="color-usage">Secondary surfaces, cards on dark</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#2C3A52"></div>
+        <div class="color-info">
+          <div class="color-name">Slate</div>
+          <div class="color-hex">#2C3A52</div>
+          <div class="color-usage">Borders on dark, secondary text</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#4B5563"></div>
+        <div class="color-info">
+          <div class="color-name">Gray 600</div>
+          <div class="color-hex">#4B5563</div>
+          <div class="color-usage">Body text, labels</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#9CA3AF"></div>
+        <div class="color-info">
+          <div class="color-name">Gray 400</div>
+          <div class="color-hex">#9CA3AF</div>
+          <div class="color-usage">Placeholder, meta text</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#E5E7EB"></div>
+        <div class="color-info">
+          <div class="color-name">Gray 200</div>
+          <div class="color-hex">#E5E7EB</div>
+          <div class="color-usage">Borders, dividers</div>
+        </div>
+      </div>
+      <div class="color-card">
+        <div class="color-swatch" style="background:#F3F4F6"></div>
+        <div class="color-info">
+          <div class="color-name">Gray 100</div>
+          <div class="color-hex">#F3F4F6</div>
+          <div class="color-usage">Background surfaces, hover</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TYPOGRAPHY ─────────────────────────────────────── -->
+  <section>
+    <h2 class="section-label">Typography</h2>
+    <div class="type-samples">
+      <div class="type-sample">
+        <div class="type-label">Display / Hero</div>
+        <div style="font-size:52px;font-weight:800;color:var(--navy);letter-spacing:-.03em;line-height:1.1">
+          De-risk your<br><span style="color:var(--red)">business.</span>
+        </div>
+        <div class="type-meta">Inter 800 · 52px / 1.1 · tracking −0.03em</div>
+      </div>
+      <div class="type-sample">
+        <div class="type-label">Heading 1</div>
+        <div style="font-size:36px;font-weight:700;color:var(--navy);letter-spacing:-.02em">
+          Enterprise TruRisk Platform
+        </div>
+        <div class="type-meta">Inter 700 · 36px / 1.25 · tracking −0.02em</div>
+      </div>
+      <div class="type-sample">
+        <div class="type-label">Heading 2</div>
+        <div style="font-size:24px;font-weight:700;color:var(--navy)">
+          Unparalleled Visibility, Speed, and Scale
+        </div>
+        <div class="type-meta">Inter 700 · 24px / 1.35</div>
+      </div>
+      <div class="type-sample">
+        <div class="type-label">Heading 3 / Section Label</div>
+        <div style="font-size:16px;font-weight:600;color:var(--navy)">
+          Vulnerability &amp; Configuration Management
+        </div>
+        <div class="type-meta">Inter 600 · 16px / 1.5</div>
+      </div>
+      <div class="type-sample">
+        <div class="type-label">Body</div>
+        <div style="font-size:15px;color:var(--gray-600);max-width:640px">
+          Qualys helps organizations simplify security operations and lower the cost of compliance
+          by delivering critical security intelligence on demand. Trusted by over 10,000 customers
+          across 130+ countries — including 74% of the Forbes Global 50.
+        </div>
+        <div class="type-meta">Inter 400 · 15px / 1.65</div>
+      </div>
+      <div class="type-sample">
+        <div class="type-label">Caption / Meta</div>
+        <div style="font-size:12px;color:var(--gray-400);letter-spacing:.03em">
+          Six Sigma Accuracy · 99.99966% · Enterprise-Grade · Cloud-Native Since 1999
+        </div>
+        <div class="type-meta">Inter 400 · 12px / 1.5 · tracking +0.03em</div>
+      </div>
+      <div class="type-sample">
+        <div class="type-label">Monospace / Code</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--navy);background:var(--gray-100);padding:12px 16px;border-radius:6px;border-left:3px solid var(--red)">
+          CVE-2024-12345 · CVSS 9.8 · Critical · TruRisk Score: 94
+        </div>
+        <div class="type-meta">JetBrains Mono 400 · 13px</div>
+      </div>
+    </div>
+
+    <div class="weight-grid" style="margin-top:36px">
+      <div class="weight-card"><div class="weight-sample" style="font-weight:300">Aa</div><div class="weight-label">300 Light</div></div>
+      <div class="weight-card"><div class="weight-sample" style="font-weight:400">Aa</div><div class="weight-label">400 Regular</div></div>
+      <div class="weight-card"><div class="weight-sample" style="font-weight:500">Aa</div><div class="weight-label">500 Medium</div></div>
+      <div class="weight-card"><div class="weight-sample" style="font-weight:600">Aa</div><div class="weight-label">600 SemiBold</div></div>
+      <div class="weight-card"><div class="weight-sample" style="font-weight:700">Aa</div><div class="weight-label">700 Bold</div></div>
+      <div class="weight-card"><div class="weight-sample" style="font-weight:800">Aa</div><div class="weight-label">800 ExtraBold</div></div>
+      <div class="weight-card"><div class="weight-sample" style="font-weight:900">Aa</div><div class="weight-label">900 Black</div></div>
+    </div>
+  </section>
+
+  <!-- ── PRINCIPLES ─────────────────────────────────────── -->
+  <section>
+    <h2 class="section-label">Principles</h2>
+    <div class="principles-grid">
+      <div class="principle-card">
+        <div class="principle-num">01 — Visibility</div>
+        <div class="principle-title">Unparalleled visibility, speed, and scale</div>
+        <div class="principle-body">See your entire attack surface — cloud, on-prem, OT/IoT — from a single, unified platform.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">02 — Accuracy</div>
+        <div class="principle-title">Six Sigma accuracy</div>
+        <div class="principle-body">99.99966% accuracy — near-zero false positives so security teams act on what matters, not noise.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">03 — Autonomy</div>
+        <div class="principle-title">The future of risk management is autonomous</div>
+        <div class="principle-body">Agentic AI automates detection, prioritization, and remediation — eliminating manual toil at scale.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">04 — Trust</div>
+        <div class="principle-title">Enterprise TruRisk</div>
+        <div class="principle-body">Measure and communicate cyber risk in business terms — from asset inventory to board-level reporting.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMPONENTS ─────────────────────────────────────── -->
+  <section>
+    <h2 class="section-label">Components</h2>
+    <div class="components-wrap">
+
+      <!-- Buttons -->
+      <div>
+        <div class="comp-group-label">Buttons</div>
+        <div class="comp-row">
+          <button class="btn btn-primary">Free Trial</button>
+          <button class="btn btn-secondary">Learn More</button>
+          <button class="btn btn-dark">Get Demo</button>
+          <button class="btn btn-ghost">View Resources</button>
+        </div>
+        <div class="comp-row" style="margin-top:12px">
+          <button class="btn btn-primary btn-sm">Small CTA</button>
+          <button class="btn btn-primary">Default CTA</button>
+          <button class="btn btn-primary btn-lg">Large CTA</button>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div>
+        <div class="comp-group-label">Badges</div>
+        <div class="comp-row">
+          <span class="badge badge-red badge-dot">Critical</span>
+          <span class="badge badge-red">High</span>
+          <span class="badge badge-navy">New</span>
+          <span class="badge badge-gray">In Review</span>
+          <span class="badge" style="background:#FEF3C7;color:#92400E">Medium</span>
+          <span class="badge" style="background:#D1FAE5;color:#065F46">Resolved</span>
+          <span class="badge" style="background:#DBEAFE;color:#1E40AF">Low</span>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div>
+        <div class="comp-group-label">Cards</div>
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-accent"></div>
+            <div class="card-icon-wrap">
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#E31837" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="card-title">Asset Management</div>
+            <div class="card-body">Continuous asset discovery across your entire hybrid IT environment — cloud, on-prem, containers.</div>
+            <a class="card-link" href="#">Explore →</a>
+          </div>
+          <div class="card">
+            <div class="card-accent"></div>
+            <div class="card-icon-wrap">
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#E31837" stroke-width="2"/><path d="M12 8v4l3 3" stroke="#E31837" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="card-title">Vulnerability Management</div>
+            <div class="card-body">Identify, prioritize, and remediate vulnerabilities at enterprise scale with Six Sigma accuracy.</div>
+            <a class="card-link" href="#">Explore →</a>
+          </div>
+          <div class="card">
+            <div class="card-accent"></div>
+            <div class="card-icon-wrap">
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke="#E31837" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="card-title">Threat Detection &amp; Response</div>
+            <div class="card-body">Real-time threat intelligence correlated with your asset inventory to focus on active attacks.</div>
+            <a class="card-link" href="#">Explore →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div>
+        <div class="comp-group-label">Alerts / Banners</div>
+        <div class="alert alert-critical">
+          <svg class="alert-icon" fill="none" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#E31837" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Critical:</strong> 3 unpatched vulnerabilities detected with active exploits in the wild.</span>
+        </div>
+        <div class="alert alert-warning">
+          <svg class="alert-icon" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#F97316" stroke-width="2"/><path d="M12 8v4m0 4h.01" stroke="#F97316" stroke-width="2" stroke-linecap="round"/></svg>
+          <span><strong>Warning:</strong> Configuration drift detected on 12 assets in your cloud environment.</span>
+        </div>
+        <div class="alert alert-info">
+          <svg class="alert-icon" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#3B82F6" stroke-width="2"/><path d="M12 16v-4m0-4h.01" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/></svg>
+          <span><strong>Info:</strong> TruRisk score updated. Your enterprise risk posture improved by 4 points this week.</span>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div>
+        <div class="comp-group-label">Navigation Chips</div>
+        <div class="nav-row">
+          <div class="nav-chip active">Asset Management</div>
+          <div class="nav-chip">Vulnerability Mgmt</div>
+          <div class="nav-chip">Risk Remediation</div>
+          <div class="nav-chip">Threat Detection</div>
+          <div class="nav-chip">Compliance</div>
+        </div>
+      </div>
+
+      <!-- Risk Progress -->
+      <div>
+        <div class="comp-group-label">Risk / Progress Indicators</div>
+        <div class="progress-row">
+          <div class="progress-item">
+            <div class="progress-header"><span>Critical Vulnerabilities</span><span style="color:var(--red)">23 / 100</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:23%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header"><span>Patched Assets</span><span style="color:#059669">78%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:78%;background:#059669"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header"><span>Compliance Coverage</span><span style="color:#3B82F6">94%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:94%;background:#3B82F6"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inputs -->
+      <div>
+        <div class="comp-group-label">Inputs</div>
+        <div class="input-row">
+          <div class="input-group">
+            <label class="input-label">Asset Tag</label>
+            <input class="input" type="text" placeholder="Search assets...">
+          </div>
+          <div class="input-group">
+            <label class="input-label">CVE ID</label>
+            <input class="input" type="text" placeholder="CVE-YYYY-NNNNN">
+          </div>
+          <button class="btn btn-primary">Scan</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── PRODUCT FAMILY ──────────────────────────────────── -->
+  <section>
+    <h2 class="section-label">Product Family — Enterprise TruRisk Platform</h2>
+    <div class="product-grid">
+      <div class="product-tile">
+        <div class="product-dot"></div>
+        <div class="product-name">Asset Management</div>
+        <div class="product-desc">Full asset inventory across hybrid environments</div>
+      </div>
+      <div class="product-tile">
+        <div class="product-dot"></div>
+        <div class="product-name">Vulnerability Mgmt</div>
+        <div class="product-desc">Detect, prioritize, and remediate CVEs at scale</div>
+      </div>
+      <div class="product-tile">
+        <div class="product-dot"></div>
+        <div class="product-name">Risk Remediation</div>
+        <div class="product-desc">Automated workflows to close the remediation gap</div>
+      </div>
+      <div class="product-tile">
+        <div class="product-dot"></div>
+        <div class="product-name">Threat Detection</div>
+        <div class="product-desc">Real-time threat intelligence and active response</div>
+      </div>
+      <div class="product-tile">
+        <div class="product-dot"></div>
+        <div class="product-name">Compliance</div>
+        <div class="product-desc">Continuous compliance across CIS, NIST, PCI, SOC2</div>
+      </div>
+      <div class="product-tile" style="border:2px solid var(--red)">
+        <div class="product-dot" style="background:#FF3352"></div>
+        <div class="product-name">Agentic AI</div>
+        <div class="product-desc">Autonomous risk management — the future of SecOps</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WORDMARKS / LOCKUPS ────────────────────────────── -->
+  <section>
+    <h2 class="section-label">Wordmarks · Lockups</h2>
+    <div class="wordmark-grid">
+      <div class="wordmark-tile">
+        <div class="wm-1"><span class="q-mark">Q</span>UALYS</div>
+        <span class="wordmark-label">Mark + Wordmark · Light</span>
+      </div>
+      <div class="wordmark-tile dark">
+        <div class="wm-2"><span class="accent">Q</span>UALYS</div>
+        <span class="wordmark-label" style="color:#4B5563">Mark + Wordmark · Dark</span>
+      </div>
+      <div class="wordmark-tile">
+        <div class="wm-3">
+          <div class="wm-3-q">Q</div>
+          <span>TruRisk Platform</span>
+        </div>
+        <span class="wordmark-label">Product Lockup</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ─────────────────────────────────────────── -->
+  <div class="ds-footer">
+    <div><code>/home/pierfo/design/qualys/design-system.html</code> · Qualys Design System v1.0</div>
+    <div>See also: <code>brand-book-a4.pdf</code> · Source: qualys.com</div>
+  </div>
+
+</div>
+</body>
+</html>

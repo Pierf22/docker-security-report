@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Redline Cyber Security — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --red-primary:    #de1c22;
+    --red-hover:      #a00e13;
+    --red-400:        #f1777b;
+    --red-300:        #f6a5a7;
+    --red-100:        #fde8e9;
+    --black-020300:   #020300;
+    --navbar-black:   #1f1f1f;
+    --slate-black:    #171717;
+    --dark-grey:      #2e2e2e;
+    --sky-blue:       #87dcff;
+    --blue-800:       #63c6ef;
+    --blue-500:       #00b5ff;
+    --heading-blue:   #13759d;
+    --royal-blue:     #095c86;
+    --dark-blue:      #23454f;
+    --alice-blue:     #f5fcff;
+    --form-blue:      #e5f7ff;
+    --white:          #ffffff;
+    --text-grey:      #4f4f4e;
+    --silver:         #c9c9c9;
+    --gainsboro:      #e6e6e5;
+    --field-border:   #98a2b3;
+    --font-sans:      'DM Sans', sans-serif;
+    --font-mono:      'DM Mono', monospace;
+    --radius-sm:      3px;
+    --radius-md:      8px;
+    --radius-lg:      16px;
+    --radius-pill:    100px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--black-020300);
+    color: var(--white);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .ds-page { max-width: 1200px; margin: 0 auto; padding: 48px 32px; }
+  section { margin-bottom: 80px; }
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--red-primary); margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 28px; font-weight: 700; color: var(--white);
+    margin-bottom: 32px; border-bottom: 1px solid #2e2e2e; padding-bottom: 16px;
+  }
+
+  /* Header */
+  .ds-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 32px 0 48px; border-bottom: 1px solid #2e2e2e; margin-bottom: 64px;
+  }
+  .ds-header-brand { display: flex; align-items: center; gap: 16px; }
+  .ds-logo-mark {
+    width: 48px; height: 48px; background: var(--red-primary);
+    clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .ds-brand-name { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .ds-brand-name span { color: var(--red-primary); }
+  .ds-header-meta { text-align: right; color: var(--text-grey); font-size: 12px; line-height: 1.8; }
+  .ds-header-meta strong { color: var(--silver); font-weight: 500; }
+
+  /* Color Swatches */
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+  .swatch { border-radius: var(--radius-md); overflow: hidden; border: 1px solid rgba(255,255,255,0.06); }
+  .swatch-color { height: 72px; }
+  .swatch-info { background: var(--navbar-black); padding: 10px 12px; }
+  .swatch-name { font-size: 11px; font-weight: 600; color: var(--silver); text-transform: uppercase; letter-spacing: 0.05em; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 12px; color: var(--text-grey); margin-top: 2px; }
+  .swatch-usage { font-size: 10px; color: var(--text-grey); margin-top: 4px; line-height: 1.4; }
+
+  /* Typography */
+  .type-row {
+    display: flex; align-items: baseline; gap: 24px;
+    padding: 20px 0; border-bottom: 1px solid #1f1f1f;
+  }
+  .type-meta { width: 160px; flex-shrink: 0; font-size: 11px; color: var(--text-grey); font-family: var(--font-mono); line-height: 1.6; }
+  .type-meta strong { display: block; color: var(--silver); font-weight: 500; margin-bottom: 2px; }
+
+  /* Components */
+  .component-row {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    padding: 24px 0; border-bottom: 1px solid #1f1f1f;
+  }
+  .component-label { font-size: 11px; color: var(--text-grey); font-family: var(--font-mono); width: 140px; flex-shrink: 0; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+    font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+    border-radius: var(--radius-sm); cursor: pointer; border: none; text-decoration: none;
+  }
+  .btn-primary { background: var(--red-primary); color: var(--white); }
+  .btn-outline { background: transparent; color: var(--white); border: 1.5px solid var(--white); }
+  .btn-ghost { background: rgba(255,255,255,0.06); color: var(--white); }
+  .btn-blue { background: var(--heading-blue); color: var(--white); }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-lg { padding: 14px 28px; font-size: 16px; }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .badge-red { background: var(--red-100); color: var(--red-hover); }
+  .badge-blue { background: var(--form-blue); color: var(--royal-blue); }
+  .badge-dark { background: var(--dark-grey); color: var(--silver); }
+  .badge-outline { background: transparent; border: 1px solid var(--red-400); color: var(--red-400); }
+
+  /* Cards */
+  .card {
+    background: var(--navbar-black); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-lg); padding: 24px; max-width: 280px;
+  }
+  .card-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-primary); margin-bottom: 12px; }
+  .card-title { font-size: 18px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+  .card-body { font-size: 13px; color: var(--text-grey); line-height: 1.6; }
+  .card-stat {
+    background: var(--slate-black); border: 1px solid rgba(222,28,34,0.2);
+    border-radius: var(--radius-md); padding: 20px; text-align: center; max-width: 160px;
+  }
+  .card-stat-num { font-size: 40px; font-weight: 800; color: var(--red-primary); line-height: 1; }
+  .card-stat-unit { font-size: 20px; font-weight: 800; color: var(--red-primary); }
+  .card-stat-label { font-size: 12px; color: var(--silver); margin-top: 6px; line-height: 1.4; }
+
+  /* Form */
+  .input-field {
+    background: var(--navbar-black); border: 1.5px solid var(--field-border);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-family: var(--font-sans); font-size: 14px; color: var(--white); width: 220px; outline: none;
+  }
+  .input-field::placeholder { color: var(--text-grey); }
+
+  /* Icons */
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
+  .icon-item {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px;
+    background: var(--navbar-black); border-radius: var(--radius-md);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .icon-item svg { width: 28px; height: 28px; }
+  .icon-name { font-size: 10px; color: var(--text-grey); text-align: center; font-family: var(--font-mono); }
+
+  /* Wordmarks */
+  .wordmark-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .wordmark-tile {
+    border-radius: var(--radius-lg); padding: 32px; display: flex;
+    align-items: center; justify-content: center; min-height: 120px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .wordmark-tile.dark  { background: var(--black-020300); }
+  .wordmark-tile.mid   { background: var(--navbar-black); }
+  .wordmark-tile.light { background: var(--white); }
+  .wordmark-full { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; display: flex; align-items: center; gap: 12px; }
+  .wm-mark {
+    width: 36px; height: 36px; background: var(--red-primary);
+    clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* Principles */
+  .principles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .principle-card {
+    background: var(--navbar-black); border: 1px solid rgba(255,255,255,0.06);
+    border-left: 3px solid var(--red-primary); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 20px;
+  }
+  .principle-num { font-family: var(--font-mono); font-size: 11px; color: var(--red-primary); margin-bottom: 6px; }
+  .principle-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .principle-desc { font-size: 12px; color: var(--text-grey); line-height: 1.6; }
+
+  /* Footer */
+  .ds-footer {
+    border-top: 1px solid #2e2e2e; padding-top: 32px; display: flex;
+    justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--text-grey); font-family: var(--font-mono);
+  }
+</style>
+</head>
+<body>
+<div class="ds-page">
+
+  <!-- Header -->
+  <header class="ds-header">
+    <div class="ds-header-brand">
+      <div class="ds-logo-mark">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 4L22 9V19L14 24L6 19V9L14 4Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M14 8L18 10.5V15.5L14 18L10 15.5V10.5L14 8Z" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="ds-brand-name">REDLINE <span>CYBER</span></div>
+        <div style="font-size:11px;color:var(--text-grey);letter-spacing:0.12em;text-transform:uppercase;">Design System</div>
+      </div>
+    </div>
+    <div class="ds-header-meta">
+      <strong>Redline Cyber Security</strong>
+      design/design-system.html<br/>
+      Version 1.0 · May 2026
+    </div>
+  </header>
+
+  <!-- 01 Color Hierarchy -->
+  <section>
+    <div class="section-label">01 — Color Hierarchy</div>
+    <div class="section-title">Primary Palette</div>
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-color" style="background:#de1c22;"></div>
+        <div class="swatch-info"><div class="swatch-name">Primary Red</div><div class="swatch-hex">#de1c22</div><div class="swatch-usage">Buttons, CTAs, brand mark</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#a00e13;"></div>
+        <div class="swatch-info"><div class="swatch-name">Red Hover</div><div class="swatch-hex">#a00e13</div><div class="swatch-usage">Button hover state</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#020300;border:1px solid #2e2e2e;"></div>
+        <div class="swatch-info"><div class="swatch-name">Deep Black</div><div class="swatch-hex">#020300</div><div class="swatch-usage">Page background</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#1f1f1f;"></div>
+        <div class="swatch-info"><div class="swatch-name">Navbar Black</div><div class="swatch-hex">#1f1f1f</div><div class="swatch-usage">Nav, cards, panels</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#171717;"></div>
+        <div class="swatch-info"><div class="swatch-name">Slate Black</div><div class="swatch-hex">#171717</div><div class="swatch-usage">Secondary surfaces</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#ffffff;"></div>
+        <div class="swatch-info"><div class="swatch-name">White</div><div class="swatch-hex">#ffffff</div><div class="swatch-usage">Primary text, icons</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 Extended Palette -->
+  <section>
+    <div class="section-label">02 — Extended Palette</div>
+    <div class="section-title">Accent & Status Colors</div>
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-color" style="background:#87dcff;"></div>
+        <div class="swatch-info"><div class="swatch-name">Sky Blue</div><div class="swatch-hex">#87dcff</div><div class="swatch-usage">Highlights, icons</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#63c6ef;"></div>
+        <div class="swatch-info"><div class="swatch-name">Blue 800</div><div class="swatch-hex">#63c6ef</div><div class="swatch-usage">Accent text, links</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#13759d;"></div>
+        <div class="swatch-info"><div class="swatch-name">Heading Blue</div><div class="swatch-hex">#13759d</div><div class="swatch-usage">Section headings</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#095c86;"></div>
+        <div class="swatch-info"><div class="swatch-name">Royal Blue</div><div class="swatch-hex">#095c86</div><div class="swatch-usage">Deep accents</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#f1777b;"></div>
+        <div class="swatch-info"><div class="swatch-name">Red 400</div><div class="swatch-hex">#f1777b</div><div class="swatch-usage">Error states, badges</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#fde8e9;"></div>
+        <div class="swatch-info"><div class="swatch-name">Red 100</div><div class="swatch-hex">#fde8e9</div><div class="swatch-usage">Badge backgrounds</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#4f4f4e;"></div>
+        <div class="swatch-info"><div class="swatch-name">Text Grey</div><div class="swatch-hex">#4f4f4e</div><div class="swatch-usage">Body text, captions</div></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#98a2b3;"></div>
+        <div class="swatch-info"><div class="swatch-name">Field Border</div><div class="swatch-hex">#98a2b3</div><div class="swatch-usage">Form borders</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Typography -->
+  <section>
+    <div class="section-label">03 — Typography</div>
+    <div class="section-title">Type Scale — DM Sans + DM Mono</div>
+
+    <div class="type-row">
+      <div class="type-meta"><strong>Display</strong>DM Sans · 800<br/>56px / −0.03em</div>
+      <div style="font-size:56px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;">Secure Your<br/><span style="color:var(--red-primary);">Business.</span></div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><strong>H1</strong>DM Sans · 700<br/>40px / −0.02em</div>
+      <div style="font-size:40px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;">Penetration Testing<br/>That Moves the Needle</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><strong>H2</strong>DM Sans · 700<br/>28px / −0.01em</div>
+      <div style="font-size:28px;font-weight:700;letter-spacing:-0.01em;">The Redline Cyber Security Difference</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><strong>H3</strong>DM Sans · 600<br/>20px</div>
+      <div style="font-size:20px;font-weight:600;">Application Security Penetration Testing</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><strong>Body Large</strong>DM Sans · 400<br/>16px / 1.7</div>
+      <div style="font-size:16px;color:var(--silver);max-width:600px;line-height:1.7;">Go beyond checkbox testing. Our expert-led manual penetration tests reveal the risks scanners miss. No shortcuts, no noise, just answers.</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><strong>Body</strong>DM Sans · 400<br/>14px / 1.6</div>
+      <div style="font-size:14px;color:var(--text-grey);max-width:600px;line-height:1.6;">Internal and external penetration tests, wireless tests, and vulnerability assessments. Our aim is to secure your organization's network.</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><strong>Caption</strong>DM Sans · 400<br/>12px</div>
+      <div style="font-size:12px;color:var(--text-grey);">Penetration testing · Threat intelligence · Compliance validation</div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta"><strong>Mono</strong>DM Mono · 400<br/>13px</div>
+      <div style="font-family:var(--font-mono);font-size:13px;color:var(--sky-blue);">--primary-red: #de1c22;<br/>--navbar-black: #1f1f1f;</div>
+    </div>
+
+    <div style="margin-top:32px;">
+      <div style="font-size:11px;color:var(--text-grey);font-family:var(--font-mono);margin-bottom:16px;">WEIGHT LADDER — DM Sans</div>
+      <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:baseline;">
+        <span style="font-weight:300;font-size:22px;color:var(--silver);">Light 300</span>
+        <span style="font-weight:400;font-size:22px;">Regular 400</span>
+        <span style="font-weight:500;font-size:22px;">Medium 500</span>
+        <span style="font-weight:600;font-size:22px;">SemiBold 600</span>
+        <span style="font-weight:700;font-size:22px;">Bold 700</span>
+        <span style="font-weight:800;font-size:22px;">ExtraBold 800</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Principles -->
+  <section>
+    <div class="section-label">04 — Principles</div>
+    <div class="section-title">Brand Principles</div>
+    <div class="principles-grid">
+      <div class="principle-card">
+        <div class="principle-num">01</div>
+        <div class="principle-title">No Shortcuts, No Noise</div>
+        <div class="principle-desc">Go beyond checkbox testing. Expert-led work reveals what automated scanners miss.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">02</div>
+        <div class="principle-title">Human Over Automation</div>
+        <div class="principle-desc">Hacker-driven assessments uncover 20× more critical vulnerabilities than tools alone.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">03</div>
+        <div class="principle-title">Transparent by Default</div>
+        <div class="principle-desc">Real-time reporting. Actionable insights delivered directly — no hidden findings.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">04</div>
+        <div class="principle-title">Speed Without Compromise</div>
+        <div class="principle-desc">Ultra-fast lead times with retesting included. Efficiency that matches business pace.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">05</div>
+        <div class="principle-title">Tailored, Not Templated</div>
+        <div class="principle-desc">Custom scope for every environment. Flexible testing matched to each unique client.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">06</div>
+        <div class="principle-title">Community-Rooted</div>
+        <div class="principle-desc">Mentors, CTF competitors, conference speakers. Security strengthened through sharing.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Components -->
+  <section>
+    <div class="section-label">05 — Components</div>
+    <div class="section-title">UI Components</div>
+
+    <div class="component-row">
+      <div class="component-label">btn / primary</div>
+      <button class="btn btn-primary">Start Engagement</button>
+      <button class="btn btn-primary btn-sm">Small</button>
+      <button class="btn btn-primary btn-lg">Large CTA</button>
+    </div>
+    <div class="component-row">
+      <div class="component-label">btn / secondary</div>
+      <button class="btn btn-outline">Learn More</button>
+      <button class="btn btn-ghost">Secondary</button>
+      <button class="btn btn-blue">Contact Us</button>
+    </div>
+    <div class="component-row">
+      <div class="component-label">badge</div>
+      <span class="badge badge-red">Critical</span>
+      <span class="badge badge-blue">PTaaS</span>
+      <span class="badge badge-dark">Network</span>
+      <span class="badge badge-outline">AI / LLM</span>
+    </div>
+    <div class="component-row" style="align-items:flex-start;">
+      <div class="component-label" style="padding-top:4px;">card / service</div>
+      <div class="card">
+        <div class="card-tag">Application Security</div>
+        <div class="card-title">App Penetration Testing</div>
+        <div class="card-body">Protect mission-critical apps through our web, mobile, and API penetration tests.</div>
+      </div>
+      <div class="card-stat">
+        <div><span class="card-stat-num">20</span><span class="card-stat-unit">×</span></div>
+        <div class="card-stat-label">More findings than automation</div>
+      </div>
+      <div class="card-stat">
+        <div><span class="card-stat-num">72</span><span class="card-stat-unit">%</span></div>
+        <div class="card-stat-label">Breach prevention credit</div>
+      </div>
+    </div>
+    <div class="component-row">
+      <div class="component-label">input / field</div>
+      <input class="input-field" type="text" placeholder="Your email address"/>
+      <input class="input-field" type="text" placeholder="Company name"/>
+    </div>
+  </section>
+
+  <!-- 06 Icons -->
+  <section>
+    <div class="section-label">06 — Icons</div>
+    <div class="section-title">Icon Language — Outlined / 28px Grid</div>
+    <div class="icon-grid">
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#87dcff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 3L24 8V14C24 19.5 19.5 23.5 14 25C8.5 23.5 4 19.5 4 14V8L14 3Z"/>
+          <path d="M10 14L13 17L18 11"/>
+        </svg>
+        <span class="icon-name">Shield Check</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#87dcff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="11" width="18" height="13" rx="2"/>
+          <path d="M9 11V8C9 5.8 11 4 14 4C17 4 19 5.8 19 8V11"/>
+        </svg>
+        <span class="icon-name">Lock</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#87dcff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="7"/>
+          <path d="M19 19L24 24"/>
+        </svg>
+        <span class="icon-name">Scan</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#87dcff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14C4 9 9 4 14 4C19 4 24 9 24 14C24 19 19 24 14 24"/>
+          <path d="M14 4C11 8 11 20 14 24"/>
+          <path d="M4 14H24"/>
+        </svg>
+        <span class="icon-name">Globe</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#de1c22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 5L4 10V18L14 23L24 18V10L14 5Z"/>
+          <path d="M4 10L14 15M14 15L24 10M14 15V23"/>
+        </svg>
+        <span class="icon-name">Network</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#87dcff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="8" height="8" rx="1.5"/>
+          <rect x="16" y="4" width="8" height="8" rx="1.5"/>
+          <rect x="4" y="16" width="8" height="8" rx="1.5"/>
+          <rect x="16" y="16" width="8" height="8" rx="1.5"/>
+        </svg>
+        <span class="icon-name">Grid</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#87dcff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="14" cy="14" r="10"/>
+          <path d="M14 9V14L17 17"/>
+        </svg>
+        <span class="icon-name">Clock</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#de1c22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 4L7 8V14.5C7 18.6 10 22.3 14 24C18 22.3 21 18.6 21 14.5V8L14 4Z"/>
+          <path d="M10 14L12.5 16.5L18 11"/>
+        </svg>
+        <span class="icon-name">Verified</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#87dcff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 7H23M5 14H23M5 21H15"/>
+          <circle cx="22" cy="20" r="3"/>
+          <path d="M24.1 22.1L26 24"/>
+        </svg>
+        <span class="icon-name">Audit</span>
+      </div>
+      <div class="icon-item">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#87dcff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 20L12 8L17 16L20 12L24 20"/>
+          <path d="M4 20H24"/>
+        </svg>
+        <span class="icon-name">Risk Chart</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 Wordmarks -->
+  <section>
+    <div class="section-label">07 — Wordmarks & Lockups</div>
+    <div class="section-title">Name Treatments</div>
+    <div class="wordmark-grid">
+      <div>
+        <div style="font-size:10px;color:var(--text-grey);font-family:var(--font-mono);margin-bottom:8px;">Mark + Wordmark · Dark</div>
+        <div class="wordmark-tile dark">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="wm-mark">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M11 2L19 7V15L11 20L3 15V7L11 2Z" stroke="white" stroke-width="1.5"/>
+                <path d="M11 6L15 8.5V13.5L11 16L7 13.5V8.5L11 6Z" fill="white"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.03em;">REDLINE</div>
+              <div style="font-size:9px;font-weight:400;letter-spacing:0.2em;color:var(--silver);">CYBER SECURITY</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text-grey);font-family:var(--font-mono);margin-bottom:8px;">Split-weight · Mid surface</div>
+        <div class="wordmark-tile mid">
+          <div style="font-size:28px;font-weight:800;letter-spacing:-0.03em;">
+            <span style="font-weight:300;color:var(--silver);">REDLINE </span><span>CYBER</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text-grey);font-family:var(--font-mono);margin-bottom:8px;">Accent lockup · Dark</div>
+        <div class="wordmark-tile dark">
+          <div style="font-size:28px;font-weight:800;letter-spacing:-0.03em;">
+            <span style="color:var(--red-primary);">RED</span><span>LINE</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--text-grey);font-family:var(--font-mono);margin-bottom:8px;">Mark + Wordmark · Light</div>
+        <div class="wordmark-tile light">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="wm-mark">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M11 2L19 7V15L11 20L3 15V7L11 2Z" stroke="white" stroke-width="1.5"/>
+                <path d="M11 6L15 8.5V13.5L11 16L7 13.5V8.5L11 6Z" fill="white"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.03em;color:#020300;">REDLINE</div>
+              <div style="font-size:9px;font-weight:400;letter-spacing:0.2em;color:#4f4f4e;">CYBER SECURITY</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="ds-footer">
+    <div>design/design-system.html · Redline Cyber Security · v1.0 · May 2026</div>
+    <div>See also: design/brand-book-a4.pdf</div>
+  </footer>
+
+</div>
+</body>
+</html>

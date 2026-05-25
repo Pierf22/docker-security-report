@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · GNS3 Demo — Container Escape via --privileged</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-demo .sec-heading { font-size: 44px; margin-bottom: 6px; }
+#slide-demo .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+
+.sd-body {
+  display: grid; grid-template-columns: 1.1fr 0.9fr;
+  gap: 12px; flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 15px 17px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.ib-red::before   { background: var(--red-b); }
+.ib-green::before { background: var(--green); }
+
+#slide-demo.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-demo.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label  { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px; }
+.lb-red    { color: var(--red-b); }
+.lb-green  { color: var(--green); }
+.ib-title  { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
+.ib-body   { font-size: 11.5px; color: var(--text2); line-height: 1.6; margin-bottom: 8px; }
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 5px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.sec-divider { height: 1px; background: var(--border2); margin: 7px 0; }
+
+.sub-heading {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  margin: 7px 0 5px; padding-top: 7px; border-top: 1px solid;
+}
+.sh-red   { color: var(--red-b);  border-top-color: rgba(225,29,72,0.22); }
+.sh-green { color: var(--green);  border-top-color: rgba(5,150,105,0.22); }
+.sub-heading:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+
+/* topology */
+.topo-box {
+  background: var(--surf2); border: 1px solid var(--border2);
+  border-radius: 7px; padding: 9px 12px; margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-around; gap: 8px;
+}
+.topo-node { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tn-icon {
+  width: 38px; height: 38px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; border: 1px solid;
+}
+.tn-kali   { background: var(--red-dim2);   border-color: rgba(225,29,72,0.28); }
+.tn-server { background: var(--blue-dim2);  border-color: rgba(37,99,235,0.22); }
+.tn-cont   { background: var(--orange-dim); border-color: rgba(217,119,6,0.22); }
+.tn-label  { font-family: var(--mono); font-size: 9px; font-weight: 600; color: var(--text2); text-align: center; }
+.topo-arrow { color: var(--red-b); font-size: 14px; flex-shrink: 0; }
+.topo-note  {
+  font-family: var(--mono); font-size: 8.5px; color: var(--orange);
+  text-align: center; margin-top: 5px;
+  background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.22);
+  border-radius: 4px; padding: 3px 8px;
+}
+
+/* attack steps */
+.attack-steps { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.as-item {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 6px 10px; border-radius: 6px; border: 1px solid;
+}
+.as-normal { background: var(--surf2);    border-color: var(--border2); }
+.as-bad    { background: var(--red-dim2); border-color: rgba(225,29,72,0.25); }
+.as-num {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  width: 20px; flex-shrink: 0; margin-top: 1px;
+}
+.as-normal .as-num { color: var(--orange); }
+.as-bad    .as-num { color: var(--red-b); }
+.as-content { flex: 1; }
+.as-title { font-size: 11.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.as-bad .as-title { color: var(--red-b); }
+.as-body  { font-size: 10.5px; color: var(--text2); line-height: 1.5; }
+.as-body code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+.as-bad .as-body code { color: var(--orange); }
+
+/* primitives block */
+.priv-flags { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.pf-item {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 5px 9px; border-radius: 5px;
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.22);
+}
+.pf-flag {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  color: var(--red-b); flex-shrink: 0; min-width: 90px; margin-top: 1px;
+}
+.pf-desc { font-size: 10.5px; color: var(--text2); line-height: 1.45; }
+.pf-desc strong { color: var(--red-b); font-weight: 700; }
+
+/* fix list */
+.fix-list { display: flex; flex-direction: column; gap: 4px; }
+.fix-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 6px 9px; border-radius: 6px;
+  background: var(--green-dim); border: 1px solid rgba(5,150,105,0.22);
+}
+.fix-check { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--green); flex-shrink: 0; margin-top: 1px; }
+.fix-content { flex: 1; }
+.fix-title { font-size: 11px; font-weight: 700; color: var(--green); margin-bottom: 2px; }
+.fix-body  { font-size: 10px; color: var(--text2); line-height: 1.5; }
+.fix-body code {
+  font-family: var(--mono); font-size: 9px;
+  background: var(--surf); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.impact-callout {
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.25);
+  border-radius: 6px; padding: 8px 11px; margin-bottom: 8px;
+}
+.ic-head {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--red-b); margin-bottom: 4px;
+}
+.ic-body { font-size: 11px; color: var(--text2); line-height: 1.55; }
+.ic-body strong { color: var(--red-b); font-weight: 700; }
+.ic-body code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf); border-radius: 3px;
+  padding: 1px 4px; color: var(--orange); border: 1px solid var(--border2);
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-demo">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">Part 2 · Practical Demo — GNS3 Container Escape via --privileged</div>
+    <div class="s-idx">14 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:14px;">
+    <div class="sec-label">Criterion 6 · Practical Demonstration — Container Isolation Collapse &amp; Host Takeover</div>
+    <div class="sec-heading">Demo: <span class="hl-red">Container Escape</span> via --privileged</div>
+    <div class="sec-desc">
+      Practical validation of architectural isolation failure in GNS3. A container deployed with <code>--privileged</code> inherits all Linux kernel capabilities, bypasses Seccomp/AppArmor, and gains direct visibility into the host's physical storage — enabling a complete host takeover with <strong>zero CVEs required</strong>.
+    </div>
+
+    <div class="sd-body">
+
+      <!-- LEFT: Attack topology + execution chain -->
+      <div class="info-block ib-red">
+        <div class="ib-label lb-red">GNS3 Topology · --privileged Misconfiguration · 4-Step Escape Chain · Host Root Shell</div>
+        <div class="ib-title">Attack Scenario — GNS3 Demo Execution</div>
+
+        <div class="sub-heading sh-red">GNS3 Lab Topology</div>
+        <div class="topo-box">
+          <div class="topo-node">
+            <div class="tn-icon tn-kali">🐉</div>
+            <div class="tn-label">Kali Linux<br/>Attacker</div>
+          </div>
+          <span class="topo-arrow">──→</span>
+          <div class="topo-node">
+            <div class="tn-icon tn-server">🖥</div>
+            <div class="tn-label">Target<br/>Docker Host</div>
+          </div>
+          <span class="topo-arrow">──→</span>
+          <div class="topo-node">
+            <div class="tn-icon tn-cont">📦</div>
+            <div class="tn-label">Privileged<br/>Container</div>
+          </div>
+        </div>
+        <div class="topo-note">docker run --privileged -d vulnerable-app  ·  /dev/ fully exposed  ·  CAP_SYS_ADMIN active</div>
+
+        <div class="sub-heading sh-red">Remote Attack Chain — 4 Steps</div>
+        <div class="attack-steps">
+          <div class="as-item as-normal">
+            <span class="as-num">1.</span>
+            <div class="as-content">
+              <div class="as-title">Initial Foothold — Reverse Shell</div>
+              <div class="as-body">Exploit unpatched web shell or RCE bug on a public port to trigger a reverse TCP shell, landing inside the container. Confirm context: <code>cat /.dockerenv</code>, <code>id</code> → uid=0.</div>
+            </div>
+          </div>
+          <div class="as-item as-normal">
+            <span class="as-num">2.</span>
+            <div class="as-content">
+              <div class="as-title">Device Enumeration — Host Storage Visible</div>
+              <div class="as-body">Run <code>fdisk -l</code> or <code>ls /dev/sd*</code> from inside the container. Because <code>--privileged</code> exposes <code>/dev/</code>, the host machine's physical raw block device partitions are directly visible: <code>/dev/sda1</code>.</div>
+            </div>
+          </div>
+          <div class="as-item as-normal">
+            <span class="as-num">3.</span>
+            <div class="as-content">
+              <div class="as-title">Host Mount Bypass — CAP_SYS_ADMIN</div>
+              <div class="as-body">Execute direct mount: <code>mount /dev/sda1 /mnt</code>. The host kernel permits this because <code>CAP_SYS_ADMIN</code> is active — the host OS hard drive root directory is now mounted at <code>/mnt</code> inside the container.</div>
+            </div>
+          </div>
+          <div class="as-item as-bad">
+            <span class="as-num">4.</span>
+            <div class="as-content">
+              <div class="as-title">Host Execution Pivot — Root Shell</div>
+              <div class="as-body">Run <code>chroot /mnt</code> to break containment entirely — interactive root shell on the host OS. Alternatively: write SSH key to <code>/mnt/root/.ssh/authorized_keys</code> for persistent remote root access.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="impact-callout">
+          <div class="ic-head">Host Compromise — Full Impact — No CVE Required</div>
+          <div class="ic-body">
+            Attacker has <strong>full host root</strong>: read <code>/etc/shadow</code>, install kernel rootkit, read all container secrets and cloud metadata tokens. Container boundary has been completely dissolved — pure misconfiguration with zero exploit code.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Exploit primitives + mitigations -->
+      <div class="info-block ib-green">
+        <div class="ib-label lb-green">--privileged Primitives · CAP_SYS_ADMIN · Mitigations Matrix · Falco Detection</div>
+        <div class="ib-title">Exploit Primitives &amp; Defense Matrix</div>
+
+        <div class="sub-heading sh-green">What --privileged Grants — Isolation Collapse</div>
+        <div class="priv-flags">
+          <div class="pf-item">
+            <span class="pf-flag">CAP_SYS_ADMIN</span>
+            <span class="pf-desc">Enables <strong>arbitrary mount()</strong> — the primary escape primitive. Required for step 3 of the attack chain.</span>
+          </div>
+          <div class="pf-item">
+            <span class="pf-flag">ALL CAPS active</span>
+            <span class="pf-desc"><strong>All 40+ Linux capabilities</strong> granted simultaneously — CAP_NET_ADMIN, CAP_SYS_PTRACE, CAP_MKNOD, etc.</span>
+          </div>
+          <div class="pf-item">
+            <span class="pf-flag">Seccomp off</span>
+            <span class="pf-desc"><strong>Default Seccomp profile bypassed</strong> — all syscalls become available including the ~44 blocked by the default profile.</span>
+          </div>
+          <div class="pf-item">
+            <span class="pf-flag">AppArmor off</span>
+            <span class="pf-desc"><strong>AppArmor/SELinux MAC policies disabled</strong> — mandatory access control enforcement is suspended for the container.</span>
+          </div>
+          <div class="pf-item">
+            <span class="pf-flag">/dev/ exposed</span>
+            <span class="pf-desc"><strong>All host physical devices visible</strong> inside the container — block devices, raw disks, and hardware interfaces directly accessible.</span>
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <div class="sub-heading sh-green">Mitigations That Block Each Step</div>
+        <div class="fix-list">
+          <div class="fix-item">
+            <span class="fix-check">✓</span>
+            <div class="fix-content">
+              <div class="fix-title">Never use --privileged</div>
+              <div class="fix-body">The flag has no legitimate production use case. Replace with explicit <code>--cap-add</code> whitelisting of only the specific capability actually needed.</div>
+            </div>
+          </div>
+          <div class="fix-item">
+            <span class="fix-check">✓</span>
+            <div class="fix-content">
+              <div class="fix-title">--cap-drop=ALL blocks step 3</div>
+              <div class="fix-body">Without <code>CAP_SYS_ADMIN</code>, <code>mount /dev/sda1 /mnt</code> returns <code>EPERM</code> — the escape chain terminates at step 3 regardless of /dev/ visibility.</div>
+            </div>
+          </div>
+          <div class="fix-item">
+            <span class="fix-check">✓</span>
+            <div class="fix-content">
+              <div class="fix-title">Rootless Mode — mount from uid=100155</div>
+              <div class="fix-body">Even with <code>CAP_SYS_ADMIN</code> inside the namespace, mounting <code>/dev/sda1</code> from host uid=100155 is rejected by the kernel — host device ownership enforces the boundary.</div>
+            </div>
+          </div>
+          <div class="fix-item">
+            <span class="fix-check">✓</span>
+            <div class="fix-content">
+              <div class="fix-title">Falco detects privileged mount</div>
+              <div class="fix-body">Falco rule fires <code>CRITICAL</code> alert on <code>mount</code> syscall inside a container context — real-time notification before <code>chroot</code> step completes.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">GNS3 · --privileged flag · CAP_SYS_ADMIN · mount /dev/sda1 · chroot /mnt · OWASP Docker Security Cheat Sheet</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n on" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 13;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

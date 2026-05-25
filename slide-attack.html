@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Docker Attack Surface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-attack .sec-heading { font-size: 44px; margin-bottom: 6px; }
+#slide-attack .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+
+.sa-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 13px 15px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.ib-red::before    { background: var(--red); }
+.ib-orange::before { background: var(--orange); }
+.ib-blue::before   { background: var(--blue); }
+.ib-cyan::before   { background: var(--cyan); }
+
+#slide-attack.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-attack.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.34s, transform 0.45s 0.34s; }
+#slide-attack.active .info-block:nth-child(3) { opacity:1; transform:none; transition: opacity 0.45s 0.43s, transform 0.45s 0.43s; }
+#slide-attack.active .info-block:nth-child(4) { opacity:1; transform:none; transition: opacity 0.45s 0.52s, transform 0.45s 0.52s; }
+
+.ib-label {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px;
+}
+.lb-red    { color: var(--red-b); }
+.lb-orange { color: var(--orange); }
+.lb-blue   { color: var(--blue); }
+.lb-cyan   { color: var(--cyan); }
+.ib-title { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 6px; }
+
+.ib-body {
+  font-size: 11px; color: var(--text2); line-height: 1.60; margin-bottom: 7px;
+}
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.bullet-list { display: flex; flex-direction: column; gap: 3px; }
+.bullet-item { display: flex; align-items: flex-start; gap: 7px; font-size: 10.5px; color: var(--text2); line-height: 1.5; }
+.b-red::before    { content: '▸'; color: var(--red-b);  font-size: 9px; margin-top: 2px; flex-shrink: 0; font-family: var(--mono); }
+.b-orange::before { content: '▸'; color: var(--orange); font-size: 9px; margin-top: 2px; flex-shrink: 0; font-family: var(--mono); }
+.b-blue::before   { content: '▸'; color: var(--blue);   font-size: 9px; margin-top: 2px; flex-shrink: 0; font-family: var(--mono); }
+.b-cyan::before   { content: '▸'; color: var(--cyan);   font-size: 9px; margin-top: 2px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item strong { color: var(--text); font-weight: 700; }
+.bullet-item code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.threat-tag {
+  display: inline-flex; align-items: center;
+  font-family: var(--mono); font-size: 8.5px; font-weight: 700;
+  padding: 2px 7px; border-radius: 3px; border: 1px solid;
+  letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px;
+}
+.tt-red    { background: var(--red-dim2);  color: var(--red-b);  border-color: rgba(225,29,72,0.28); }
+.tt-orange { background: var(--orange-dim); color: var(--orange); border-color: rgba(217,119,6,0.22); }
+.tt-blue   { background: var(--blue-dim2); color: var(--blue);   border-color: rgba(37,99,235,0.22); }
+.tt-cyan   { background: var(--cyan-dim);  color: var(--cyan);   border-color: rgba(8,145,178,0.22); }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-attack">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">01 · Docker Attack Surface</div>
+    <div class="s-idx">03 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:12px;">
+    <div class="sec-label">Criterion 1 · Threat Landscape</div>
+    <div class="sec-heading">Docker <span class="hl-red">Attack Surface</span></div>
+    <div class="sec-desc">
+      The Docker attack surface spans <strong>four distinct threat layers</strong> — from the shared host kernel through the software supply chain. Each layer presents unique exploitation vectors that compound when combined with misconfigurations.
+    </div>
+
+    <div class="sa-body">
+
+      <!-- TOP-LEFT: Host & Kernel -->
+      <div class="info-block ib-red">
+        <div class="ib-label lb-red">Layer 1 · Kernel Space</div>
+        <span class="threat-tag tt-red">Host &amp; Kernel Level</span>
+        <div class="ib-title">Shared Kernel Exploitation</div>
+        <div class="ib-body">
+          Containers share the host OS kernel. Any <strong>unpatched local kernel vulnerability</strong> is reachable from inside a container and can compromise the entire host — not just the container.
+        </div>
+        <div class="bullet-list">
+          <div class="bullet-item b-red"><strong>CVE-2022-0492</strong>: cgroup v1 <code>release_agent</code> escape — unprivileged container process achieves host root via writable cgroup hierarchy.</div>
+          <div class="bullet-item b-red"><strong>CVE-2021-22555</strong>: Netfilter heap out-of-bounds write — exploitable from inside a container to escalate to host kernel code execution.</div>
+          <div class="bullet-item b-red">Mitigation: run the <strong>current kernel version</strong> at all times — local kernel LPEs are the deepest bypass of all container isolation primitives.</div>
+        </div>
+      </div>
+
+      <!-- TOP-RIGHT: Daemon & Network -->
+      <div class="info-block ib-orange">
+        <div class="ib-label lb-orange">Layer 2 · Daemon Space</div>
+        <span class="threat-tag tt-orange">Daemon &amp; Network Level</span>
+        <div class="ib-title">Daemon Exposure &amp; Network Misconfig</div>
+        <div class="ib-body">
+          The Docker daemon runs as <strong>host root</strong>. Any path to the daemon is a path to full host compromise.
+        </div>
+        <div class="bullet-list">
+          <div class="bullet-item b-orange"><strong>Exposed Docker socket</strong>: mounting <code>/var/run/docker.sock</code> into a container grants the container full daemon control — create privileged containers, mount host filesystem, read any secret.</div>
+          <div class="bullet-item b-orange"><strong>Unauthenticated REST API</strong>: daemon on port <code>2375</code> without TLS allows any network-reachable attacker to spawn containers as root with <code>curl http://host:2375/containers/create</code>.</div>
+          <div class="bullet-item b-orange"><strong>iptables bypass</strong>: Docker auto-inserts iptables rules that can conflict with host firewall policies, silently exposing container ports to external networks.</div>
+        </div>
+      </div>
+
+      <!-- BOTTOM-LEFT: Container & Runtime -->
+      <div class="info-block ib-blue">
+        <div class="ib-label lb-blue">Layer 3 · Runtime Space</div>
+        <span class="threat-tag tt-blue">Container &amp; Runtime Level</span>
+        <div class="ib-title">Privileged Configs &amp; Runtime Exploits</div>
+        <div class="ib-body">
+          Runtime misconfigurations eliminate all isolation mechanisms, while runtime binary vulnerabilities allow direct escape from the container boundary.
+        </div>
+        <div class="bullet-list">
+          <div class="bullet-item b-blue"><code>--privileged</code> flag: disables Seccomp, AppArmor, and drops all capability restrictions — container has the same access to the kernel as the host process. Equivalent to running without a container.</div>
+          <div class="bullet-item b-blue"><strong>Excessive capabilities</strong>: <code>CAP_SYS_ADMIN</code> alone enables mount namespace manipulation, cgroup writes, and device access. Most workloads need zero Linux capabilities.</div>
+          <div class="bullet-item b-blue"><strong>CVE-2019-5736</strong> (runc escape): attacker in container overwrites host <code>runc</code> binary via <code>/proc/self/exe</code>, achieving arbitrary host code execution. CVSS 10.0.</div>
+        </div>
+      </div>
+
+      <!-- BOTTOM-RIGHT: Supply Chain -->
+      <div class="info-block ib-cyan">
+        <div class="ib-label lb-cyan">Layer 4 · Supply Chain</div>
+        <span class="threat-tag tt-cyan">Supply Chain Level</span>
+        <div class="ib-title">Untrusted Images &amp; Secrets in Layers</div>
+        <div class="ib-body">
+          Vulnerabilities and secrets embedded in base images propagate silently through every downstream consumer via UnionFS layer inheritance.
+        </div>
+        <div class="bullet-list">
+          <div class="bullet-item b-cyan"><strong>Untrusted base images</strong>: public registry images may contain backdoors, cryptominers, or known CVEs (e.g., CVE-2019-5021: Alpine null root password). No mandatory verification on pull.</div>
+          <div class="bullet-item b-cyan"><strong>Secrets in layers</strong>: <code>COPY secret.key .</code> in a Dockerfile bakes credentials permanently into the Overlay2 layer — <code>docker history</code> extracts them even after a <code>RUN rm secret.key</code>.</div>
+          <div class="bullet-item b-cyan"><strong>Mutable tags</strong>: <code>:latest</code> can be silently overwritten by publishers, introducing zero-days without the consumer's knowledge or any hash mismatch alert.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">CVE-2022-0492 · CVE-2021-22555 · CVE-2019-5736 · CVE-2019-5021 · OWASP Docker Security Cheat Sheet</div>
+        <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n on" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 2;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

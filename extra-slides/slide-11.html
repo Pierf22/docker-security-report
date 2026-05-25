@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Kubernetes Security Context BCPs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-11 .sec-heading { font-size: 44px; margin-bottom: 6px; }
+#slide-11 .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+
+.slide-nums { gap: 4px; }
+.slide-nums .n { font-size: 9px; padding: 1px 4px; }
+
+.s11-body {
+  display: grid; grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr; gap: 12px;
+  flex: 1; overflow: hidden; padding-bottom: 6px;
+}
+
+.info-block {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 15px 17px;
+  display: flex; flex-direction: column; gap: 0;
+  opacity: 0; transform: translateY(16px);
+  position: relative; overflow: hidden;
+}
+.info-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.ib-green::before { background: var(--green); }
+.ib-cyan::before  { background: var(--cyan); }
+
+#slide-11.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
+#slide-11.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
+
+.ib-label { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px; }
+.lb-green { color: var(--green); }
+.lb-cyan  { color: var(--cyan); }
+.ib-title { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
+.ib-body  { font-size: 11.5px; color: var(--text2); line-height: 1.65; margin-bottom: 8px; }
+.ib-body strong { color: var(--text); font-weight: 700; }
+.ib-body code {
+  font-family: var(--mono); font-size: 10.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 5px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+.sub-heading {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; margin: 8px 0 5px;
+  padding-top: 8px; border-top: 1px solid var(--border2);
+}
+.sub-heading.sh-green { color: var(--green); border-top-color: rgba(5,150,105,0.22); }
+.sub-heading.sh-cyan  { color: var(--cyan);  border-top-color: rgba(8,145,178,0.22); }
+.sub-heading:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+
+.bullet-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+.bullet-item { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: var(--text2); line-height: 1.55; }
+.bullet-item.b-green::before { content: '▸'; color: var(--green); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item.b-cyan::before  { content: '▸'; color: var(--cyan);  font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item.b-red::before   { content: '✗'; color: var(--red-b); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
+.bullet-item strong { color: var(--text); font-weight: 700; }
+.bullet-item code {
+  font-family: var(--mono); font-size: 10px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* BCP blocks */
+.bcp-block { margin-bottom: 8px; }
+.bcp-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.bcp-badge {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  padding: 2px 8px; border-radius: 3px; flex-shrink: 0; border: 1px solid;
+}
+.bcp-primary   { background: var(--green-dim); border-color: rgba(5,150,105,0.28); color: var(--green); }
+.bcp-secondary { background: var(--cyan-dim);  border-color: rgba(8,145,178,0.24); color: var(--cyan); }
+.bcp-field     { background: var(--blue-dim2); border-color: rgba(37,99,235,0.22); color: var(--blue); }
+.bcp-title { font-size: 13px; font-weight: 800; color: var(--text); }
+.bcp-body  { font-size: 11px; color: var(--text2); line-height: 1.55; padding-left: 4px; }
+.bcp-body strong { color: var(--text); font-weight: 700; }
+.bcp-body code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* YAML code block */
+.yaml-block {
+  background: #0f172a; border-radius: 7px; padding: 10px 12px;
+  margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.06);
+}
+.yaml-caption {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: #475569; margin-bottom: 6px;
+}
+.yaml-line { font-family: var(--mono); font-size: 9.5px; line-height: 1.75; display: block; }
+.yl-k   { color: #67e8f9; }   /* key */
+.yl-v   { color: #4ade80; }   /* value - good */
+.yl-vr  { color: #f87171; }   /* value - bad/remove */
+.yl-c   { color: #475569; }   /* comment */
+.yl-s   { color: #94a3b8; }   /* structural */
+.yl-n   { color: #fbbf24; }   /* number / special */
+.yl-h   { color: #a78bfa; }   /* heading / section */
+.yl-i   { padding-left: 12px; } /* indent level 1 */
+.yl-ii  { padding-left: 24px; } /* indent level 2 */
+.yl-iii { padding-left: 36px; } /* indent level 3 */
+.yl-iv  { padding-left: 48px; } /* indent level 4 */
+
+/* sec divider */
+.sec-divider { height: 1px; background: var(--border2); margin: 7px 0; }
+
+/* caps grid */
+.caps-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.cap-pill {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
+  padding: 2px 7px; border-radius: 3px;
+  background: var(--surf2); border: 1px solid var(--border2); color: var(--text3);
+  text-decoration: line-through;
+}
+.cap-pill.cap-crit { background: var(--red-dim2); border-color: rgba(225,29,72,0.22); color: var(--red-b); text-decoration: line-through; }
+
+/* success callout */
+.success-callout {
+  background: var(--green-dim); border: 1px solid rgba(5,150,105,0.26);
+  border-radius: 6px; padding: 7px 11px; margin-top: 4px;
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 11px; color: var(--green); line-height: 1.55;
+}
+.success-callout strong { font-weight: 700; }
+
+/* warn note */
+.warn-note {
+  background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.22);
+  border-radius: 5px; padding: 6px 10px; margin-top: 5px;
+  font-family: var(--mono); font-size: 10px; color: var(--red-b); line-height: 1.5;
+}
+.warn-note strong { font-weight: 700; }
+
+/* vol rules */
+.vol-rules { display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; }
+.vr-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 5px 9px; border-radius: 5px; border: 1px solid;
+  font-size: 11px;
+}
+.vr-good { background: var(--green-dim); border-color: rgba(5,150,105,0.22); }
+.vr-bad  { background: var(--red-dim2);  border-color: rgba(225,29,72,0.20); }
+.vr-icon { font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+.vr-text { color: var(--text2); line-height: 1.45; }
+.vr-text strong { color: var(--text); font-weight: 700; }
+.vr-text code {
+  font-family: var(--mono); font-size: 9.5px;
+  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
+  color: var(--cyan); border: 1px solid var(--border2);
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-11">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">04 · Kubernetes SecurityContext BCPs</div>
+    <div class="s-idx">11 / 13</div>
+  </div>
+
+  <div class="s-content" style="padding-top:14px;">
+    <div class="sec-label">Criterion 3 · Real-World Kubernetes Mitigations</div>
+    <div class="sec-heading">SecurityContext &amp; <span class="hl-cyan">Least-Privilege Enforcement</span></div>
+    <div class="sec-desc">
+      Kubernetes's <code>SecurityContext</code> specification is the primary control plane for enforcing the principle of least privilege at Pod and Container level. Properly configured, it directly neutralises CWE-250, CWE-269, and the specific capability requirements of CVE-2022-0492, while substantially reducing the exploitable surface of kernel-level LPE vulnerabilities.
+    </div>
+
+    <div class="s11-body">
+
+      <!-- LEFT: User & Privilege Escalation Controls -->
+      <div class="info-block ib-green">
+        <div class="ib-label lb-green">runAsNonRoot · runAsUser · allowPrivilegeEscalation · seccompProfile</div>
+        <div class="ib-title">User Identity &amp; Privilege Escalation Controls</div>
+
+        <div class="ib-body">
+          These fields operate at the kernel level — they are not advisory; the container runtime enforces them before the container process executes. Each field maps directly to a specific kernel mechanism and closes a defined attack surface.
+        </div>
+
+        <!-- runAsNonRoot -->
+        <div class="bcp-block">
+          <div class="bcp-header">
+            <span class="bcp-badge bcp-primary">POD LEVEL</span>
+            <span class="bcp-title">runAsNonRoot: true</span>
+          </div>
+          <div class="bcp-body">
+            Instructs the kubelet and container runtime to <strong>reject container startup</strong> if the effective UID of the container's entry-point process is 0. Unlike <code>runAsUser</code>, this field validates the actual runtime UID — it catches images where the Dockerfile's <code>USER</code> directive was omitted or overridden back to root. If the container attempts to start as UID 0, the pod fails with <code>Error: container has runAsNonRoot and image will run as root</code>. This is the admission-level enforcement of CWE-250 mitigation.
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- runAsUser / runAsGroup -->
+        <div class="bcp-block">
+          <div class="bcp-header">
+            <span class="bcp-badge bcp-primary">POD LEVEL</span>
+            <span class="bcp-title">runAsUser: 1000 · runAsGroup: 1000 · fsGroup: 2000</span>
+          </div>
+          <div class="bcp-body">
+            Explicitly overrides the <code>USER</code> specified in the container image, mapping the container's primary UID/GID to specific non-privileged host UIDs. <code>fsGroup</code> controls the GID applied to all files in mounted volumes, enabling the container process to read its volume data without requiring broader group permissions. These fields are <strong>independent of user namespace remapping</strong> — they operate at the Pod spec level and do not require rootless mode to be effective.
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- allowPrivilegeEscalation -->
+        <div class="bcp-block">
+          <div class="bcp-header">
+            <span class="bcp-badge bcp-field">CONTAINER LEVEL</span>
+            <span class="bcp-title">allowPrivilegeEscalation: false</span>
+          </div>
+          <div class="bcp-body">
+            Sets the <code>no_new_privs</code> flag on the container process via <code>prctl(PR_SET_NO_NEW_PRIVS, 1)</code>. This is a <strong>one-way kernel flag</strong> — once set, it cannot be unset by the process or any of its children. Effect: <strong>setuid and setgid binaries lose their privilege-elevation behavior</strong> entirely, even if the file has the setuid bit set. File capabilities are similarly suppressed. This directly neutralises the exploitation paths in CVE-2023-2640 and CVE-2023-32629, which rely on setuid/setcap file creation. <em>Should always be false; no legitimate containerised application requires privilege escalation at runtime.</em>
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- seccompProfile -->
+        <div class="bcp-block">
+          <div class="bcp-header">
+            <span class="bcp-badge bcp-field">CONTAINER LEVEL</span>
+            <span class="bcp-title">seccompProfile: RuntimeDefault</span>
+          </div>
+          <div class="bcp-body">
+            Applies a syscall allowlist to the container. <code>RuntimeDefault</code> uses the container runtime's built-in profile, which blocks ~44 of 335 syscalls on x86-64 including <code>ptrace</code>, <code>mount</code>, <code>unshare</code>, <code>clone3</code>, <code>open_by_handle_at</code>, and <code>keyctl</code> — syscalls used in virtually every known container escape chain. <code>Localhost</code> allows a custom per-application profile for further restriction.
+          </div>
+        </div>
+
+        <div class="yaml-block">
+          <div class="yaml-caption">Pod spec · Security Context — User &amp; Escalation Controls</div>
+          <span class="yaml-line yl-h">spec:</span>
+          <span class="yaml-line yl-i"><span class="yl-k">securityContext:</span>                    <span class="yl-c"># Pod-level</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-k">runAsNonRoot:</span> <span class="yl-v">true</span>               <span class="yl-c"># reject if UID 0</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-k">runAsUser:</span>    <span class="yl-n">1000</span>               <span class="yl-c"># explicit non-root UID</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-k">runAsGroup:</span>   <span class="yl-n">1000</span>               <span class="yl-c"># explicit GID</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-k">fsGroup:</span>      <span class="yl-n">2000</span>               <span class="yl-c"># volume file ownership</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-k">seccompProfile:</span></span>
+          <span class="yaml-line yl-iii"><span class="yl-k">type:</span> <span class="yl-v">RuntimeDefault</span>           <span class="yl-c"># syscall filtering</span></span>
+          <span class="yaml-line yl-i"><span class="yl-k">containers:</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-s">- name:</span> <span class="yl-v">app</span></span>
+          <span class="yaml-line yl-iii"><span class="yl-k">securityContext:</span>               <span class="yl-c"># Container-level</span></span>
+          <span class="yaml-line yl-iv"><span class="yl-k">allowPrivilegeEscalation:</span> <span class="yl-v">false</span>  <span class="yl-c"># no_new_privs=1</span></span>
+        </div>
+      </div>
+
+      <!-- RIGHT: Capabilities & Filesystem Controls -->
+      <div class="info-block ib-cyan">
+        <div class="ib-label lb-cyan">capabilities.drop · readOnlyRootFilesystem · Volume Mount Controls</div>
+        <div class="ib-title">Capabilities Drop &amp; Filesystem Hardening</div>
+
+        <div class="ib-body">
+          Capability management and filesystem controls form the second layer of the Kubernetes least-privilege model. They constrain what the container can <em>do</em> with its UID, closing the gap between "this process is non-root" and "this process cannot cause host-level damage."
+        </div>
+
+        <!-- capabilities.drop: ALL -->
+        <div class="bcp-block">
+          <div class="bcp-header">
+            <span class="bcp-badge bcp-primary">CONTAINER LEVEL</span>
+            <span class="bcp-title">capabilities.drop: [ALL]</span>
+          </div>
+          <div class="bcp-body">
+            Removes every Linux capability from the container's bounding set and effective set. Docker's default container capability set already excludes the most dangerous capabilities, but retains a non-trivial set that violates least privilege. <code>drop: [ALL]</code> zeroes the capability set unconditionally — the container process cannot exercise any privileged kernel operation regardless of its UID. Capabilities are then individually restored via <code>add:</code> only if the application demonstrably requires them. <strong>This directly removes <code>CAP_DAC_OVERRIDE</code> and <code>CAP_SYS_ADMIN</code> — the two capabilities required by CVE-2022-0492.</strong>
+          </div>
+        </div>
+
+        <div class="ib-label lb-cyan" style="margin-bottom: 5px; margin-top: 2px;">Capabilities Removed by drop: [ALL] — Critical Subset</div>
+        <div class="caps-grid">
+          <span class="cap-pill cap-crit">CAP_SYS_ADMIN</span>
+          <span class="cap-pill cap-crit">CAP_DAC_OVERRIDE</span>
+          <span class="cap-pill cap-crit">CAP_NET_ADMIN</span>
+          <span class="cap-pill cap-crit">CAP_SYS_PTRACE</span>
+          <span class="cap-pill">CAP_CHOWN</span>
+          <span class="cap-pill">CAP_FOWNER</span>
+          <span class="cap-pill">CAP_SETUID</span>
+          <span class="cap-pill">CAP_SETGID</span>
+          <span class="cap-pill">CAP_NET_RAW</span>
+          <span class="cap-pill">CAP_MKNOD</span>
+          <span class="cap-pill">CAP_AUDIT_WRITE</span>
+          <span class="cap-pill">CAP_SETFCAP</span>
+          <span class="cap-pill">CAP_SYS_CHROOT</span>
+          <span class="cap-pill">CAP_FSETID</span>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- readOnlyRootFilesystem -->
+        <div class="bcp-block">
+          <div class="bcp-header">
+            <span class="bcp-badge bcp-primary">CONTAINER LEVEL</span>
+            <span class="bcp-title">readOnlyRootFilesystem: true</span>
+          </div>
+          <div class="bcp-body">
+            Mounts the container's root filesystem as read-only at the kernel level via the OCI runtime spec's <code>readonly</code> rootfs flag. <strong>Prevents:</strong> binary replacement attacks (the core mechanism of CVE-2019-5736 and all malware-drop persistence techniques), modification of application config at runtime, and creation of setuid files in the container's writable overlay layer. Applications requiring ephemeral write access should use <code>emptyDir</code> or <code>tmpfs</code> volume mounts scoped to specific paths (<code>/tmp</code>, <code>/var/run</code>) with <code>noexec</code> mount options where possible.
+          </div>
+        </div>
+
+        <div class="sec-divider"></div>
+
+        <!-- Volume mount controls -->
+        <div class="bcp-block">
+          <div class="bcp-header">
+            <span class="bcp-badge bcp-secondary">VOLUME MOUNTS</span>
+            <span class="bcp-title">Read-Only Volumes &amp; hostPath Elimination</span>
+          </div>
+          <div class="bcp-body">
+            Volume mount security is application-specific: the correct posture requires understanding the application's actual I/O requirements. If an application does not write to a mounted path, that path <strong>must</strong> be mounted read-only — not as a best-effort, but as an enforced control.
+          </div>
+        </div>
+
+        <div class="vol-rules">
+          <div class="vr-row vr-good">
+            <div class="vr-icon">✓</div>
+            <div class="vr-text"><strong>Enforce <code>readOnly: true</code></strong> on all volume mounts where the application has no write requirement. The runtime enforces this at the kernel VFS layer — the container cannot bypass it.</div>
+          </div>
+          <div class="vr-row vr-good">
+            <div class="vr-icon">✓</div>
+            <div class="vr-text"><strong>Prefer <code>PersistentVolumeClaim</code></strong> over <code>hostPath</code> for persistent storage. PVCs are namespaced, access-controlled by the storage backend, and do not expose the host filesystem hierarchy.</div>
+          </div>
+          <div class="vr-row vr-good">
+            <div class="vr-icon">✓</div>
+            <div class="vr-text"><strong>Use <code>emptyDir: {medium: Memory}</code></strong> for ephemeral in-container scratch space — tmpfs-backed, no disk persistence, automatically deleted when the pod terminates.</div>
+          </div>
+          <div class="vr-row vr-bad">
+            <div class="vr-icon">✗</div>
+            <div class="vr-text"><strong>Never mount <code>hostPath</code> volumes</strong> pointing to <code>/</code>, <code>/etc</code>, <code>/sys/fs/cgroup</code>, <code>/proc</code>, or <code>/var/run/docker.sock</code> in production. Each of these is a documented container escape primitive.</div>
+          </div>
+        </div>
+
+        <div class="yaml-block">
+          <div class="yaml-caption">Container spec · Capabilities, ReadOnly &amp; Volume Controls</div>
+          <span class="yaml-line yl-s">  - name: <span class="yl-v">app</span></span>
+          <span class="yaml-line yl-i"><span class="yl-k">securityContext:</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-k">allowPrivilegeEscalation:</span> <span class="yl-v">false</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-k">readOnlyRootFilesystem:</span>    <span class="yl-v">true</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-k">capabilities:</span></span>
+          <span class="yaml-line yl-iii"><span class="yl-k">drop:</span> <span class="yl-vr">[ALL]</span>                    <span class="yl-c"># zero capability set</span></span>
+          <span class="yaml-line yl-iii"><span class="yl-k">add:</span>  <span class="yl-v">[NET_BIND_SERVICE]</span>       <span class="yl-c"># only if port &lt; 1024</span></span>
+          <span class="yaml-line yl-i"><span class="yl-k">volumeMounts:</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-s">- name:</span>      <span class="yl-v">app-data</span></span>
+          <span class="yaml-line yl-iii"><span class="yl-k">mountPath:</span> <span class="yl-v">/data</span></span>
+          <span class="yaml-line yl-iii"><span class="yl-k">readOnly:</span>  <span class="yl-v">true</span>                 <span class="yl-c"># enforce unless write needed</span></span>
+          <span class="yaml-line yl-ii"><span class="yl-s">- name:</span>      <span class="yl-v">tmp-scratch</span></span>
+          <span class="yaml-line yl-iii"><span class="yl-k">mountPath:</span> <span class="yl-v">/tmp</span>                 <span class="yl-c"># ephemeral tmpfs only</span></span>
+        </div>
+
+        <div class="success-callout">
+          <span>✓</span>
+          <span><strong>Combined effect:</strong> <code>drop: [ALL]</code> removes the capability prerequisites for CVE-2022-0492; <code>allowPrivilegeEscalation: false</code> blocks the setuid/setcap paths of CVE-2023-2640/32629; <code>readOnlyRootFilesystem: true</code> prevents binary replacement; <code>readOnly: true</code> volumes eliminate hostPath-based filesystem escapes. This stack implements defense-in-depth across all four documented attack classes.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="foot-left">Kubernetes SecurityContext · capabilities.drop ALL · no_new_privs · readOnlyRootFilesystem</div>
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n on" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-3.html','slide-4.html','slide-5.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-10.html','slide-11.html','slide-12.html','slide-13.html'];
+  const CURRENT = 10;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>
