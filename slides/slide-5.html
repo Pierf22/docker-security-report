@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Docker Security · CVE-2025-9074 · Real-World Exploit</title>
+<title>Docker Security · CVE-2024-41110 &amp; CVE-2026-34040 · AuthZ Bypass</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
@@ -22,38 +22,48 @@
 /* ── Left column ── */
 .s5-left { display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow: hidden; }
 
-/* ── CVE header card ── */
+/* ── Two-CVE header card ── */
 .cve-card {
   flex-shrink: 0;
   background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.30);
   border-radius: 10px; padding: 11px 15px;
-  display: flex; flex-direction: column; gap: 5px;
+  display: flex; flex-direction: column; gap: 0;
   opacity: 0; transform: translateY(12px);
 }
 #slide-5.active .cve-card { opacity:1; transform:none; transition: opacity 0.4s 0.16s, transform 0.4s 0.16s; }
 
-.cve-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.cve-id   { font-family: var(--mono); font-size: 17px; font-weight: 800; color: var(--red-b); }
+.cve-entry { display: flex; flex-direction: column; gap: 4px; padding: 7px 0; }
+.cve-entry:first-child { padding-top: 0; }
+.cve-entry:last-child  { padding-bottom: 0; }
+.cve-divider { height: 1px; background: rgba(225,29,72,0.22); }
+
+.cve-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cve-id   { font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--red-b); }
 .cve-score-pill {
-  display: flex; align-items: center; gap: 5px;
-  background: var(--red-b); border-radius: 5px; padding: 3px 10px;
+  display: flex; align-items: center; gap: 4px;
+  border-radius: 5px; padding: 2px 8px;
 }
-.csp-num   { font-family: var(--mono); font-size: 14px; font-weight: 800; color: #fff; }
+.pill-crit { background: var(--red-b); }
+.pill-high { background: var(--orange); }
+.csp-num   { font-family: var(--mono); font-size: 12px; font-weight: 800; color: #fff; }
 .csp-label { font-family: var(--mono); font-size: 8px; font-weight: 700; color: rgba(255,255,255,0.7); letter-spacing: 0.08em; }
 .cve-chip {
   font-family: var(--mono); font-size: 9px; font-weight: 700;
   background: rgba(225,29,72,0.15); border: 1px solid rgba(225,29,72,0.32);
-  border-radius: 4px; padding: 3px 9px; color: var(--red-b);
+  border-radius: 4px; padding: 2px 7px; color: var(--red-b);
 }
-.cve-desc-line { font-size: 11.5px; color: var(--text); font-weight: 600; line-height: 1.4; }
+.cve-chip.ch-orange {
+  background: rgba(217,119,6,0.12); border-color: rgba(217,119,6,0.30); color: var(--orange);
+}
+.cve-desc-line { font-size: 11px; color: var(--text); font-weight: 600; line-height: 1.35; }
 .cve-affected {
-  font-family: var(--mono); font-size: 9.5px; color: var(--text2);
-  display: flex; gap: 14px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 9px; color: var(--text2);
+  display: flex; gap: 12px; flex-wrap: wrap;
 }
 .ca-item { display: flex; gap: 4px; align-items: center; }
 .ca-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--red-b); flex-shrink: 0; }
 
-/* ── Execution flow card ── */
+/* ── AuthZ flow card ── */
 .flow-card {
   flex: 1; min-height: 0;
   background: var(--surf); border: 1px solid var(--border);
@@ -109,17 +119,6 @@
   padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
 
-.ef-cmd {
-  margin-top: 5px;
-  font-family: var(--mono); font-size: 9px; color: var(--cyan);
-  background: #1e2939; border: 1px solid var(--border2);
-  border-radius: 5px; padding: 6px 10px;
-  line-height: 1.6; word-break: break-all; white-space: pre-wrap;
-}
-.ef-cmd .cmd-comment { color: #6b7f99; }
-.ef-cmd .cmd-key     { color: var(--orange); }
-.ef-cmd .cmd-val     { color: #86efac; }
-
 /* ── Right column ── */
 .s5-right { display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow: hidden; }
 
@@ -154,22 +153,26 @@
   padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
 
-/* Network path box */
-.net-path {
-  margin-top: 8px;
-  background: var(--surf2); border: 1px solid var(--border2);
-  border-radius: 6px; padding: 7px 10px;
-  font-family: var(--mono); font-size: 10px; color: var(--text2);
-  display: flex; flex-direction: column; gap: 3px;
+/* mTLS comparison table */
+.mtls-table { margin-top: 9px; display: flex; flex-direction: column; gap: 4px; }
+.mtls-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--surf2); border-radius: 6px; padding: 6px 10px;
+  border: 1px solid var(--border2);
 }
-.np-row { display: flex; align-items: center; gap: 8px; }
-.np-src  { color: var(--orange); font-weight: 700; }
-.np-arr  { color: var(--text3); }
-.np-dst  { color: var(--red-b); font-weight: 700; }
-.np-note { font-size: 8.5px; color: var(--text3); letter-spacing: 0.06em; }
+.mtls-row.row-bad  { background: var(--red-dim);    border-color: rgba(225,29,72,0.22); }
+.mtls-row.row-good { background: var(--green-dim);  border-color: rgba(5,150,105,0.20); }
+.mr-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  flex-shrink: 0; width: 42px; margin-top: 1px;
+}
+.row-bad  .mr-label { color: var(--red-b); }
+.row-good .mr-label { color: var(--green); }
+.mr-text { font-size: 10.5px; color: var(--text2); line-height: 1.4; }
+.mr-text strong { font-weight: 700; color: var(--text); }
 
 /* Impact bullets */
-.impact-list { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.impact-list { display: flex; flex-direction: column; gap: 5px; flex: 1; margin-top: 6px; }
 .impact-item {
   display: flex; align-items: flex-start; gap: 8px;
   font-size: 11px; color: var(--text2); line-height: 1.55;
@@ -177,14 +180,19 @@
 .impact-item::before { content: '▸'; color: var(--red-b); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
 .impact-item strong { color: var(--text); font-weight: 700; }
 
-/* Fixed version chip */
-.fixed-chip {
-  margin-top: auto; margin-top: 8px;
-  display: inline-flex; align-items: center; gap: 7px;
-  background: var(--green-dim); border: 1px solid rgba(5,150,105,0.25);
-  border-radius: 5px; padding: 5px 11px; align-self: flex-start;
-  font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--green);
+/* Bypass steps (inline, no code) */
+.bypass-steps { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.bs-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 10.5px; color: var(--text2); line-height: 1.45;
 }
+.bs-num {
+  flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(225,29,72,0.15); border: 1px solid rgba(225,29,72,0.30);
+  font-family: var(--mono); font-size: 9px; font-weight: 800; color: var(--red-b);
+  display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+.bs-row strong { color: var(--text); font-weight: 700; }
 
 /* Takeaway callout */
 .takeaway-bar {
@@ -209,78 +217,88 @@
   <div class="top-bar"></div>
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
-    <div class="s-topic">02 · CVE-2025-9074 · Real-World Exploit</div>
+    <div class="s-topic">05 · CVE-2024-41110 &amp; CVE-2026-34040 · AuthZ Plugin Bypass</div>
     <div class="s-idx">05 / 14</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
-    <div class="sec-label">Criterion 1 · Real-World CVE · Full Execution Flow</div>
-    <div class="sec-heading">CVE-2025-9074 &amp; <span class="hl-red">Host Takeover</span></div>
+    <div class="sec-label">Docker Authorization Model · Real-World CVEs · How AuthZ Works &amp; Fails</div>
+    <div class="sec-heading">AuthZ Bypass &amp; <span class="hl-red">mTLS Failure</span></div>
     <div class="sec-desc">
-      Docker Desktop (&lt; 4.44.3) exposed the internal Engine API on <strong>192.168.65.7:2375</strong> — unauthenticated, unencrypted, reachable by every container. A compromised unprivileged container was enough to own the developer's entire machine.
+      Two CVEs expose a structural flaw in Docker's authorization model: authorization plugins that decide on <strong>incomplete requests</strong>, and TCP daemon endpoints reachable without <strong>mutual certificate authentication</strong>.
     </div>
 
     <div class="s5-body">
 
-      <!-- LEFT: CVE header + step-by-step flow -->
+      <!-- LEFT: CVE header + AuthZ lifecycle -->
       <div class="s5-left">
 
         <div class="cve-card">
-          <div class="cve-top">
-            <span class="cve-id">CVE-2025-9074</span>
-            <div class="cve-score-pill"><span class="csp-num">9.3</span><span class="csp-label">CVSS&nbsp;CRITICAL</span></div>
-            <span class="cve-chip">SSRF</span>
-            <span class="cve-chip">Privilege Escalation</span>
-            <span class="cve-chip">Container Escape</span>
+          <!-- CVE 1 -->
+          <div class="cve-entry">
+            <div class="cve-top">
+              <span class="cve-id">CVE-2024-41110</span>
+              <div class="cve-score-pill pill-crit"><span class="csp-num">9.9</span><span class="csp-label">CVSS&nbsp;CRITICAL</span></div>
+              <span class="cve-chip">AuthZ Bypass</span>
+              <span class="cve-chip">Privilege Escalation</span>
+            </div>
+            <div class="cve-desc-line">Docker Engine — Authorization plugin receives a body-less request and cannot evaluate the actual operation being requested</div>
+            <div class="cve-affected">
+              <div class="ca-item"><span class="ca-dot"></span>Affected: Docker Engine &lt; 27.1.1 with AuthZ plugins</div>
+              <div class="ca-item"><span class="ca-dot"></span>Fixed: Docker Engine 27.1.1</div>
+            </div>
           </div>
-          <div class="cve-desc-line">Docker Desktop — Internal Engine API exposed unauthenticated on default container subnet by design</div>
-          <div class="cve-affected">
-            <div class="ca-item"><span class="ca-dot"></span>Affected: Docker Desktop &lt; 4.44.3</div>
-            <div class="ca-item"><span class="ca-dot"></span>API: 192.168.65.7:2375 · HTTP · No Auth</div>
-            <div class="ca-item"><span class="ca-dot"></span>Fixed: Docker Desktop 4.44.3</div>
+
+          <div class="cve-divider"></div>
+
+          <!-- CVE 2 -->
+          <div class="cve-entry">
+            <div class="cve-top">
+              <span class="cve-id" style="color:var(--orange);">CVE-2026-34040</span>
+              <div class="cve-score-pill pill-high"><span class="csp-num">8.8</span><span class="csp-label">CVSS&nbsp;HIGH</span></div>
+              <span class="cve-chip ch-orange">mTLS Bypass</span>
+              <span class="cve-chip ch-orange">Auth Missing</span>
+            </div>
+            <div class="cve-desc-line">Docker Engine TCP — daemon accepts connections without enforcing client certificate verification when <code style="font-family:var(--mono);font-size:9.5px;background:rgba(217,119,6,0.12);padding:1px 4px;border-radius:3px;color:var(--orange);">--tlsverify</code> is absent or misconfigured</div>
+            <div class="cve-affected">
+              <div class="ca-item"><span class="ca-dot" style="background:var(--orange);"></span>Affected: Docker Engine &lt; 28.0.0 (TLS without client cert enforcement)</div>
+            </div>
           </div>
         </div>
 
         <div class="flow-card">
-          <div class="fc-label">Execution Flow — Step by Step</div>
+          <div class="fc-label">Docker AuthZ — Normal Request Lifecycle &amp; Where It Breaks</div>
           <div class="exec-steps">
 
             <div class="ef-step">
               <div class="ef-num en-1">1</div>
               <div class="ef-content">
-                <div class="ef-action">Initial Access — Compromise a Container</div>
-                <div class="ef-detail">Attacker exploits any standard application vulnerability (RCE, command injection) inside an <strong>unprivileged container</strong>. No special privileges needed — a regular Docker Desktop container suffices.</div>
+                <div class="ef-action">Client Issues API Request</div>
+                <div class="ef-detail">Docker CLI or any API consumer dispatches a request to the daemon socket: <strong>method</strong>, <strong>endpoint path</strong>, <strong>headers</strong>, and an optional <strong>request body</strong> encoding the desired operation parameters.</div>
               </div>
             </div>
 
             <div class="ef-step">
               <div class="ef-num en-2">2</div>
               <div class="ef-content">
-                <div class="ef-action">Plane Crossing (SSRF) — Hit the Management API</div>
-                <div class="ef-detail">Operating from the <strong>Data Plane</strong>, the attacker fires a bare HTTP POST directly at the Management Plane — no firewall, no authentication. The API is exposed to the wrong sphere by design.</div>
-                <div class="ef-cmd"><span class="cmd-comment"># reachable from ANY container — no auth required</span>
-<span class="cmd-key">curl</span> http://192.168.65.7:2375/containers/json</div>
+                <div class="ef-action">Daemon Forwards to AuthZ Plugin</div>
+                <div class="ef-detail">Before executing anything, the daemon serialises the full request — headers <em>and</em> body — and sends it to each registered authorization plugin. The plugin's <strong>Allow / Deny</strong> response is binding: the daemon acts only on Allow.</div>
               </div>
             </div>
 
             <div class="ef-step">
               <div class="ef-num en-3">3</div>
               <div class="ef-content">
-                <div class="ef-action">Malicious Deployment — Spawn &amp; Mount Host Root</div>
-                <div class="ef-detail">The Daemon — receiving an unauthenticated request it <strong>fully trusts</strong> — spawns a new container with the host root filesystem mounted. Two HTTP POSTs: create with <code>-v /:/host_root</code>, then start.</div>
-                <div class="ef-cmd"><span class="cmd-key">wget</span> --header=<span class="cmd-val">'Content-Type: application/json'</span> \
-  --post-data=<span class="cmd-val">'{"Image":"alpine","Cmd":["sh","-c",
-  "echo pwned > /host_root/pwn.txt"],
-  "HostConfig":{"Binds":["/mnt/host/c:/host_root"]}}'</span> \
-  http://192.168.65.7:2375/containers/create</div>
+                <div class="ef-action">CVE-2024-41110 — Plugin Sees an Empty Body</div>
+                <div class="ef-detail">A request carrying <code>Content-Length: 0</code> causes the daemon to forward a <strong>body-less payload</strong> to the plugin. The plugin evaluates an incomplete picture of the operation. Finding nothing dangerous in an empty body, it returns <strong>Allow</strong> — unaware of what the daemon will actually execute.</div>
               </div>
             </div>
 
             <div class="ef-step">
               <div class="ef-num en-4">4</div>
               <div class="ef-content">
-                <div class="ef-action">Host Compromise — Complete Takeover</div>
-                <div class="ef-detail">Attacker pivots into the new container, holding <strong>unrestricted read/write access</strong> to the physical host OS. Exfiltrate credentials, drop persistence, modify system files — all from what started as an unprivileged container.</div>
+                <div class="ef-action">Daemon Executes the Real Body — Bypass Complete</div>
+                <div class="ef-detail">The daemon ignores <code>Content-Length: 0</code> for its own I/O and processes the <strong>actual request body</strong>. A privileged operation — create a container, mount the host filesystem — executes after the plugin authorized an empty request. Authorization and execution operated on different inputs.</div>
               </div>
             </div>
 
@@ -288,45 +306,53 @@
         </div>
 
         <div class="takeaway-bar">
-          <span class="tb-label">Takeaway</span>
-          <span class="tb-text">A single plane-boundary failure converts a low-privilege web exploit into a full host takeover.</span>
+          <span class="tb-label">Key Point</span>
+          <span class="tb-text">AuthZ plugins and mTLS are complementary layers — bypassing either one collapses Docker's entire access control model.</span>
         </div>
 
       </div>
 
-      <!-- RIGHT: technical context + impact -->
+      <!-- RIGHT: mTLS context + attack chain -->
       <div class="s5-right">
 
         <div class="s5-card sc-blue">
-          <div class="sc-label ll-blue">Technical Context · Why It Was Reachable</div>
-          <div class="sc-title">Root Cause — Architecture by Design</div>
+          <div class="sc-label ll-blue">CVE-2026-34040 · Mutual TLS — The Missing Authentication Layer</div>
+          <div class="sc-title">Who Can Even Reach the Daemon?</div>
           <div class="sc-body">
-            Docker Desktop's hidden Linux VM communicates with the host via an internal subnet. The Engine API was bound to <strong>192.168.65.7</strong> on that subnet to enable host-container communication — but this same address was reachable by container workloads without any authentication boundary.
+            When Docker daemon is exposed over TCP, TLS can be enabled — but TLS alone only authenticates the <strong>server</strong>. <strong>Mutual TLS (mTLS)</strong> requires both parties to present X.509 certificates signed by a shared CA: the client proves its identity <em>before</em> any API access is granted, and before any AuthZ plugin is even invoked.
           </div>
-          <div class="net-path">
-            <div class="np-row">
-              <span class="np-src">Container (172.17.x.x)</span>
-              <span class="np-arr">──HTTP──▶</span>
-              <span class="np-dst">192.168.65.7:2375</span>
+          <div class="mtls-table">
+            <div class="mtls-row row-bad">
+              <span class="mr-label">TLS only</span>
+              <span class="mr-text">Server presents cert · <strong>Any client connects</strong> · No identity verification · Daemon reachable from the network without credentials</span>
             </div>
-            <div class="np-note">Same bridge network · HTTP · No TLS · No password · Full Daemon access</div>
-          </div>
-          <div class="sc-body" style="margin-top:8px;">
-            This is a textbook <strong>CWE-668</strong> instance: the Docker Engine (the privileged resource) was exposed to the container network (the wrong sphere) <em>by default</em>, with no opt-in required by the attacker.
-          In this way any image dowloaded now have the same privilege of operations that the doacker engine itself
+            <div class="mtls-row row-good">
+              <span class="mr-label">mTLS</span>
+              <span class="mr-text">Both sides present certs · CA validates client identity · <strong>Unauthenticated connections rejected</strong> before reaching the API</span>
+            </div>
+            <div class="mtls-row row-bad">
+              <span class="mr-label">CVE</span>
+              <span class="mr-text"><strong>--tlsverify absent</strong> or CA misconfigured → daemon falls back to single-sided TLS or plain HTTP · attacker on the same network bypasses authentication entirely</span>
+            </div>
           </div>
         </div>
 
         <div class="s5-card sc-orange">
-          <div class="sc-label ll-orange">Impact · Blast Radius</div>
-          <div class="sc-title">What an Attacker Gains</div>
-          <div class="impact-list">
-            <div class="impact-item"><strong>Full host filesystem:</strong> Read/write access to the Windows C: drive — credentials, SSH keys, TLS certificates, application secrets, source code.</div>
-            <div class="impact-item"><strong>Persistence:</strong> Drop backdoors, modify startup scripts, or install rootkits on the host OS — surviving container restarts and reboots.</div>
-            <div class="impact-item"><strong>Supply chain poisoning:</strong> Replace or inject images in the local Docker registry — compromising other workloads run by the same developer.</div>
-            <div class="impact-item"><strong>Lateral movement:</strong> Access to host network interfaces enables pivoting to internal corporate services unreachable from the container.</div>
+          <div class="sc-label ll-orange">CVE-2024-41110 · How the Authorization Bypass Works</div>
+          <div class="sc-title">Plugin and Daemon Process Different Inputs</div>
+          <div class="sc-body">
+            The flaw is an <strong>input mismatch</strong> between the authorization layer and the execution layer. The plugin is asked to authorize a request it cannot fully see; the daemon then executes the request it actually holds.
           </div>
-          <div class="fixed-chip">✓ Fixed in Docker Desktop 4.44.3</div>
+          <div class="bypass-steps">
+            <div class="bs-row"><div class="bs-num">1</div><span>Client sends an API call with <strong>Content-Length: 0</strong> but includes a full request body encoding a privileged operation.</span></div>
+            <div class="bs-row"><div class="bs-num">2</div><span>Daemon forwards the request to the AuthZ plugin — honouring <strong>Content-Length: 0</strong>, so the plugin receives no body to inspect.</span></div>
+            <div class="bs-row"><div class="bs-num">3</div><span>Plugin evaluates an empty body: no dangerous action is visible, no policy rule triggers → <strong>Allow</strong> decision returned.</span></div>
+            <div class="bs-row"><div class="bs-num">4</div><span>Daemon ignores Content-Length for its own execution, processes the real body — <strong>privileged container launched, host filesystem exposed</strong>.</span></div>
+          </div>
+          <div class="impact-list">
+            <div class="impact-item"><strong>Combined with CVE-2026-34040:</strong> No client cert required to reach the daemon, then no body seen by the plugin — unauthenticated root-equivalent access with zero interaction.</div>
+            <div class="impact-item"><strong>Audit gap:</strong> The AuthZ plugin log shows an authorized empty request — the dangerous operation is invisible to policy enforcement and auditing alike.</div>
+          </div>
         </div>
 
       </div>
@@ -335,7 +361,7 @@
   </div>
 
   <div class="s-foot">
-    <div class="foot-left">CVE-2025-9074 · CVSS 9.3 · Docker Desktop &lt; 4.44.3 · blog.qwertysecurity.com · CWE-668 SSRF</div>
+    <div class="foot-left">CVE-2024-41110 · CVSS 9.9 · CVE-2026-34040 · CVSS 8.8 · Docker AuthZ Bypass · CWE-862 Missing Authorization</div>
     <div class="slide-nums">
       <span class="n" onclick="goTo(0)">01</span>
       <span class="n" onclick="goTo(1)">02</span>
