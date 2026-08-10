@@ -9,78 +9,77 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="slides.css"/>
 <style>
-#slide-attack .sec-heading { font-size: 46px; margin-bottom: 6px; }
-#slide-attack .sec-desc    { margin-bottom: 12px; font-size: 17px; line-height: 1.6; max-width: none; }
+#slide-attack .sec-heading { font-size: 61px; margin-bottom: 6px; }
+#slide-attack .sec-desc    { margin-bottom: 12px; font-size: 22.5px; line-height: 1.6; max-width: none; }
 
 .sa-body {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
   flex: 1; overflow: hidden; padding-bottom: 6px;
+  counter-reset: ib;
 }
 
 .info-block {
+  counter-increment: ib;
   background: var(--surf); border: 1px solid var(--border);
-  border-radius: 14px; padding: 17px 19px 18px 21px;
+  border-radius: 16px; padding: 19px 21px 20px 23px;
   display: flex; flex-direction: column; gap: 0;
   opacity: 0; transform: translateY(16px);
   position: relative; overflow: hidden;
-  box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+  box-shadow: 0 6px 20px rgba(15,23,42,0.06);
 }
 .info-block::before {
   content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
 }
-.ib-red    { background: linear-gradient(160deg, var(--red-dim2) 0%, var(--surf) 46%); }
 .ib-orange { background: linear-gradient(160deg, var(--orange-dim) 0%, var(--surf) 46%); }
 .ib-blue   { background: linear-gradient(160deg, var(--blue-dim) 0%, var(--surf) 46%); }
 .ib-cyan   { background: linear-gradient(160deg, var(--cyan-dim) 0%, var(--surf) 46%); }
-.ib-red::before    { background: var(--red); }
 .ib-orange::before { background: var(--orange); }
 .ib-blue::before   { background: var(--blue); }
 .ib-cyan::before   { background: var(--cyan); }
 
 #slide-attack.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
-#slide-attack.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.34s, transform 0.45s 0.34s; }
-#slide-attack.active .info-block:nth-child(3) { opacity:1; transform:none; transition: opacity 0.45s 0.43s, transform 0.45s 0.43s; }
-#slide-attack.active .info-block:nth-child(4) { opacity:1; transform:none; transition: opacity 0.45s 0.52s, transform 0.45s 0.52s; }
+#slide-attack.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.36s, transform 0.45s 0.36s; }
+#slide-attack.active .info-block:nth-child(3) { opacity:1; transform:none; transition: opacity 0.45s 0.47s, transform 0.45s 0.47s; }
 
-.ib-title { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 9px; }
+.ib-title { display: flex; align-items: center; gap: 11px; font-size: 26.5px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 11px; }
 .ib-title::before {
-  content: ''; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+  content: counter(ib, decimal-leading-zero);
+  width: 27px; height: 27px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 16px; font-weight: 800; color: #fff;
   box-shadow: 0 0 0 4px var(--dot-dim, transparent);
 }
-.ib-red   .ib-title::before { background: var(--red);    --dot-dim: rgba(225,29,72,0.14); }
 .ib-orange .ib-title::before { background: var(--orange); --dot-dim: rgba(217,119,6,0.14); }
-.ib-blue  .ib-title::before { background: var(--blue);   --dot-dim: rgba(37,99,235,0.14); }
-.ib-cyan  .ib-title::before { background: var(--cyan);   --dot-dim: rgba(8,145,178,0.14); }
+.ib-blue   .ib-title::before { background: var(--blue);   --dot-dim: rgba(37,99,235,0.14); }
+.ib-cyan   .ib-title::before { background: var(--cyan);   --dot-dim: rgba(8,145,178,0.14); }
 
 .ib-body {
-  font-size: 15px; color: var(--text2); line-height: 1.6; margin-bottom: 11px;
-  padding-bottom: 11px; border-bottom: 1px solid var(--border);
+  font-size: 21px; color: var(--text2); line-height: 1.6; margin-bottom: 12px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border);
 }
 .ib-body strong { color: var(--text); font-weight: 700; }
 .ib-body code {
-  font-family: var(--mono); font-size: 13px;
+  font-family: var(--mono); font-size: 17px;
   background: var(--surf2); border-radius: 3px; padding: 1px 5px;
   color: var(--cyan); border: 1px solid var(--border2);
 }
 
-.bullet-list { display: flex; flex-direction: column; gap: 9px; }
-.bullet-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: var(--text2); line-height: 1.5; }
+.bullet-list { display: flex; flex-direction: column; gap: 10px; }
+.bullet-item { display: flex; align-items: flex-start; gap: 10px; font-size: 19px; color: var(--text2); line-height: 1.5; }
 .bullet-text { flex: 1; min-width: 0; }
 .bullet-item::before {
   content: ''; width: 6px; height: 6px; border-radius: 50%;
   margin-top: 6px; flex-shrink: 0;
 }
-.b-red::before    { background: var(--red-b); }
 .b-orange::before { background: var(--orange); }
 .b-blue::before   { background: var(--blue-b); }
 .b-cyan::before   { background: var(--cyan); }
 .bullet-item strong { color: var(--text); font-weight: 700; }
 .bullet-lead { display: block; color: var(--text); font-weight: 700; margin-bottom: 1px; }
 .bullet-item code {
-  font-family: var(--mono); font-size: 12px;
+  font-family: var(--mono); font-size: 16px;
   background: var(--surf2); border-radius: 3px;
   padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
@@ -94,59 +93,46 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">01 · Docker Attack Surface</div>
-    <div class="s-idx">03 / 13</div>
+    <div class="s-idx">03 / 14</div>
   </div>
 
   <div class="s-content" style="padding-top:12px;">
     <div class="sec-heading">Docker <span class="hl-red">Attack Surface</span></div>
     <div class="sec-desc">
-      The Docker attack surface spans <strong>four distinct threat layers</strong>, from the shared host kernel through the software supply chain, and each one presents its own exploitation vectors that compound when combined with misconfigurations.
+      The Docker attack surface spans <strong>three distinct areas</strong>, the daemon, the containers it runs, and the images they're built from, and each one presents its own exploitation vectors that compound when combined with misconfigurations.
     </div>
 
     <div class="sa-body">
 
-      <!-- TOP-LEFT: Host Kernel Layer -->
-      <div class="info-block ib-red">
-        <div class="ib-title">Host Kernel Layer</div>
-        <div class="ib-body">
-          Every container on a host shares the same <strong>Linux kernel</strong> underneath it, which makes this the most critical layer of all.
-        </div>
-        <div class="bullet-list">
-          <div class="bullet-item b-red"><span class="bullet-text">A bug in the <strong>shared kernel</strong> can be triggered from inside any single container and take down the entire host, since the kernel makes no real distinction between a process running in a container and one running directly on the machine.</span></div>
-          <div class="bullet-item b-red"><span class="bullet-text"><strong class="bullet-lead">Privilege escalation</strong>A kernel flaw lets an attacker jump straight from an unprivileged process inside the container to root on the host machine, because once code reaches the kernel, container boundaries simply don't apply anymore.</span></div>
-          <div class="bullet-item b-red"><span class="bullet-text"><strong class="bullet-lead">One kernel, one point of failure</strong>Because there's no separate kernel per container, patching the host protects every workload on it at once, but skipping it turns that same kernel into a single point of failure for the whole machine.</span></div>
-        </div>
-      </div>
-
-      <!-- TOP-RIGHT: Runtime Layer -->
-      <div class="info-block ib-orange">
-        <div class="ib-title">Runtime Layer</div>
-        <div class="ib-body">
-          This layer covers how a container actually behaves once it's <strong>up and running</strong>.
-        </div>
-        <div class="bullet-list">
-          <div class="bullet-item b-orange"><span class="bullet-text"><strong class="bullet-lead">Too many privileges</strong>Running as root, or with extra Linux capabilities, means root access inside the container effectively becomes root access on the host the moment isolation is bypassed, which is exactly what most container escapes rely on.</span></div>
-          <div class="bullet-item b-orange"><span class="bullet-text"><strong class="bullet-lead">Exposing the Docker socket</strong>Mounting it into a container hands that container full control over the entire Docker installation, including every other container on the host, which is effectively the same as handing it root on the machine.</span></div>
-          <div class="bullet-item b-orange"><span class="bullet-text"><strong class="bullet-lead">No resource limits</strong>Containers left without CPU or memory limits compete for the same host resources by default, so one noisy or compromised workload can starve or crash everything running alongside it.</span></div>
-        </div>
-      </div>
-
-      <!-- BOTTOM-LEFT: Network & Communication Layer -->
+      <!-- Daemon -->
       <div class="info-block ib-blue">
-        <div class="ib-title">Network &amp; Communication Layer</div>
+        <div class="ib-title">Daemon</div>
         <div class="ib-body">
-          By default, containers on the same host can <strong>freely talk to each other</strong>, which isn't always what you want.
+          The daemon is the single most powerful thing on the host, and it's often <strong>easier to reach than it should be</strong>.
         </div>
         <div class="bullet-list">
-          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">Missing network segmentation</strong>Without it, every container on the host can reach every other one, so a single compromised container can pivot straight across the whole environment instead of staying contained.</span></div>
-          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">No TLS</strong>Pulling images from a registry, or letting containers talk to each other, without encryption leaves that traffic open to interception and tampering by anything else on the network.</span></div>
-          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">Default bridge network</strong>Docker's default network lets containers resolve and reach each other by name out of the box, which is convenient, but it also means a compromised service can quietly explore the rest of the environment.</span></div>
+          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">Exposing the Docker socket</strong>Mounting it into a container hands that container full control over the entire Docker installation, effectively the same as handing it root on the machine.</span></div>
+          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">Missing network segmentation</strong>Without it, every container on the host can reach every other one, so a single compromised container can pivot straight across the whole environment.</span></div>
+          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">No TLS</strong>Talking to the daemon, or pulling images from a registry, without encryption leaves that traffic open to interception and tampering.</span></div>
         </div>
       </div>
 
-      <!-- BOTTOM-RIGHT: Build Layer -->
+      <!-- Containers -->
+      <div class="info-block ib-orange">
+        <div class="ib-title">Containers</div>
+        <div class="ib-body">
+          Even a well-built image can be undone by <strong>how it's actually run</strong>, or broken by a flaw far below it.
+        </div>
+        <div class="bullet-list">
+          <div class="bullet-item b-orange"><span class="bullet-text"><strong class="bullet-lead">Too many privileges</strong>Running as root, or with extra Linux capabilities, means root inside effectively becomes root outside the moment isolation is bypassed.</span></div>
+          <div class="bullet-item b-orange"><span class="bullet-text"><strong class="bullet-lead">No resource limits</strong>Left unbounded, one noisy or compromised container can starve or crash everything else running alongside it.</span></div>
+          <div class="bullet-item b-orange"><span class="bullet-text"><strong class="bullet-lead">Shared kernel</strong>Every container on the host runs on the same Linux kernel, a single kernel bug can be triggered from inside any one of them and take down the entire machine, no misconfiguration required.</span></div>
+        </div>
+      </div>
+
+      <!-- Images -->
       <div class="info-block ib-cyan">
-        <div class="ib-title">Build Layer</div>
+        <div class="ib-title">Images</div>
         <div class="ib-body">
           Security problems often start long before a container ever runs, at the moment its <strong>image is built</strong>.
         </div>
@@ -175,6 +161,7 @@
       <span class="n" onclick="goTo(10)">11</span>
       <span class="n" onclick="goTo(11)">12</span>
       <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -184,7 +171,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
   const CURRENT = 2;
 
   function goTo(idx) {

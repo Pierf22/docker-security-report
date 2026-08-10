@@ -147,7 +147,7 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">04 · Topic 4 — Advanced Architectural Controls (Rootless &amp; ECI)</div>
-    <div class="s-idx">11 / 13</div>
+    <div class="s-idx">12 / 14</div>
   </div>
 
   <div class="s-content" style="padding-top:14px;">
@@ -268,9 +268,10 @@
       <span class="n" onclick="goTo(7)">08</span>
       <span class="n" onclick="goTo(8)">09</span>
       <span class="n" onclick="goTo(9)">10</span>
-      <span class="n on" onclick="goTo(10)">11</span>
-      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n on" onclick="goTo(11)">12</span>
       <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -280,8 +281,8 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
-  const CURRENT = 10;
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 11;
 
   function goTo(idx) {
     const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;

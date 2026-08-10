@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Docker Security · Daemon Exposure</title>
+<title>Docker Security · Daemon Security</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
@@ -24,9 +24,9 @@
 #slide-4.active .s4-body > *:nth-child(4) { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
 #slide-4.active .s4-body > *:nth-child(5) { opacity:1; transform:none; transition: opacity 0.45s 0.48s, transform 0.45s 0.48s; }
 
-/* ── Two criticisms side by side ── */
+/* ── Three criticisms side by side ── */
 .crit-row {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
   flex: 1; min-height: 0;
 }
 
@@ -34,14 +34,14 @@
 .basics-block {
   background: linear-gradient(160deg, var(--blue-dim) 0%, var(--surf) 65%);
   border: 1px solid rgba(37,99,235,0.2);
-  border-radius: 10px; padding: 12px 16px; flex-shrink: 0;
+  border-radius: 10px; padding: 10px 14px; flex-shrink: 0;
   box-shadow: 0 3px 12px rgba(15,23,42,0.04);
 }
 .bb-label {
-  font-family: var(--mono); font-size: 11px; font-weight: 800;
-  letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); margin-bottom: 5px;
+  font-family: var(--mono); font-size: 10px; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px;
 }
-.bb-body { font-size: 15px; color: var(--text2); line-height: 1.58; }
+.bb-body { font-size: 13.5px; color: var(--text2); line-height: 1.5; }
 .bb-body strong { color: var(--text); font-weight: 700; }
 .bb-body code {
   font-family: var(--mono); font-size: 13px;
@@ -56,12 +56,12 @@
 .cwe-mini {
   flex: 1; background: linear-gradient(160deg, var(--red-dim2) 0%, var(--surf) 60%);
   border: 1px solid rgba(225,29,72,0.24);
-  border-radius: 10px; padding: 9px 13px;
+  border-radius: 9px; padding: 7px 12px;
   box-shadow: 0 3px 12px rgba(15,23,42,0.04);
 }
-.cm-id   { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--red-b); }
-.cm-name { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 1px; }
-.cm-def  { font-size: 13px; color: var(--text2); line-height: 1.45; margin-top: 3px; }
+.cm-id   { font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--red-b); }
+.cm-name { font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 1px; }
+.cm-def  { font-size: 11.5px; color: var(--text2); line-height: 1.4; margin-top: 2px; }
 
 .sub-head {
   font-family: var(--mono); font-size: 12px; font-weight: 800;
@@ -80,41 +80,43 @@
 .vec-item::before {
   content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
 }
-.vc-red::before  { background: var(--red-b); }
-.vc-blue::before { background: var(--blue); }
+.vc-red::before   { background: var(--red-b); }
+.vc-blue::before  { background: var(--blue); }
+.vc-cyan::before  { background: var(--cyan); }
 
 .vi-head {
-  display: flex; align-items: center; gap: 9px;
-  font-size: 19px; font-weight: 800; color: var(--text); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 8px;
 }
 .vi-head::before {
-  content: ''; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+  content: ''; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0;
 }
 .vc-red .vi-head::before  { background: var(--red-b); }
 .vc-blue .vi-head::before { background: var(--blue); }
-.vi-body { font-size: 15px; color: var(--text2); line-height: 1.55; }
+.vc-cyan .vi-head::before { background: var(--cyan); }
+.vi-body { font-size: 14.5px; color: var(--text2); line-height: 1.5; }
 .vi-body strong { color: var(--text); font-weight: 700; }
 .vi-body code {
   font-family: var(--mono); font-size: 13px;
   background: var(--surf2); border-radius: 3px;
-  padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
+  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
 
 /* ── iptables chain visual ── */
 .ipt-chain {
-  display: flex; align-items: center; gap: 4px; margin-top: 8px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 3px; margin-top: 7px; flex-wrap: wrap;
 }
 .ipt-node {
-  border-radius: 5px; padding: 6px 11px;
-  font-family: var(--mono); font-size: 12px; font-weight: 700;
+  border-radius: 5px; padding: 4px 8px;
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
   display: flex; flex-direction: column; align-items: center; gap: 1px;
 }
 .ipt-pre   { background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.28); color: var(--red-b); }
 .ipt-fwd   { background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.22); color: var(--orange); }
 .ipt-inp   { background: var(--surf2); border: 1px solid var(--border2); color: var(--text3); }
-.ipt-sub   { font-size: 9.5px; font-weight: 400; opacity: 0.8; }
-.ipt-arr   { color: var(--text3); font-size: 14px; flex-shrink: 0; }
-.ipt-note  { width: 100%; font-size: 11px; color: var(--red-b); font-family: var(--mono); margin-top: 5px; }
+.ipt-sub   { font-size: 8px; font-weight: 400; opacity: 0.8; }
+.ipt-arr   { color: var(--text3); font-size: 12px; flex-shrink: 0; }
+.ipt-note  { width: 100%; font-size: 9.5px; color: var(--red-b); font-family: var(--mono); margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -124,14 +126,14 @@
   <div class="top-bar"></div>
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
-    <div class="s-topic">02 · Daemon Exposure</div>
-    <div class="s-idx">04 / 13</div>
+    <div class="s-topic">02 · Daemon Security</div>
+    <div class="s-idx">04 / 14</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
-    <div class="sec-heading">Daemon <span class="hl-red">Exposure</span></div>
+    <div class="sec-heading">Daemon <span class="hl-red">Security</span></div>
     <div class="sec-desc">
-      Whoever can reach the Docker daemon effectively becomes root on the host. The two criticisms below show how that access ends up exposed in practice.
+      Whoever can reach the Docker daemon effectively becomes root on the host. The three criticisms below show how that access ends up exposed in practice.
     </div>
 
     <div class="s4-body">
@@ -165,14 +167,14 @@
         <div class="vec-item vc-red">
           <div class="vi-head">Criticism 1 · The Socket Anti-Pattern</div>
           <div class="vi-body">
-            A CI/CD job (Jenkins, GitLab Runner) often needs to build an image or spin up a throwaway container to run tests, without paying for a full nested Docker-in-Docker daemon. The convenient fix is mounting the host's own socket into the job: <code>-v /var/run/docker.sock:/var/run/docker.sock</code>. It works, and it's fast, but it also <strong>hands that job the same socket the host administrator uses</strong>: any anonymous image running in it inherits the same root authority as the Docker Engine itself. From there, escaping to the host takes one command: start another container that bind-mounts the host's root filesystem, and you get a normal shell with full read/write access to every file on disk.
+            A CI/CD job often mounts the host's own socket into a container to avoid a full nested Docker-in-Docker daemon: <code>-v /var/run/docker.sock:/var/run/docker.sock</code>. It works, but it also <strong>hands that job the same root authority as the Docker Engine itself</strong>. From there, escaping to the host takes one more container with the root filesystem bind-mounted.
           </div>
         </div>
 
         <div class="vec-item vc-blue">
           <div class="vi-head">Criticism 2 · Firewall Bypass via iptables</div>
           <div class="vi-body">
-            Docker wants published ports to <strong>just work</strong>, so a <code>-p</code> flag goes straight into Docker's own NAT rules instead of the host firewall. That DNAT rewrite happens before the kernel even decides whether a packet is "for the host" or "to be forwarded", so a published container's traffic never takes the path UFW watches. It reaches the internet even while <code>ufw status</code> proudly reports <strong>active</strong>: two contradictory facts, both true at once.
+            Docker writes its own NAT rules to make published ports <strong>just work</strong>, bypassing the host firewall entirely. That DNAT rewrite happens before the kernel decides a packet is "for the host", so a published container reaches the internet even while <code>ufw status</code> reports <strong>active</strong>.
           </div>
           <div class="ipt-chain">
             <div class="ipt-node ipt-pre">PREROUTING<div class="ipt-sub">Docker injects here</div></div>
@@ -180,7 +182,14 @@
             <div class="ipt-node ipt-fwd">FORWARD<div class="ipt-sub">routed to container</div></div>
             <div class="ipt-arr">→</div>
             <div class="ipt-node ipt-inp">INPUT<div class="ipt-sub">UFW, never reached</div></div>
-            <div class="ipt-note">↑ packet already forwarded before UFW can inspect it</div>
+            <div class="ipt-note">↑ forwarded before UFW can inspect it</div>
+          </div>
+        </div>
+
+        <div class="vec-item vc-cyan">
+          <div class="vi-head">Criticism 3 · Free Inter-Container Communication</div>
+          <div class="vi-body">
+            Every new container is automatically attached to the same <code>docker0</code> bridge network, where it can discover and reach every other container on the host. This is enabled out of the box: convenient, but it also means <strong>a single compromised container can probe and attack its neighbors</strong> without ever touching the host network.
           </div>
         </div>
 
@@ -204,6 +213,7 @@
       <span class="n" onclick="goTo(10)">11</span>
       <span class="n" onclick="goTo(11)">12</span>
       <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -213,7 +223,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
   const CURRENT = 3;
 
   function goTo(idx) {

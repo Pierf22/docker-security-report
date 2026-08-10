@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Container Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-re .sec-heading { font-size: 46px; margin-bottom: 6px; }
+#slide-re .sec-desc    { margin-bottom: 12px; font-size: 17px; line-height: 1.6; max-width: none; }
+
+/* ── Single-flow master ── */
+.re-body {
+  display: flex; flex-direction: column; gap: 10px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 5px;
+}
+.re-body > * { opacity: 0; transform: translateY(14px); }
+#slide-re.active .re-body > *:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.16s, transform 0.45s 0.16s; }
+#slide-re.active .re-body > *:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.24s, transform 0.45s 0.24s; }
+#slide-re.active .re-body > *:nth-child(3) { opacity:1; transform:none; transition: opacity 0.45s 0.32s, transform 0.45s 0.32s; }
+#slide-re.active .re-body > *:nth-child(4) { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
+
+/* ── Two criticisms side by side ── */
+.crit-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  flex: 1; min-height: 0;
+}
+
+/* ── Basics ── */
+.basics-block {
+  background: linear-gradient(160deg, var(--orange-dim) 0%, var(--surf) 65%);
+  border: 1px solid rgba(217,119,6,0.22);
+  border-radius: 10px; padding: 12px 16px; flex-shrink: 0;
+  box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+}
+.bb-label {
+  font-family: var(--mono); font-size: 11px; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 5px;
+}
+.bb-body { font-size: 15px; color: var(--text2); line-height: 1.58; }
+.bb-body strong { color: var(--text); font-weight: 700; }
+.bb-body code {
+  font-family: var(--mono); font-size: 13px;
+  background: var(--surf); border-radius: 3px;
+  padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
+}
+
+/* ── CWE badges ── */
+.cwe-plane-row {
+  display: flex; gap: 10px; flex-shrink: 0;
+}
+.cwe-mini {
+  flex: 1; background: linear-gradient(160deg, var(--orange-dim) 0%, var(--surf) 60%);
+  border: 1px solid rgba(217,119,6,0.24);
+  border-radius: 10px; padding: 9px 13px;
+  box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+}
+.cm-id   { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--orange); }
+.cm-name { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 1px; }
+.cm-def  { font-size: 13px; color: var(--text2); line-height: 1.45; margin-top: 3px; }
+
+.sub-head {
+  font-family: var(--mono); font-size: 12px; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 2px; flex-shrink: 0;
+}
+.sh-orange { color: var(--orange); }
+
+/* ── Criticism cards ── */
+.vec-item {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 15px 13px 17px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+}
+.vec-item::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+}
+.vc-orange::before { background: var(--orange); }
+.vc-red::before    { background: var(--red-b); }
+
+.vi-head {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 19px; font-weight: 800; color: var(--text); margin-bottom: 8px;
+}
+.vi-head::before {
+  content: ''; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+}
+.vc-orange .vi-head::before { background: var(--orange); }
+.vc-red .vi-head::before    { background: var(--red-b); }
+.vi-body { font-size: 15px; color: var(--text2); line-height: 1.55; }
+.vi-body strong { color: var(--text); font-weight: 700; }
+.vi-body code {
+  font-family: var(--mono); font-size: 13px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-re">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">02 · Container Security</div>
+    <div class="s-idx">06 / 14</div>
+  </div>
+
+  <div class="s-content" style="padding-top:10px;">
+    <div class="sec-heading">Container <span class="hl-orange">Security</span></div>
+    <div class="sec-desc">
+      Even a perfectly built image can be undone by how it's run. The two criticisms below show how a couple of convenient flags turn a secure container into a wide-open one.
+    </div>
+
+    <div class="re-body">
+
+      <!-- The basics: what actually runs a container -->
+      <div class="basics-block">
+        <div class="bb-label">The Basics · What Actually Runs a Container</div>
+        <div class="bb-body">
+          The image only defines what's <em>inside</em> the container. What it can actually <strong>do</strong> once it's running, which user it runs as, which Linux capabilities it holds, how much CPU and memory it can consume, is decided separately, at <code>docker run</code> time. Get those flags wrong and it doesn't matter how carefully the image was built.
+        </div>
+      </div>
+
+      <!-- CWE badges -->
+      <div class="cwe-plane-row">
+        <div class="cwe-mini">
+          <div class="cm-id">CWE-250</div>
+          <div class="cm-name">Execution with Unnecessary Privileges</div>
+          <div class="cm-def">The container runs with far more power over the host than the application inside it will ever need.</div>
+        </div>
+        <div class="cwe-mini">
+          <div class="cm-id">CWE-770</div>
+          <div class="cm-name">Allocation of Resources Without Limits or Throttling</div>
+          <div class="cm-def">Without CPU or memory limits, a single container can consume the entire host by design, not by accident.</div>
+        </div>
+      </div>
+
+      <!-- Two criticisms side by side -->
+      <div class="sub-head sh-orange">Runtime Layer · Convenience Over Restraint</div>
+      <div class="crit-row">
+
+        <div class="vec-item vc-orange">
+          <div class="vi-head">Criticism 1 · Too Many Privileges</div>
+          <div class="vi-body">
+            Running as root avoids permission headaches during development, no <code>USER</code> directive to get right, no file-ownership errors to debug. And when something doesn't work, whether it's a device, a mount, or a nested Docker call, reaching for <code>--privileged</code> is faster than figuring out which single capability was actually missing. <strong>Root inside effectively becomes root outside</strong> the moment isolation is bypassed, and <code>--privileged</code> disables Seccomp and AppArmor entirely and grants every capability at once, turning an escape into a formality.
+          </div>
+        </div>
+
+        <div class="vec-item vc-red">
+          <div class="vi-head">Criticism 2 · No Resource Limits</div>
+          <div class="vi-body">
+            By default, a container can use as much CPU and memory as the host has to give, Docker won't stop it. Setting real <code>--memory</code> and <code>--cpus</code> limits means knowing your workload's footprint in advance, extra homework most people skip until something actually breaks. <strong>One noisy or compromised container is then enough to starve every other service on the same host</strong>, no exploit required, just an unbounded process doing exactly what it was allowed to do.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n on" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 5;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>
