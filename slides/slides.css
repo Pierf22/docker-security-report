@@ -18,6 +18,8 @@
   --green:      #059669;
   --purple:     #7c3aed;
   --purple-b:   #8b5cf6;
+  --yellow:     #ca8a04;
+  --yellow-b:   #eab308;
   --blue-dim:   rgba(37,99,235,0.08);
   --blue-dim2:  rgba(37,99,235,0.13);
   --cyan-dim:   rgba(8,145,178,0.08);
@@ -27,6 +29,8 @@
   --green-dim:  rgba(5,150,105,0.08);
   --purple-dim: rgba(124,58,237,0.08);
   --purple-dim2:rgba(124,58,237,0.14);
+  --yellow-dim: rgba(202,138,4,0.09);
+  --yellow-dim2:rgba(202,138,4,0.15);
   --font-disp:  'Bebas Neue', sans-serif;
   --font:       'Mulish', sans-serif;
   --mono:       'JetBrains Mono', monospace;
