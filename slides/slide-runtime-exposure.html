@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="slides.css"/>
 <style>
-#slide-re .sec-heading { font-size: 46px; margin-bottom: 6px; }
-#slide-re .sec-desc    { margin-bottom: 12px; font-size: 17px; line-height: 1.6; max-width: none; }
+#slide-re .sec-heading { font-size: 61px; margin-bottom: 6px; }
+#slide-re .sec-desc    { margin-bottom: 12px; font-size: 22.5px; line-height: 1.6; max-width: none; }
 
 /* ── Single-flow master ── */
 .re-body {
@@ -37,13 +37,13 @@
   box-shadow: 0 3px 12px rgba(15,23,42,0.04);
 }
 .bb-label {
-  font-family: var(--mono); font-size: 11px; font-weight: 800;
+  font-family: var(--mono); font-size: 14.5px; font-weight: 800;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 5px;
 }
-.bb-body { font-size: 15px; color: var(--text2); line-height: 1.58; }
+.bb-body { font-size: 20px; color: var(--text2); line-height: 1.58; }
 .bb-body strong { color: var(--text); font-weight: 700; }
 .bb-body code {
-  font-family: var(--mono); font-size: 13px;
+  font-family: var(--mono); font-size: 17.5px;
   background: var(--surf); border-radius: 3px;
   padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
 }
@@ -58,12 +58,12 @@
   border-radius: 10px; padding: 9px 13px;
   box-shadow: 0 3px 12px rgba(15,23,42,0.04);
 }
-.cm-id   { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--orange); }
-.cm-name { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 1px; }
-.cm-def  { font-size: 13px; color: var(--text2); line-height: 1.45; margin-top: 3px; }
+.cm-id   { font-family: var(--mono); font-size: 21.5px; font-weight: 800; color: var(--orange); }
+.cm-name { font-size: 18.5px; font-weight: 700; color: var(--text); margin-top: 1px; }
+.cm-def  { font-size: 17.5px; color: var(--text2); line-height: 1.45; margin-top: 3px; }
 
 .sub-head {
-  font-family: var(--mono); font-size: 12px; font-weight: 800;
+  font-family: var(--mono); font-size: 16px; font-weight: 800;
   letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 2px; flex-shrink: 0;
 }
 .sh-orange { color: var(--orange); }
@@ -84,17 +84,17 @@
 
 .vi-head {
   display: flex; align-items: center; gap: 9px;
-  font-size: 19px; font-weight: 800; color: var(--text); margin-bottom: 8px;
+  font-size: 25.5px; font-weight: 800; color: var(--text); margin-bottom: 8px;
 }
 .vi-head::before {
   content: ''; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
 }
 .vc-orange .vi-head::before { background: var(--orange); }
 .vc-red .vi-head::before    { background: var(--red-b); }
-.vi-body { font-size: 15px; color: var(--text2); line-height: 1.55; }
+.vi-body { font-size: 20px; color: var(--text2); line-height: 1.55; }
 .vi-body strong { color: var(--text); font-weight: 700; }
 .vi-body code {
-  font-family: var(--mono); font-size: 13px;
+  font-family: var(--mono); font-size: 17.5px;
   background: var(--surf2); border-radius: 3px;
   padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
 }
@@ -108,7 +108,7 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">02 · Container Security</div>
-    <div class="s-idx">06 / 14</div>
+    <div class="s-idx">06 / 15</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
@@ -180,6 +180,7 @@
       <span class="n" onclick="goTo(11)">12</span>
       <span class="n" onclick="goTo(12)">13</span>
       <span class="n" onclick="goTo(13)">14</span>
+      <span class="n" onclick="goTo(14)">15</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -189,7 +190,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
   const CURRENT = 5;
 
   function goTo(idx) {

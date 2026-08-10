@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="slides.css"/>
 <style>
-#slide-4 .sec-heading { font-size: 46px; margin-bottom: 6px; }
-#slide-4 .sec-desc    { margin-bottom: 12px; font-size: 17px; line-height: 1.6; max-width: none; }
+#slide-4 .sec-heading { font-size: 61px; margin-bottom: 6px; }
+#slide-4 .sec-desc    { margin-bottom: 12px; font-size: 22.5px; line-height: 1.6; max-width: none; }
 
 /* ── Single-flow master ── */
 .s4-body {
@@ -38,13 +38,13 @@
   box-shadow: 0 3px 12px rgba(15,23,42,0.04);
 }
 .bb-label {
-  font-family: var(--mono); font-size: 10px; font-weight: 800;
+  font-family: var(--mono); font-size: 13.5px; font-weight: 800;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px;
 }
-.bb-body { font-size: 13.5px; color: var(--text2); line-height: 1.5; }
+.bb-body { font-size: 18px; color: var(--text2); line-height: 1.5; }
 .bb-body strong { color: var(--text); font-weight: 700; }
 .bb-body code {
-  font-family: var(--mono); font-size: 13px;
+  font-family: var(--mono); font-size: 17.5px;
   background: var(--surf); border-radius: 3px;
   padding: 1px 5px; color: var(--cyan); border: 1px solid var(--border2);
 }
@@ -59,12 +59,12 @@
   border-radius: 9px; padding: 7px 12px;
   box-shadow: 0 3px 12px rgba(15,23,42,0.04);
 }
-.cm-id   { font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--red-b); }
-.cm-name { font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 1px; }
-.cm-def  { font-size: 11.5px; color: var(--text2); line-height: 1.4; margin-top: 2px; }
+.cm-id   { font-family: var(--mono); font-size: 18.5px; font-weight: 800; color: var(--red-b); }
+.cm-name { font-size: 16.5px; font-weight: 700; color: var(--text); margin-top: 1px; }
+.cm-def  { font-size: 15.5px; color: var(--text2); line-height: 1.4; margin-top: 2px; }
 
 .sub-head {
-  font-family: var(--mono); font-size: 12px; font-weight: 800;
+  font-family: var(--mono); font-size: 16px; font-weight: 800;
   letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 2px; flex-shrink: 0;
 }
 .sh-cyan   { color: var(--cyan); }
@@ -86,7 +86,7 @@
 
 .vi-head {
   display: flex; align-items: center; gap: 8px;
-  font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 8px;
+  font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 8px;
 }
 .vi-head::before {
   content: ''; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0;
@@ -94,29 +94,29 @@
 .vc-red .vi-head::before  { background: var(--red-b); }
 .vc-blue .vi-head::before { background: var(--blue); }
 .vc-cyan .vi-head::before { background: var(--cyan); }
-.vi-body { font-size: 14.5px; color: var(--text2); line-height: 1.5; }
+.vi-body { font-size: 19.5px; color: var(--text2); line-height: 1.5; }
 .vi-body strong { color: var(--text); font-weight: 700; }
 .vi-body code {
-  font-family: var(--mono); font-size: 13px;
+  font-family: var(--mono); font-size: 17.5px;
   background: var(--surf2); border-radius: 3px;
   padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
 
 /* ── iptables chain visual ── */
 .ipt-chain {
-  display: flex; align-items: center; gap: 3px; margin-top: 7px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;
 }
 .ipt-node {
-  border-radius: 5px; padding: 4px 8px;
-  font-family: var(--mono); font-size: 10px; font-weight: 700;
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  border-radius: 6px; padding: 8px 14px;
+  font-family: var(--mono); font-size: 13.5px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
 .ipt-pre   { background: var(--red-dim2); border: 1px solid rgba(225,29,72,0.28); color: var(--red-b); }
 .ipt-fwd   { background: var(--orange-dim); border: 1px solid rgba(217,119,6,0.22); color: var(--orange); }
 .ipt-inp   { background: var(--surf2); border: 1px solid var(--border2); color: var(--text3); }
-.ipt-sub   { font-size: 8px; font-weight: 400; opacity: 0.8; }
-.ipt-arr   { color: var(--text3); font-size: 12px; flex-shrink: 0; }
-.ipt-note  { width: 100%; font-size: 9.5px; color: var(--red-b); font-family: var(--mono); margin-top: 4px; }
+.ipt-sub   { font-size: 10.5px; font-weight: 400; opacity: 0.8; }
+.ipt-arr   { color: var(--text3); font-size: 16px; flex-shrink: 0; }
+.ipt-note  { width: 100%; text-align: center; font-size: 12.5px; color: var(--red-b); font-family: var(--mono); margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -127,11 +127,11 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">02 · Daemon Security</div>
-    <div class="s-idx">04 / 14</div>
+    <div class="s-idx">04 / 15</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
-    <div class="sec-heading">Daemon <span class="hl-red">Security</span></div>
+    <div class="sec-heading">Daemon <span class="hl-purple">Security</span></div>
     <div class="sec-desc">
       Whoever can reach the Docker daemon effectively becomes root on the host. The three criticisms below show how that access ends up exposed in practice.
     </div>
@@ -214,6 +214,7 @@
       <span class="n" onclick="goTo(11)">12</span>
       <span class="n" onclick="goTo(12)">13</span>
       <span class="n" onclick="goTo(13)">14</span>
+      <span class="n" onclick="goTo(14)">15</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -223,7 +224,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
   const CURRENT = 3;
 
   function goTo(idx) {

@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="slides.css"/>
 <style>
-#slide-6 .sec-heading { font-size: 44px; margin-bottom: 6px; }
-#slide-6 .sec-desc    { margin-bottom: 12px; font-size: 16px; line-height: 1.55; max-width: none; }
+#slide-6 .sec-heading { font-size: 58.5px; margin-bottom: 6px; }
+#slide-6 .sec-desc    { margin-bottom: 12px; font-size: 21.5px; line-height: 1.55; max-width: none; }
 
 .s6-body {
   display: flex; flex-direction: column; gap: 10px;
@@ -44,7 +44,7 @@
 /* ── Column header ── */
 .col-badge {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: var(--mono); font-size: 10.5px; font-weight: 800;
+  font-family: var(--mono); font-size: 14px; font-weight: 800;
   letter-spacing: 0.12em; text-transform: uppercase;
   padding: 3px 11px; border-radius: 4px; border: 1px solid;
   margin-bottom: 6px; align-self: flex-start; flex-shrink: 0;
@@ -53,11 +53,11 @@
 .badge-green { color: var(--green); background: var(--green-dim); border-color: rgba(5,150,105,0.3); }
 
 .col-title {
-  font-size: 18px; font-weight: 800; color: var(--text);
+  font-size: 24px; font-weight: 800; color: var(--text);
   line-height: 1.2; margin-bottom: 4px; flex-shrink: 0;
 }
 .col-sub {
-  font-size: 13px; color: var(--text2); line-height: 1.5;
+  font-size: 17.5px; color: var(--text2); line-height: 1.5;
   margin-bottom: 10px; flex-shrink: 0;
 }
 .col-sub strong { color: var(--text); font-weight: 700; }
@@ -69,14 +69,14 @@
   flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px;
   border-radius: 50%; border: 2px solid var(--blue); color: var(--blue);
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--mono); font-size: 11px; font-weight: 800;
+  font-family: var(--mono); font-size: 14.5px; font-weight: 800;
 }
 .pki-body { flex: 1; min-width: 0; }
-.pki-title { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
-.pki-desc { font-size: 12.5px; color: var(--text2); line-height: 1.5; }
+.pki-title { font-size: 17.5px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.pki-desc { font-size: 16.5px; color: var(--text2); line-height: 1.5; }
 .pki-desc strong { color: var(--text); font-weight: 700; }
 .pki-desc code {
-  font-family: var(--mono); font-size: 11px;
+  font-family: var(--mono); font-size: 14.5px;
   background: var(--surf2); border-radius: 3px;
   padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
@@ -93,32 +93,18 @@
   display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
 }
 .step-num {
-  font-family: var(--mono); font-size: 10px; font-weight: 800;
+  font-family: var(--mono); font-size: 13.5px; font-weight: 800;
   padding: 1px 8px; border-radius: 3px; border: 1px solid; flex-shrink: 0;
 }
-.sn-blue  { color: var(--blue);  background: var(--blue-dim2); border-color: rgba(37,99,235,0.3); }
 .sn-green { color: var(--green); background: var(--green-dim); border-color: rgba(5,150,105,0.3); }
-.step-title { font-size: 13px; font-weight: 800; color: var(--text); }
-
-/* ── Code blocks ── */
-.cmd {
-  background: #1a2333; border: 1px solid var(--border2);
-  border-radius: 5px; padding: 6px 10px; margin-top: 4px;
-  font-family: var(--mono); font-size: 10px; color: var(--cyan);
-  line-height: 1.55; white-space: pre-wrap; word-break: break-all;
-}
-.c-dim    { color: #4b6080; }
-.c-key    { color: var(--orange); }
-.c-val    { color: #86efac; }
-.c-flag   { color: var(--cyan); }
-.c-port   { color: var(--red-b); font-weight: 700; }
+.step-title { font-size: 17.5px; font-weight: 800; color: var(--text); }
 
 .step-note {
-  font-size: 11px; color: var(--text2); line-height: 1.4; margin-top: 3px;
+  font-size: 14.5px; color: var(--text2); line-height: 1.4; margin-top: 3px;
 }
 .step-note strong { color: var(--text); font-weight: 700; }
 .step-note code {
-  font-family: var(--mono); font-size: 11px;
+  font-family: var(--mono); font-size: 14.5px;
   background: var(--surf); border-radius: 3px;
   padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
@@ -128,11 +114,11 @@
   flex-shrink: 0; margin-bottom: 10px;
   background: var(--surf2); border: 1px solid var(--border2);
   border-radius: 6px; padding: 8px 13px;
-  font-size: 12.5px; color: var(--text2); line-height: 1.55;
+  font-size: 16.5px; color: var(--text2); line-height: 1.55;
 }
 .vs-block strong { color: var(--text); font-weight: 700; }
 .vs-block code {
-  font-family: var(--mono); font-size: 11px;
+  font-family: var(--mono); font-size: 14.5px;
   background: var(--surf); border-radius: 3px;
   padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
@@ -141,9 +127,9 @@
 .adv-list { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
 .adv-item {
   display: flex; align-items: flex-start; gap: 7px;
-  font-size: 12.5px; color: var(--text2); line-height: 1.5;
+  font-size: 16.5px; color: var(--text2); line-height: 1.5;
 }
-.adv-item::before { content: '✓'; color: var(--green); font-family: var(--mono); font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+.adv-item::before { content: '✓'; color: var(--green); font-family: var(--mono); font-size: 13.5px; flex-shrink: 0; margin-top: 1px; }
 .adv-item strong { color: var(--text); font-weight: 700; }
 
 /* ── Network hardening strip (fixes the iptables bypass + limits socket access) ── */
@@ -166,15 +152,15 @@
 .nc-cyan::before { background: var(--cyan); }
 .net-title {
   display: flex; align-items: center; gap: 8px;
-  font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 5px;
+  font-size: 18.5px; font-weight: 800; color: var(--text); margin-bottom: 5px;
 }
 .net-title::before { content: ''; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
 .nc-red .net-title::before  { background: var(--red-b); }
 .nc-cyan .net-title::before { background: var(--cyan); }
-.net-body { font-size: 12.5px; color: var(--text2); line-height: 1.55; }
+.net-body { font-size: 16.5px; color: var(--text2); line-height: 1.55; }
 .net-body strong { color: var(--text); font-weight: 700; }
 .net-body code {
-  font-family: var(--mono); font-size: 11px;
+  font-family: var(--mono); font-size: 14.5px;
   background: var(--surf2); border-radius: 3px;
   padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
 }
@@ -188,13 +174,13 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">02 · Protecting Docker Daemon Access · TLS &amp; SSH</div>
-    <div class="s-idx">05 / 14</div>
+    <div class="s-idx">05 / 15</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
-    <div class="sec-heading">Daemon Access <span class="hl-cyan">Protection</span></div>
+    <div class="sec-heading">Daemon Access <span class="hl-purple">Protection</span></div>
     <div class="sec-desc">
-      Port <code style="font-family:var(--mono);font-size:13px;background:var(--surf2);padding:1px 5px;border-radius:3px;color:var(--red-b);border:1px solid var(--border2)">2375</code> must <strong>never</strong> be exposed unencrypted. Docker gives you two hardened ways to reach the daemon remotely: mutual TLS for fine-grained certificate control, or SSH to reuse infrastructure you already have.
+      Port <code style="font-family:var(--mono);font-size:17.5px;background:var(--surf2);padding:1px 5px;border-radius:3px;color:var(--red-b);border:1px solid var(--border2)">2375</code> must <strong>never</strong> be exposed unencrypted. Docker gives you two hardened ways to reach the daemon remotely: mutual TLS for fine-grained certificate control, or SSH to reuse infrastructure you already have.
     </div>
 
     <div class="s6-body">
@@ -243,16 +229,7 @@
 
         </div>
 
-        <div class="step" style="margin-top:8px;">
-          <div class="step-head"><span class="step-num sn-blue">RUN</span><span class="step-title">Start Daemon &amp; Connect</span></div>
-          <div class="cmd"><span class="c-dim"># Daemon</span>
-<span class="c-key">dockerd</span> --tlsverify --tlscacert=<span class="c-val">ca.pem</span> --tlscert=<span class="c-val">server-cert.pem</span> --tlskey=<span class="c-val">server-key.pem</span> -H=0.0.0.0:<span class="c-port">2376</span>
-<span class="c-dim"># Client</span>
-<span class="c-key">docker</span> --tlsverify --tlscacert=<span class="c-val">ca.pem</span> --tlscert=<span class="c-val">cert.pem</span> --tlskey=<span class="c-val">key.pem</span> -H=$HOST:<span class="c-port">2376</span> version</div>
-          <div class="step-note"><strong>--tlsverify</strong> (not just <code>--tls</code>) is what enforces mutual auth. Modern Docker configures this via <code>/etc/docker/daemon.json</code> instead of raw flags.</div>
-        </div>
-
-        <div class="step-note" style="margin-top:6px;"><strong>In production, the CA lives on a separate, offline machine.</strong> The Docker server and every client only ever hold their own signed cert plus the CA's public <code>ca.pem</code>, just the CSR travels out to be signed. <code>ca-key.pem</code> never touches the daemon at all.</div>
+        <div class="step-note" style="margin-top:4px; font-size:13px; padding:6px 10px; background:var(--blue-dim2); border-radius:6px;"><strong>In production, the CA lives on a separate, offline machine.</strong> Only the CSR travels out to be signed, <code>ca-key.pem</code> never leaves it.</div>
       </div>
 
       <!-- ── RIGHT: SSH ── -->
@@ -266,22 +243,6 @@
         </div>
 
         <div class="steps">
-
-          <div class="step">
-            <div class="step-head"><span class="step-num sn-green">METHOD A</span><span class="step-title">One-off via DOCKER_HOST</span></div>
-            <div class="cmd"><span class="c-key">export</span> DOCKER_HOST=<span class="c-val">ssh://docker-user@host1.example.com</span>
-<span class="c-key">docker</span> ps   <span class="c-dim"># tunnels through SSH automatically</span></div>
-          </div>
-
-          <div class="step">
-            <div class="step-head"><span class="step-num sn-green">METHOD B</span><span class="step-title">Persistent Context (recommended)</span></div>
-            <div class="cmd"><span class="c-key">docker</span> context create \
-  --docker <span class="c-val">host=ssh://user@host1.example.com</span> \
-  --description <span class="c-val">"Production engine"</span> prod-ctx
-
-<span class="c-key">docker</span> context use prod-ctx
-<span class="c-key">docker</span> ps   <span class="c-dim"># now targets the remote daemon</span></div>
-          </div>
 
           <div class="step">
             <div class="step-head"><span class="step-num sn-green">ADVANTAGES</span><span class="step-title">Why choose SSH</span></div>
@@ -337,6 +298,7 @@
       <span class="n" onclick="goTo(11)">12</span>
       <span class="n" onclick="goTo(12)">13</span>
       <span class="n" onclick="goTo(13)">14</span>
+      <span class="n" onclick="goTo(14)">15</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -346,7 +308,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
   const CURRENT = 4;
 
   function goTo(idx) {

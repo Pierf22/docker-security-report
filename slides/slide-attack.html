@@ -33,11 +33,11 @@
   content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
 }
 .ib-orange { background: linear-gradient(160deg, var(--orange-dim) 0%, var(--surf) 46%); }
-.ib-blue   { background: linear-gradient(160deg, var(--blue-dim) 0%, var(--surf) 46%); }
-.ib-cyan   { background: linear-gradient(160deg, var(--cyan-dim) 0%, var(--surf) 46%); }
+.ib-purple { background: linear-gradient(160deg, var(--purple-dim) 0%, var(--surf) 46%); }
+.ib-green  { background: linear-gradient(160deg, rgba(5,150,105,0.14) 0%, var(--surf) 46%); }
 .ib-orange::before { background: var(--orange); }
-.ib-blue::before   { background: var(--blue); }
-.ib-cyan::before   { background: var(--cyan); }
+.ib-purple::before { background: var(--purple); }
+.ib-green::before  { background: var(--green); }
 
 #slide-attack.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
 #slide-attack.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.36s, transform 0.45s 0.36s; }
@@ -52,8 +52,8 @@
   box-shadow: 0 0 0 4px var(--dot-dim, transparent);
 }
 .ib-orange .ib-title::before { background: var(--orange); --dot-dim: rgba(217,119,6,0.14); }
-.ib-blue   .ib-title::before { background: var(--blue);   --dot-dim: rgba(37,99,235,0.14); }
-.ib-cyan   .ib-title::before { background: var(--cyan);   --dot-dim: rgba(8,145,178,0.14); }
+.ib-purple .ib-title::before { background: var(--purple); --dot-dim: rgba(124,58,237,0.16); }
+.ib-green  .ib-title::before { background: var(--green);  --dot-dim: rgba(5,150,105,0.16); }
 
 .ib-body {
   font-size: 21px; color: var(--text2); line-height: 1.6; margin-bottom: 12px;
@@ -74,8 +74,8 @@
   margin-top: 6px; flex-shrink: 0;
 }
 .b-orange::before { background: var(--orange); }
-.b-blue::before   { background: var(--blue-b); }
-.b-cyan::before   { background: var(--cyan); }
+.b-purple::before { background: var(--purple-b); }
+.b-green::before  { background: var(--green); }
 .bullet-item strong { color: var(--text); font-weight: 700; }
 .bullet-lead { display: block; color: var(--text); font-weight: 700; margin-bottom: 1px; }
 .bullet-item code {
@@ -93,7 +93,7 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">01 · Docker Attack Surface</div>
-    <div class="s-idx">03 / 14</div>
+    <div class="s-idx">03 / 15</div>
   </div>
 
   <div class="s-content" style="padding-top:12px;">
@@ -105,15 +105,15 @@
     <div class="sa-body">
 
       <!-- Daemon -->
-      <div class="info-block ib-blue">
+      <div class="info-block ib-purple">
         <div class="ib-title">Daemon</div>
         <div class="ib-body">
           The daemon is the single most powerful thing on the host, and it's often <strong>easier to reach than it should be</strong>.
         </div>
         <div class="bullet-list">
-          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">Exposing the Docker socket</strong>Mounting it into a container hands that container full control over the entire Docker installation, effectively the same as handing it root on the machine.</span></div>
-          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">Missing network segmentation</strong>Without it, every container on the host can reach every other one, so a single compromised container can pivot straight across the whole environment.</span></div>
-          <div class="bullet-item b-blue"><span class="bullet-text"><strong class="bullet-lead">No TLS</strong>Talking to the daemon, or pulling images from a registry, without encryption leaves that traffic open to interception and tampering.</span></div>
+          <div class="bullet-item b-purple"><span class="bullet-text"><strong class="bullet-lead">Exposing the Docker socket</strong>Mounting it into a container hands that container full control over the entire Docker installation, effectively the same as handing it root on the machine.</span></div>
+          <div class="bullet-item b-purple"><span class="bullet-text"><strong class="bullet-lead">Missing network segmentation</strong>Without it, every container on the host can reach every other one, so a single compromised container can pivot straight across the whole environment.</span></div>
+          <div class="bullet-item b-purple"><span class="bullet-text"><strong class="bullet-lead">No TLS</strong>Talking to the daemon, or pulling images from a registry, without encryption leaves that traffic open to interception and tampering.</span></div>
         </div>
       </div>
 
@@ -131,15 +131,15 @@
       </div>
 
       <!-- Images -->
-      <div class="info-block ib-cyan">
+      <div class="info-block ib-green">
         <div class="ib-title">Images</div>
         <div class="ib-body">
           Security problems often start long before a container ever runs, at the moment its <strong>image is built</strong>.
         </div>
         <div class="bullet-list">
-          <div class="bullet-item b-cyan"><span class="bullet-text"><strong class="bullet-lead">Secrets baked into the image</strong>Hardcoding credentials in a Dockerfile instead of pulling them from a proper secret manager at runtime leaves them permanently embedded and recoverable, long after the line that added them is gone.</span></div>
-          <div class="bullet-item b-cyan"><span class="bullet-text"><strong class="bullet-lead">Supply chain</strong>Where the base image actually comes from matters just as much as what's added on top of it: public registries can quietly serve known vulnerabilities or code nobody maintains anymore.</span></div>
-          <div class="bullet-item b-cyan"><span class="bullet-text"><strong class="bullet-lead">Images go stale</strong>An image is rarely rebuilt once deployed, so one that was clean on day one can become vulnerable months later as new flaws surface in packages already baked in.</span></div>
+          <div class="bullet-item b-green"><span class="bullet-text"><strong class="bullet-lead">Secrets baked into the image</strong>Hardcoding credentials in a Dockerfile instead of pulling them from a proper secret manager at runtime leaves them permanently embedded and recoverable, long after the line that added them is gone.</span></div>
+          <div class="bullet-item b-green"><span class="bullet-text"><strong class="bullet-lead">Supply chain</strong>Where the base image actually comes from matters just as much as what's added on top of it: public registries can quietly serve known vulnerabilities or code nobody maintains anymore.</span></div>
+          <div class="bullet-item b-green"><span class="bullet-text"><strong class="bullet-lead">Images go stale</strong>An image is rarely rebuilt once deployed, so one that was clean on day one can become vulnerable months later as new flaws surface in packages already baked in.</span></div>
         </div>
       </div>
 
@@ -162,6 +162,7 @@
       <span class="n" onclick="goTo(11)">12</span>
       <span class="n" onclick="goTo(12)">13</span>
       <span class="n" onclick="goTo(13)">14</span>
+      <span class="n" onclick="goTo(14)">15</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -171,7 +172,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
   const CURRENT = 2;
 
   function goTo(idx) {

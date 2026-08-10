@@ -16,6 +16,8 @@
   --red-b:      #f43f5e;
   --orange:     #d97706;
   --green:      #059669;
+  --purple:     #7c3aed;
+  --purple-b:   #8b5cf6;
   --blue-dim:   rgba(37,99,235,0.08);
   --blue-dim2:  rgba(37,99,235,0.13);
   --cyan-dim:   rgba(8,145,178,0.08);
@@ -23,6 +25,8 @@
   --red-dim2:   rgba(225,29,72,0.14);
   --orange-dim: rgba(217,119,6,0.09);
   --green-dim:  rgba(5,150,105,0.08);
+  --purple-dim: rgba(124,58,237,0.08);
+  --purple-dim2:rgba(124,58,237,0.14);
   --font-disp:  'Bebas Neue', sans-serif;
   --font:       'Mulish', sans-serif;
   --mono:       'JetBrains Mono', monospace;
@@ -129,6 +133,7 @@ body::before {
 .sec-heading .hl-cyan   { color: var(--cyan); }
 .sec-heading .hl-red    { color: var(--red-b); }
 .sec-heading .hl-orange { color: var(--orange); }
+.sec-heading .hl-purple { color: var(--purple-b); }
 .sec-desc {
   font-size: 14px; color: var(--text2); line-height: 1.7;
   max-width: 780px; margin-bottom: 22px;
