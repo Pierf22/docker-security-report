@@ -138,6 +138,7 @@ body::before {
 .sec-heading .hl-red    { color: var(--red-b); }
 .sec-heading .hl-orange { color: var(--orange); }
 .sec-heading .hl-purple { color: var(--purple-b); }
+.sec-heading .hl-green  { color: var(--green); }
 .sec-desc {
   font-size: 14px; color: var(--text2); line-height: 1.7;
   max-width: 780px; margin-bottom: 22px;

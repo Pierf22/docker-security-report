@@ -23,9 +23,9 @@
 #slide-re.active .re-body > *:nth-child(3) { opacity:1; transform:none; transition: opacity 0.45s 0.32s, transform 0.45s 0.32s; }
 #slide-re.active .re-body > *:nth-child(4) { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
 
-/* ── Two criticisms side by side ── */
+/* ── Three criticisms side by side ── */
 .crit-row {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
   flex: 1; min-height: 0;
 }
 
@@ -81,6 +81,7 @@
 }
 .vc-orange::before { background: var(--orange); }
 .vc-red::before    { background: var(--red-b); }
+.vc-blue::before   { background: var(--blue); }
 
 .vi-head {
   display: flex; align-items: center; gap: 9px;
@@ -91,6 +92,7 @@
 }
 .vc-orange .vi-head::before { background: var(--orange); }
 .vc-red .vi-head::before    { background: var(--red-b); }
+.vc-blue .vi-head::before   { background: var(--blue); }
 .vi-body { font-size: 20px; color: var(--text2); line-height: 1.55; }
 .vi-body strong { color: var(--text); font-weight: 700; }
 .vi-body code {
@@ -108,13 +110,13 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">02 · Container Security</div>
-    <div class="s-idx">06 / 15</div>
+    <div class="s-idx">06 / 17</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
     <div class="sec-heading">Container <span class="hl-orange">Security</span></div>
     <div class="sec-desc">
-      Even a perfectly built image can be undone by how it's run. The two criticisms below show how a couple of convenient flags turn a secure container into a wide-open one.
+      Even a perfectly built image can be undone by how it's run. The three criticisms below show how convenient defaults turn a secure container into a wide-open one.
     </div>
 
     <div class="re-body">
@@ -139,23 +141,35 @@
           <div class="cm-name">Allocation of Resources Without Limits or Throttling</div>
           <div class="cm-def">Without CPU or memory limits, a single container can consume the entire host by design, not by accident.</div>
         </div>
+        <div class="cwe-mini">
+          <div class="cm-id">CWE-526</div>
+          <div class="cm-name">Exposure of Sensitive Information Through Environmental Variables</div>
+          <div class="cm-def">Credentials passed as env vars sit in plaintext, readable by anyone who can inspect the container.</div>
+        </div>
       </div>
 
-      <!-- Two criticisms side by side -->
+      <!-- Three criticisms side by side -->
       <div class="sub-head sh-orange">Runtime Layer · Convenience Over Restraint</div>
       <div class="crit-row">
 
         <div class="vec-item vc-orange">
           <div class="vi-head">Criticism 1 · Too Many Privileges</div>
           <div class="vi-body">
-            Running as root avoids permission headaches during development, no <code>USER</code> directive to get right, no file-ownership errors to debug. And when something doesn't work, whether it's a device, a mount, or a nested Docker call, reaching for <code>--privileged</code> is faster than figuring out which single capability was actually missing. <strong>Root inside effectively becomes root outside</strong> the moment isolation is bypassed, and <code>--privileged</code> disables Seccomp and AppArmor entirely and grants every capability at once, turning an escape into a formality.
+            Running as root avoids permission headaches, no <code>USER</code> directive to get right, no ownership errors to debug. When something doesn't work, reaching for <code>--privileged</code> is faster than finding the one missing capability. <strong>Root inside effectively becomes root outside</strong>, since it also disables Seccomp and AppArmor and grants every capability at once.
           </div>
         </div>
 
         <div class="vec-item vc-red">
           <div class="vi-head">Criticism 2 · No Resource Limits</div>
           <div class="vi-body">
-            By default, a container can use as much CPU and memory as the host has to give, Docker won't stop it. Setting real <code>--memory</code> and <code>--cpus</code> limits means knowing your workload's footprint in advance, extra homework most people skip until something actually breaks. <strong>One noisy or compromised container is then enough to starve every other service on the same host</strong>, no exploit required, just an unbounded process doing exactly what it was allowed to do.
+            By default, a container can use as much CPU and memory as the host has to give, Docker won't stop it. Setting real <code>--memory</code> and <code>--cpus</code> limits means knowing the workload's footprint in advance, homework most people skip. <strong>One noisy or compromised container is enough to starve every other service on the host</strong>, no exploit required.
+          </div>
+        </div>
+
+        <div class="vec-item vc-blue">
+          <div class="vi-head">Criticism 3 · Secrets as Plain Environment Variables</div>
+          <div class="vi-body">
+            <code>-e SECRET_KEY=...</code> is the easiest way to hand a container a credential, no volume mounts, no secret manager to configure. But <strong>it's visible in full to anyone who runs <code>docker inspect</code></strong>, readable via <code>/proc/self/environ</code>, and routinely ends up duplicated into logs.
           </div>
         </div>
 
@@ -181,6 +195,8 @@
       <span class="n" onclick="goTo(12)">13</span>
       <span class="n" onclick="goTo(13)">14</span>
       <span class="n" onclick="goTo(14)">15</span>
+      <span class="n" onclick="goTo(15)">16</span>
+      <span class="n" onclick="goTo(16)">17</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -190,7 +206,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-runtime.html','slide-demo.html'];
   const CURRENT = 5;
 
   function goTo(idx) {

@@ -3,139 +3,67 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Docker Security · Advanced Architectural Controls — Rootless Mode &amp; ECI</title>
+<title>Docker Security · Privilege Control</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="slides.css"/>
 <style>
-#slide-mitig-shift .sec-heading { font-size: 42px; margin-bottom: 6px; }
-#slide-mitig-shift .sec-desc    { margin-bottom: 12px; font-size: 13px; }
+#slide-mitig-shift .sec-heading { font-size: 58.5px; margin-bottom: 6px; }
+#slide-mitig-shift .sec-desc    { margin-bottom: 12px; font-size: 21.5px; line-height: 1.55; max-width: none; }
 
-.sms-body {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 12px; flex: 1; overflow: hidden; padding-bottom: 6px;
+.ms-body {
+  display: flex; flex-direction: column; gap: 10px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 5px;
 }
 
-.info-block {
+/* ── Three mechanisms side by side ── */
+.ms-cols {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  flex: 1; min-height: 0;
+  opacity: 0; transform: translateY(14px);
+}
+#slide-mitig-shift.active .ms-cols { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
+
+.rl-item {
   background: var(--surf); border: 1px solid var(--border);
-  border-radius: 10px; padding: 15px 17px;
-  display: flex; flex-direction: column; gap: 0;
-  opacity: 0; transform: translateY(16px);
+  border-radius: 12px; padding: 13px 16px 14px 18px;
+  display: flex; flex-direction: column;
   position: relative; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.05);
 }
-.info-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
-.ib-green::before { background: var(--green); }
-.ib-cyan::before  { background: var(--cyan); }
-
-#slide-mitig-shift.active .info-block:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.25s, transform 0.45s 0.25s; }
-#slide-mitig-shift.active .info-block:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.38s, transform 0.45s 0.38s; }
-
-.ib-label  { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 3px; }
-.lb-green  { color: var(--green); }
-.lb-cyan   { color: var(--cyan); }
-.ib-title  { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 7px; }
-.ib-body   { font-size: 11.5px; color: var(--text2); line-height: 1.65; margin-bottom: 8px; }
-.ib-body strong { color: var(--text); font-weight: 700; }
-.ib-body code {
-  font-family: var(--mono); font-size: 10.5px;
-  background: var(--surf2); border-radius: 3px; padding: 1px 5px;
-  color: var(--cyan); border: 1px solid var(--border2);
+.rl-item::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
 }
+.rl-cap::before { background: var(--red-b); }
+.rl-priv::before { background: var(--orange); }
+.rl-nnp::before  { background: var(--yellow-b); }
 
-.sec-divider { height: 1px; background: var(--border2); margin: 7px 0; }
-
-.sub-heading {
-  font-family: var(--mono); font-size: 9.5px; font-weight: 700;
-  letter-spacing: 0.14em; text-transform: uppercase;
-  margin: 7px 0 5px; padding-top: 7px; border-top: 1px solid;
+.rl-label {
+  font-family: var(--mono); font-size: 13px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px;
 }
-.sh-green { color: var(--green); border-top-color: rgba(5,150,105,0.22); }
-.sh-cyan  { color: var(--cyan);  border-top-color: rgba(8,145,178,0.22); }
+.rl-cap .rl-label  { color: var(--red-b); }
+.rl-priv .rl-label { color: var(--orange); }
+.rl-nnp .rl-label  { color: var(--yellow-b); }
 
-.bullet-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
-.bullet-item { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: var(--text2); line-height: 1.55; }
-.b-green::before { content: '▸'; color: var(--green); font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
-.b-cyan::before  { content: '▸'; color: var(--cyan);  font-size: 10px; margin-top: 1px; flex-shrink: 0; font-family: var(--mono); }
-.bullet-item strong { color: var(--text); font-weight: 700; }
-.bullet-item code {
-  font-family: var(--mono); font-size: 10px;
-  background: var(--surf2); border-radius: 3px; padding: 1px 4px;
-  color: var(--cyan); border: 1px solid var(--border2);
+.rl-head {
+  font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 11px; line-height: 1.2;
 }
 
-/* rootless architecture diagram */
-.rootless-diagram {
-  display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px;
-}
-.rd-layer {
-  padding: 7px 12px; border-radius: 6px; border: 1px solid;
-  font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 10px;
-}
-.rdl-host   { background: var(--surf2);       border-color: var(--border2);          color: var(--text2); }
-.rdl-userns { background: var(--green-dim);   border-color: rgba(5,150,105,0.22);    color: var(--green); }
-.rdl-daemon { background: var(--cyan-dim);    border-color: rgba(8,145,178,0.22);    color: var(--cyan); }
-.rdl-cont   { background: var(--blue-dim2);   border-color: rgba(37,99,235,0.22);    color: var(--blue); }
-.rdl-escape { background: var(--orange-dim);  border-color: rgba(217,119,6,0.22);    color: var(--orange); }
-.rdl-arrow  { text-align: center; color: var(--text3); font-size: 11px; padding: 1px 10px; }
-.rd-tag {
-  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
-  background: rgba(0,0,0,0.15); border-radius: 3px; padding: 1px 6px; margin-left: auto;
-}
-
-/* uid mapping table */
-.uid-table { width: 100%; border-collapse: collapse; margin-bottom: 7px; font-size: 10.5px; }
-.uid-table th {
-  font-family: var(--mono); font-size: 8.5px; font-weight: 700; letter-spacing: 0.10em;
-  text-transform: uppercase; color: var(--text3);
-  padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--border2);
-}
-.uid-table td { padding: 4px 8px; color: var(--text2); vertical-align: middle; }
-.uid-table tr:nth-child(even) td { background: var(--surf2); }
-.uid-inside  { color: var(--blue);   font-family: var(--mono); font-weight: 700; }
-.uid-outside { color: var(--green);  font-family: var(--mono); font-weight: 700; }
-.uid-note    { color: var(--text3);  font-size: 9.5px; }
-
-/* ECI blocks */
-.eci-item {
-  background: var(--surf2); border: 1px solid var(--border2);
-  border-radius: 6px; padding: 7px 10px; margin-bottom: 5px;
-  display: flex; align-items: flex-start; gap: 9px;
-}
-.eci-icon {
-  font-family: var(--mono); font-size: 11px; font-weight: 700;
-  color: var(--cyan); flex-shrink: 0; min-width: 16px; margin-top: 1px;
-}
-.eci-text { font-size: 11px; color: var(--text2); line-height: 1.5; }
-.eci-text strong { color: var(--text); font-weight: 700; }
-.eci-text code {
-  font-family: var(--mono); font-size: 10px;
-  background: var(--surf); border-radius: 3px; padding: 1px 4px;
-  color: var(--cyan); border: 1px solid var(--border2);
-}
-
-.cwe-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-family: var(--mono); font-size: 9px; font-weight: 700;
-  background: var(--red-dim2); color: var(--red-b);
-  border: 1px solid rgba(225,29,72,0.28); border-radius: 4px; padding: 2px 8px;
-  margin-bottom: 5px;
-}
-
-.escape-result {
-  background: var(--green-dim); border: 1px solid rgba(5,150,105,0.22);
-  border-radius: 7px; padding: 8px 11px; margin-top: 6px;
-}
-.er-head {
-  font-family: var(--mono); font-size: 9px; font-weight: 700;
-  letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 4px;
-}
-.er-body { font-size: 11px; color: var(--text2); line-height: 1.55; }
-.er-body strong { color: var(--green); font-weight: 700; }
-.er-body code {
-  font-family: var(--mono); font-size: 10px;
-  background: var(--surf); border-radius: 3px; padding: 1px 4px;
-  color: var(--cyan); border: 1px solid var(--border2);
+.rl-list { display: flex; flex-direction: column; gap: 9px; }
+.rl-point { position: relative; padding-left: 15px; }
+.rl-point::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
+.rl-cap .rl-point::before  { background: var(--red-b); }
+.rl-priv .rl-point::before { background: var(--orange); }
+.rl-nnp .rl-point::before  { background: var(--yellow-b); }
+.rl-point-lead { display: block; font-size: 16.5px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.rl-point-body { display: block; font-size: 16.5px; color: var(--text2); line-height: 1.46; }
+.rl-point-body strong { color: var(--text); font-weight: 700; }
+.rl-point-body code {
+  font-family: var(--mono); font-size: 15px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
 }
 </style>
 </head>
@@ -146,117 +74,79 @@
   <div class="top-bar"></div>
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
-    <div class="s-topic">04 · Topic 4 — Advanced Architectural Controls (Rootless &amp; ECI)</div>
-    <div class="s-idx">13 / 15</div>
+    <div class="s-topic">02 · Privilege Control</div>
+    <div class="s-idx">08 / 17</div>
   </div>
 
-  <div class="s-content" style="padding-top:14px;">
-    <div class="sec-label">Criterion 4 · Advanced Architectural Controls — Docker Rootless Mode &amp; Enhanced Container Isolation</div>
-    <div class="sec-heading">Docker Rootless Mode &amp; <span class="hl-orange">Enhanced Container Isolation</span></div>
+  <div class="s-content" style="padding-top:10px;">
+    <div class="sec-heading">Privilege <span class="hl-orange">Control</span></div>
     <div class="sec-desc">
-      The definitive architectural defense pattern: decouple the entire Docker system from the host OS administrative account. In <strong>Rootless Mode</strong>, both the daemon and all containers execute inside an unprivileged user namespace — a successful container escape yields only a non-root host UID, not root.
+      Three controls decide exactly which privileges a process inside a container can hold, and whether it can ever gain more. Capabilities narrow the default set, <code style="font-family:var(--mono);font-size:17.5px;background:var(--surf2);padding:1px 5px;border-radius:3px;color:var(--yellow);border:1px solid var(--border2)">--privileged</code> throws them all back in, and <code style="font-family:var(--mono);font-size:17.5px;background:var(--surf2);padding:1px 5px;border-radius:3px;color:var(--yellow);border:1px solid var(--border2)">no-new-privileges</code> makes sure nothing can climb back up.
     </div>
 
-    <div class="sms-body">
+    <div class="ms-body">
 
-      <!-- LEFT: Docker Rootless Mode -->
-      <div class="info-block ib-green">
-        <div class="ib-label lb-green">CWE-250 Mitigation · User Namespace Remapping · UID Mapping · Authority Decoupling</div>
-        <div class="ib-title">Docker Rootless Mode — Architecture</div>
+      <div class="ms-cols">
 
-        <div class="cwe-badge">CWE-250 — Execution with Unnecessary Privileges</div>
-
-        <div class="ib-body">
-          Rootless Mode completely decouples the Docker management system from the host OS root account. The daemon (<code>dockerd</code>) and all container processes execute entirely inside an <strong>unprivileged user namespace</strong> allocated to a non-root host user — eliminating CWE-250 at the architectural level.
-        </div>
-
-        <div class="sub-heading sh-green">User Namespace Architecture — Process Hierarchy</div>
-        <div class="rootless-diagram">
-          <div class="rd-layer rdl-host">
-            Host OS — Regular Unprivileged User
-            <span class="rd-tag">uid=1000</span>
-          </div>
-          <div class="rdl-arrow">↳ spawns inside</div>
-          <div class="rd-layer rdl-userns">
-            Unprivileged User Namespace (rootlesskit)
-            <span class="rd-tag">isolated</span>
-          </div>
-          <div class="rdl-arrow">↳ contains daemon</div>
-          <div class="rd-layer rdl-daemon">
-            dockerd — appears root <em>inside</em> namespace only
-            <span class="rd-tag">uid=0 (ns)</span>
-          </div>
-          <div class="rdl-arrow">↳ spawns containers</div>
-          <div class="rd-layer rdl-cont">
-            Containers — uid=0 maps to host uid=100155
-            <span class="rd-tag">remapped</span>
-          </div>
-          <div class="rdl-arrow">↳ escape yields</div>
-          <div class="rd-layer rdl-escape">
-            Container escape → attacker gets uid=100155 on host
-            <span class="rd-tag">unprivileged</span>
+        <div class="rl-item rl-cap">
+          <div class="rl-label">Mechanism 1</div>
+          <div class="rl-head">Capabilities · What It's Allowed to Do</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">Default Set</span>
+              <span class="rl-point-body">Every container already starts with a reduced set of around 14 capabilities, not the full 40 real root holds. Safer than nothing, but several defaults are pure attack surface for workloads that never touch them.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Drop Everything, Add Back What's Needed</span>
+              <span class="rl-point-body"><code>--cap-drop=ALL</code> strips even that reduced set, then a targeted <code>--cap-add</code> restores only what the workload actually calls, an explicit allowlist instead of leaving it to chance.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead"><code>CAP_SYS_ADMIN</code> Is the One That Matters Most</span>
+              <span class="rl-point-body">Informally called the new root: mounting filesystems, manipulating namespaces, and most syscalls a container-escape exploit needs live behind this single capability.</span>
+            </div>
           </div>
         </div>
 
-        <div class="sub-heading sh-green">UID Namespace Remapping Table</div>
-        <table class="uid-table">
-          <tr><th>Process</th><th>UID inside namespace</th><th>UID on host</th></tr>
-          <tr><td>dockerd</td><td class="uid-inside">0 (root)</td><td class="uid-outside">1000 (user)</td></tr>
-          <tr><td>Container root</td><td class="uid-inside">0 (root)</td><td class="uid-outside">100155 (unprivileged)</td></tr>
-          <tr><td>Container www-data</td><td class="uid-inside">33</td><td class="uid-outside">100188</td></tr>
-        </table>
-
-        <div class="escape-result">
-          <div class="er-head">Container Escape Consequence — Authority Decoupling</div>
-          <div class="er-body">
-            Any native kernel-bypass or container breakout yields exactly <strong>uid=100155 on the host hardware</strong>. The attacker cannot write to root-owned files, cannot bind privileged ports, cannot load kernel modules, and holds <strong>zero Linux capabilities on the host system</strong> — full host takeover is structurally neutralized.
+        <div class="rl-item rl-priv">
+          <div class="rl-label">Mechanism 2</div>
+          <div class="rl-head"><code>--privileged</code> · What It Actually Grants</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">Every Guard Rail, Gone at Once</span>
+              <span class="rl-point-body">It grants every Linux capability, disables the default Seccomp and AppArmor profiles, and gives the container direct access to every device on the host, all in one flag.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Rarely the Actual Requirement</span>
+              <span class="rl-point-body">Most reasons people reach for it, device access, nested Docker, an unusual mount, need one specific capability or device, not the entire host handed over.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">The Alternative Is a Short List</span>
+              <span class="rl-point-body"><code>--device</code>, a targeted <code>--cap-add</code>, or one specific <code>--security-opt</code> usually covers the real requirement without opening everything.</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- RIGHT: ECI -->
-      <div class="info-block ib-cyan">
-        <div class="ib-label lb-cyan">ECI · Syscall Interception · Remount Block · IPC Control · Docker Desktop</div>
-        <div class="ib-title">Enhanced Container Isolation (ECI)</div>
-
-        <div class="ib-body">
-          ECI is an advanced security profile setting (Docker Desktop Business) that locks down container runtimes beyond standard isolation primitives. It operates by <strong>dynamically intercepting low-level system calls</strong> at the kernel interface, blocking operations that cross containment boundaries regardless of the privilege flags set on the container.
-        </div>
-
-        <div class="sub-heading sh-cyan">ECI Security Controls — Syscall Interception Layer</div>
-        <div class="eci-item">
-          <span class="eci-icon">⊘</span>
-          <span class="eci-text"><strong>Remount blocking:</strong> Intercepts <code>mount()</code> and <code>unshare()</code> syscalls inside containers. Prevents containers from remounting the <code>/proc</code> filesystem, manipulating cgroup hierarchies, or bypassing namespace isolation via mount propagation.</span>
-        </div>
-        <div class="eci-item">
-          <span class="eci-icon">⊘</span>
-          <span class="eci-text"><strong>IPC routing control:</strong> Tightly controls inter-process communication channels. Prevents containers from using <code>ptrace</code>, shared memory segments, and IPC namespaces to communicate with or inspect processes outside their isolation boundary.</span>
-        </div>
-        <div class="eci-item">
-          <span class="eci-icon">⊘</span>
-          <span class="eci-text"><strong>Privileged operation interception:</strong> Even when a container is launched with <code>--privileged</code>, ECI intercepts the system calls that <code>--privileged</code> would normally grant — breaking the primary container-escape primitive without requiring Dockerfile changes.</span>
-        </div>
-        <div class="eci-item">
-          <span class="eci-icon">⊘</span>
-          <span class="eci-text"><strong>SSRF to management subnet:</strong> Blocks containers from routing traffic to Docker Desktop's VM-internal management subnet (<code>192.168.65.7:2375</code>) — directly closing the CVE-2025-9074 attack surface.</span>
+        <div class="rl-item rl-nnp">
+          <div class="rl-label">Mechanism 3</div>
+          <div class="rl-head"><code>no-new-privileges</code> · Closing the Back Door</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">The setuid/setgid Escape Hatch</span>
+              <span class="rl-point-body">Even with capabilities dropped, a process can normally still call <code>setuid</code> and <code>setgid</code> binaries to escalate itself, effectively becoming root from the inside.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">One Flag Closes It</span>
+              <span class="rl-point-body">Starting the container with <code>--security-opt=no-new-privileges:true</code> makes those calls a no-op, <strong>the process can never gain more privileges than it started with</strong>.</span>
+            </div>
+          </div>
         </div>
 
-        <div class="sec-divider"></div>
-
-        <div class="sub-heading sh-cyan">Rootless + ECI — Combined Defense Matrix</div>
-        <div class="bullet-list">
-          <div class="bullet-item b-cyan"><strong>Layer 1 — Rootless:</strong> Container escape yields uid=100155 (unprivileged) on host. No root capabilities regardless of container privilege flags.</div>
-          <div class="bullet-item b-cyan"><strong>Layer 2 — ECI:</strong> Syscall interception blocks remount, IPC abuse, and privileged operations even if the container has <code>--privileged</code> explicitly set.</div>
-          <div class="bullet-item b-cyan"><strong>Layer 3 — --cap-drop=ALL:</strong> Eliminates <code>CAP_SYS_ADMIN</code> and other kernel-interaction capabilities required for most known kernel LPE exploit chains.</div>
-          <div class="bullet-item b-cyan"><strong>Non-negotiable prerequisite:</strong> All user-space controls are bypassed by unpatched kernel-level LPEs. A current host kernel version is the mandatory baseline beneath every architectural control listed above.</div>
-        </div>
       </div>
 
     </div>
   </div>
 
   <div class="s-foot">
-    <div class="foot-left">Docker Rootless Mode · docs.docker.com/engine/security/rootless/ · ECI (Docker Desktop Business) · CWE-250 · User Namespace Remapping</div>
     <div class="slide-nums">
       <span class="n" onclick="goTo(0)">01</span>
       <span class="n" onclick="goTo(1)">02</span>
@@ -265,14 +155,16 @@
       <span class="n" onclick="goTo(4)">05</span>
       <span class="n" onclick="goTo(5)">06</span>
       <span class="n" onclick="goTo(6)">07</span>
-      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n on" onclick="goTo(7)">08</span>
       <span class="n" onclick="goTo(8)">09</span>
       <span class="n" onclick="goTo(9)">10</span>
       <span class="n" onclick="goTo(10)">11</span>
       <span class="n" onclick="goTo(11)">12</span>
-      <span class="n on" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(12)">13</span>
       <span class="n" onclick="goTo(13)">14</span>
       <span class="n" onclick="goTo(14)">15</span>
+      <span class="n" onclick="goTo(15)">16</span>
+      <span class="n" onclick="goTo(16)">17</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -282,8 +174,8 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
-  const CURRENT = 12;
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 7;
 
   function goTo(idx) {
     const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;

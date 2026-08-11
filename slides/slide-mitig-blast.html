@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Blast Radius Reduction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-mitig-blast .sec-heading { font-size: 58.5px; margin-bottom: 6px; }
+#slide-mitig-blast .sec-desc    { margin-bottom: 12px; font-size: 21.5px; line-height: 1.55; max-width: none; }
+
+.mb-body {
+  display: flex; flex-direction: column; gap: 10px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 5px;
+}
+.mb-body > * { opacity: 0; transform: translateY(14px); }
+#slide-mitig-blast.active .mb-body > *:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
+#slide-mitig-blast.active .mb-body > *:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
+
+/* ── Three mechanisms side by side ── */
+.mb-cols {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  flex: 1; min-height: 0;
+}
+.rl-item {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px 16px 14px 18px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+}
+.rl-item::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+}
+.rl-root::before { background: var(--orange); }
+.rl-ro::before   { background: var(--blue); }
+.rl-res::before  { background: var(--red-b); }
+
+.rl-label {
+  font-family: var(--mono); font-size: 13px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px;
+}
+.rl-root .rl-label { color: var(--orange); }
+.rl-ro .rl-label   { color: var(--blue); }
+.rl-res .rl-label  { color: var(--red-b); }
+
+.rl-head {
+  font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 11px; line-height: 1.2;
+}
+
+.rl-list { display: flex; flex-direction: column; gap: 9px; }
+.rl-point { position: relative; padding-left: 15px; }
+.rl-point::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
+.rl-root .rl-point::before { background: var(--orange); }
+.rl-ro .rl-point::before   { background: var(--blue); }
+.rl-res .rl-point::before  { background: var(--red-b); }
+.rl-point-lead { display: block; font-size: 16.5px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.rl-point-body { display: block; font-size: 16.5px; color: var(--text2); line-height: 1.46; }
+.rl-point-body strong { color: var(--text); font-weight: 700; }
+.rl-point-body code {
+  font-family: var(--mono); font-size: 15px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
+}
+
+/* ── Closing note ── */
+.mb-note {
+  flex-shrink: 0;
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 16px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+}
+.mb-note::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px; background: var(--yellow-b); }
+.mb-note-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 18.5px; font-weight: 800; color: var(--text); margin-bottom: 4px;
+}
+.mb-note-title::before { content: ''; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; background: var(--yellow-b); }
+.mb-note-body { font-size: 16.5px; color: var(--text2); line-height: 1.5; }
+.mb-note-body strong { color: var(--text); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-mitig-blast">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">02 · Blast Radius Reduction</div>
+    <div class="s-idx">09 / 17</div>
+  </div>
+
+  <div class="s-content" style="padding-top:10px;">
+    <div class="sec-heading">Blast Radius <span class="hl-orange">Reduction</span></div>
+    <div class="sec-desc">
+      Even inside its allowed privileges, a container can still do real damage if nothing bounds what it can reach, write, or consume. Rootless Mode limits who it can become, a read-only filesystem limits what it can touch, and resource limits cap what it can consume.
+    </div>
+
+    <div class="mb-body">
+
+      <div class="mb-cols">
+
+        <div class="rl-item rl-root">
+          <div class="rl-label">Mechanism 1</div>
+          <div class="rl-head">Rootless Mode · Who It Can Become</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">The Daemon Runs in a User Namespace</span>
+              <span class="rl-point-body"><code>dockerd</code>, not just the containers it manages, executes as an ordinary host account. There's no root-owned daemon process left for an attacker to eventually reach.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">UID 0 Gets Remapped</span>
+              <span class="rl-point-body">Inside the container it still looks like <code>uid=0</code>, root. The kernel silently maps that identity to a harmless, unprivileged UID on the real host.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">An Escape Lands as a Nobody</span>
+              <span class="rl-point-body">A breakout that would normally hand over full host root instead hands over that same unprivileged account, no write access to root-owned files, no loading kernel modules.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Pair It With a Non-Root <code>USER</code></span>
+              <span class="rl-point-body">Rootless protects the host if a process escapes, the Dockerfile's <code>USER</code> directive protects the container itself: without it, the app runs as root inside by default. Together, an attacker gets no root anywhere.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rl-item rl-ro">
+          <div class="rl-label">Mechanism 2</div>
+          <div class="rl-head">Read-Only Filesystem · What It Can Touch</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">The Concept</span>
+              <span class="rl-point-body">Starting a container with <code>--read-only</code> mounts its root filesystem read-only. It can only write somewhere if that path was explicitly handed to it as a volume or <code>tmpfs</code> mount.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">What It Actually Stops</span>
+              <span class="rl-point-body">A common post-exploit step is dropping a script or binary to disk to survive a restart or move laterally. A read-only root makes that fail outright, even with code execution already inside.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Pair It With a Scoped <code>tmpfs</code></span>
+              <span class="rl-point-body">Most apps only need one or two directories writable, <code>/tmp</code>, a cache folder. Mount exactly those instead of leaving the whole filesystem open by default.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rl-item rl-res">
+          <div class="rl-label">Mechanism 3</div>
+          <div class="rl-head">Resource Limits · What It Can Consume</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">The Concept</span>
+              <span class="rl-point-body"><code>--memory</code> and <code>--cpus</code> cap how much of the host a single container can use. Without them it can take as much as the host has to give.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Why It Matters</span>
+              <span class="rl-point-body">One noisy or compromised container is enough to starve every other service on the same host, <strong>no exploit required</strong>, just an unbounded process doing exactly what it was allowed to do.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Closing note -->
+      <div class="mb-note">
+        <div class="mb-note-title">The Kernel Is Still the Floor</div>
+        <div class="mb-note-body">
+          Every control above runs on top of the same host kernel every container shares. An unpatched kernel-level bug bypasses namespaces, read-only mounts, and resource limits alike, <strong>keeping it current is the one non-negotiable baseline underneath all of this</strong>.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">01</span>
+      <span class="n" onclick="goTo(1)">02</span>
+      <span class="n" onclick="goTo(2)">03</span>
+      <span class="n" onclick="goTo(3)">04</span>
+      <span class="n" onclick="goTo(4)">05</span>
+      <span class="n" onclick="goTo(5)">06</span>
+      <span class="n" onclick="goTo(6)">07</span>
+      <span class="n" onclick="goTo(7)">08</span>
+      <span class="n on" onclick="goTo(8)">09</span>
+      <span class="n" onclick="goTo(9)">10</span>
+      <span class="n" onclick="goTo(10)">11</span>
+      <span class="n" onclick="goTo(11)">12</span>
+      <span class="n" onclick="goTo(12)">13</span>
+      <span class="n" onclick="goTo(13)">14</span>
+      <span class="n" onclick="goTo(14)">15</span>
+      <span class="n" onclick="goTo(15)">16</span>
+      <span class="n" onclick="goTo(16)">17</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 8;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

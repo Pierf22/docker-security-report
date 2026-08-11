@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Docker Security · Daemon Security</title>
+<title>Docker Security · Network Security</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
@@ -127,12 +127,12 @@
   <div class="top-bar"></div>
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
-    <div class="s-topic">02 · Daemon Security</div>
-    <div class="s-idx">04 / 15</div>
+    <div class="s-topic">02 · Network Security</div>
+    <div class="s-idx">04 / 17</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
-    <div class="sec-heading">Daemon <span class="hl-purple">Security</span></div>
+    <div class="sec-heading">Network <span class="hl-purple">Security</span></div>
     <div class="sec-desc">
       Whoever can reach the Docker daemon effectively becomes root on the host. The three criticisms below show how that access ends up exposed in practice.
     </div>
@@ -216,6 +216,8 @@
       <span class="n" onclick="goTo(12)">13</span>
       <span class="n" onclick="goTo(13)">14</span>
       <span class="n" onclick="goTo(14)">15</span>
+      <span class="n" onclick="goTo(15)">16</span>
+      <span class="n" onclick="goTo(16)">17</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -225,7 +227,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-shift.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-runtime.html','slide-demo.html'];
   const CURRENT = 3;
 
   function goTo(idx) {
