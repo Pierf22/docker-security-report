@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Hardened Images &amp; Vulnerability Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-hardened .sec-heading { font-size: 58.5px; margin-bottom: 6px; }
+#slide-hardened .sec-desc    { margin-bottom: 12px; font-size: 21.5px; line-height: 1.55; max-width: none; }
+
+.hi-body {
+  display: flex; flex-direction: column; gap: 10px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 5px;
+}
+.hi-body > * { opacity: 0; transform: translateY(14px); }
+#slide-hardened.active .hi-body > *:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
+#slide-hardened.active .hi-body > *:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
+
+/* ── Three mechanisms side by side ── */
+.hi-cols {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  flex: 1; min-height: 0;
+}
+.rl-item {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px 16px 14px 18px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+}
+.rl-item::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+}
+.rl-images::before  { background: var(--green); }
+.rl-check::before   { background: var(--orange); }
+.rl-rebuild::before { background: var(--blue); }
+
+.rl-label {
+  font-family: var(--mono); font-size: 13px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px;
+}
+.rl-images .rl-label  { color: var(--green); }
+.rl-check .rl-label   { color: var(--orange); }
+.rl-rebuild .rl-label { color: var(--blue); }
+
+.rl-head {
+  font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 11px; line-height: 1.2;
+}
+
+.rl-list { display: flex; flex-direction: column; gap: 9px; }
+.rl-point { position: relative; padding-left: 15px; }
+.rl-point::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
+.rl-images .rl-point::before  { background: var(--green); }
+.rl-check .rl-point::before   { background: var(--orange); }
+.rl-rebuild .rl-point::before { background: var(--blue); }
+.rl-point-lead { display: block; font-size: 16.5px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.rl-point-body { display: block; font-size: 16.5px; color: var(--text2); line-height: 1.46; }
+.rl-point-body strong { color: var(--text); font-weight: 700; }
+.rl-point-body code {
+  font-family: var(--mono); font-size: 15px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
+}
+
+/* ── Closing note ── */
+.hi-note {
+  flex-shrink: 0;
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 16px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+}
+.hi-note::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px; background: var(--yellow-b); }
+.hi-note-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 18.5px; font-weight: 800; color: var(--text); margin-bottom: 4px;
+}
+.hi-note-title::before { content: ''; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; background: var(--yellow-b); }
+.hi-note-body { font-size: 16.5px; color: var(--text2); line-height: 1.5; }
+.hi-note-body strong { color: var(--text); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-hardened">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">03 · Hardened Images &amp; Vulnerability Management</div>
+    <div class="s-idx">13 / 15</div>
+  </div>
+
+  <div class="s-content" style="padding-top:10px;">
+    <div class="sec-heading">Hardened <span class="hl-green">Images</span></div>
+    <div class="sec-desc">
+      Picking a good base image and checking it before deploying is only half the job. An image that was clean on day one doesn't stay clean on its own, keeping it safe takes ongoing upkeep, not a one-time check.
+    </div>
+
+    <div class="hi-body">
+
+      <div class="hi-cols">
+
+        <div class="rl-item rl-images">
+          <div class="rl-label">Mechanism 1</div>
+          <div class="rl-head">Hardened Base Images · Docker-Maintained</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">The Concept</span>
+              <span class="rl-point-body">Docker Hardened Images (<code>docs.docker.com/dhi</code>) are minimal, production-ready images maintained by Docker itself, dropping straight into an existing workflow with no other changes needed.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Minimal by Design</span>
+              <span class="rl-point-body">Distroless variants strip out everything a running service doesn't need, cutting the attack surface by up to 95%.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Near-Zero CVEs</span>
+              <span class="rl-point-body">Kept that way through continuous scanning and patching on Docker's side, not a one-time audit at release.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rl-item rl-check">
+          <div class="rl-label">Mechanism 2</div>
+          <div class="rl-head">Check Before You Deploy · Fixed Tag, Verified</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">Pin a Fixed Tag</span>
+              <span class="rl-point-body">Use a specific version tag instead of a floating one like <code>:latest</code>, so the image that gets checked is exactly the one that gets deployed.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Check It on Docker's Site</span>
+              <span class="rl-point-body">Docker's own site shows the vulnerability report for that exact tag, broken down by severity, before it's ever pulled.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Re-Check on Every Bump</span>
+              <span class="rl-point-body">Moving the pin to a newer tag means a new report, treat it as a new check, not a formality.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rl-item rl-rebuild">
+          <div class="rl-label">Mechanism 3</div>
+          <div class="rl-head">Rebuild Regularly · Images Don't Patch Themselves</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">The Concept</span>
+              <span class="rl-point-body">An image is immutable once built, so nothing patched after that point reaches a container running from it.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Why It Matters</span>
+              <span class="rl-point-body">An image that was clean on day one can go stale within months, as new CVEs surface in packages already baked in.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Pair It With the Vuln Check</span>
+              <span class="rl-point-body">Every scheduled rebuild is another chance to catch a newly disclosed vulnerability on the pinned tag before it ships.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Closing note -->
+      <div class="hi-note">
+        <div class="hi-note-title">An Image Is a Snapshot, Not a Guarantee</div>
+        <div class="hi-note-body">
+          Signing proves an image wasn't tampered with, it says nothing about whether it's still safe six months later. A hardened base image, a fixed-tag vulnerability check, and a regular rebuild cadence are what keep that guarantee current.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">00</span>
+      <span class="n" onclick="goTo(1)">01</span>
+      <span class="n" onclick="goTo(2)">02</span>
+      <span class="n" onclick="goTo(3)">03</span>
+      <span class="n" onclick="goTo(4)">04</span>
+      <span class="n" onclick="goTo(5)">05</span>
+      <span class="n" onclick="goTo(6)">06</span>
+      <span class="n" onclick="goTo(7)">07</span>
+      <span class="n" onclick="goTo(8)">08</span>
+      <span class="n" onclick="goTo(9)">09</span>
+      <span class="n" onclick="goTo(10)">10</span>
+      <span class="n" onclick="goTo(11)">11</span>
+      <span class="n on" onclick="goTo(12)">12</span>
+      <span class="n" onclick="goTo(13)">13</span>
+      <span class="n" onclick="goTo(14)">14</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 12;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

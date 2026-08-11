@@ -3,138 +3,90 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Docker Security · Modern BCPs · Image Integrity &amp; Cosign</title>
+<title>Docker Security · Image Signing &amp; Verification · Cosign</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="slides.css"/>
 <style>
-#slide-9 .sec-heading { font-size: 40px; margin-bottom: 5px; }
-#slide-9 .sec-desc    { margin-bottom: 10px; font-size: 12.5px; }
+#slide-9 .sec-heading { font-size: 58.5px; margin-bottom: 6px; }
+#slide-9 .sec-desc    { margin-bottom: 12px; font-size: 21.5px; line-height: 1.55; max-width: none; }
 
-.s9-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  flex: 1; overflow: hidden; padding-bottom: 5px;
+.si-body {
+  display: flex; flex-direction: column; gap: 10px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 5px;
 }
+.si-body > * { opacity: 0; transform: translateY(14px); }
+#slide-9.active .si-body > *:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
+#slide-9.active .si-body > *:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
 
-.s9-col {
-  border-radius: 10px; border: 1px solid var(--border);
-  background: var(--surf); padding: 14px 16px;
-  display: flex; flex-direction: column; gap: 0;
+/* ── Three mechanisms side by side ── */
+.si-cols {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  flex: 1; min-height: 0;
+}
+.rl-item {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px 16px 14px 18px;
+  display: flex; flex-direction: column;
   position: relative; overflow: hidden;
-  opacity: 0; transform: translateY(14px);
+  box-shadow: 0 4px 14px rgba(15,23,42,0.05);
 }
-.s9-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
-.s9-left::before  { background: linear-gradient(90deg, var(--green), var(--cyan)); }
-.s9-right::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
-
-#slide-9.active .s9-col:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
-#slide-9.active .s9-col:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.32s, transform 0.45s 0.32s; }
-
-/* ── Objective bar ── */
-.obj-bar {
-  flex-shrink: 0; margin-bottom: 11px;
-  background: var(--surf2); border: 1px solid var(--border2);
-  border-left: 3px solid var(--cyan); border-radius: 0 7px 7px 0;
-  padding: 7px 13px;
+.rl-item::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
 }
-.ob-label { font-family: var(--mono); font-size: 8px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); margin-bottom: 3px; }
-.ob-text  { font-size: 11px; color: var(--text2); line-height: 1.5; }
-.ob-text strong { color: var(--text); font-weight: 700; }
+.rl-registry::before { background: var(--blue); }
+.rl-crypto::before   { background: var(--purple); }
+.rl-flow::before      { background: var(--green); }
 
-/* ── BCP blocks ── */
-.bcp-block { flex-shrink: 0; margin-bottom: 10px; }
-.bcp-block:last-of-type { margin-bottom: 0; }
-
-.bcp-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
-.bcp-badge {
-  font-family: var(--mono); font-size: 8.5px; font-weight: 800;
-  padding: 2px 9px; border-radius: 3px; flex-shrink: 0; border: 1px solid;
+.rl-label {
+  font-family: var(--mono); font-size: 13px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px;
 }
-.bb-green { background: var(--green-dim); border-color: rgba(5,150,105,0.28); color: var(--green); }
-.bb-cyan  { background: var(--cyan-dim);  border-color: rgba(8,145,178,0.28);  color: var(--cyan); }
-.bb-blue  { background: var(--blue-dim2); border-color: rgba(37,99,235,0.28);  color: var(--blue); }
-.bb-purp  { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.28); color: #a78bfa; }
+.rl-registry .rl-label { color: var(--blue); }
+.rl-crypto .rl-label   { color: var(--purple); }
+.rl-flow .rl-label      { color: var(--green); }
 
-.bcp-title { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.rl-head {
+  font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 11px; line-height: 1.2;
+}
 
-.bcp-body { font-size: 11px; color: var(--text2); line-height: 1.6; margin-bottom: 5px; }
-.bcp-body strong { color: var(--text); font-weight: 700; }
-.bcp-body code {
-  font-family: var(--mono); font-size: 9.5px;
+.rl-list { display: flex; flex-direction: column; gap: 9px; }
+.rl-point { position: relative; padding-left: 15px; }
+.rl-point::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
+.rl-registry .rl-point::before { background: var(--blue); }
+.rl-crypto .rl-point::before   { background: var(--purple); }
+.rl-flow .rl-point::before      { background: var(--green); }
+.rl-point-lead { display: block; font-size: 16.5px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.rl-point-body { display: block; font-size: 16.5px; color: var(--text2); line-height: 1.46; }
+.rl-point-body strong { color: var(--text); font-weight: 700; }
+.rl-point-body code {
+  font-family: var(--mono); font-size: 15px;
   background: var(--surf2); border-radius: 3px;
-  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+  padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
 }
 
-/* ── Code block ── */
-.cmd-block {
-  background: #1a2333; border: 1px solid var(--border2);
-  border-radius: 5px; padding: 6px 10px; margin: 4px 0;
-  font-family: var(--mono); font-size: 9px; line-height: 1.75;
-  color: var(--cyan);
+/* ── Closing note ── */
+.si-note {
+  flex-shrink: 0;
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 16px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 3px 12px rgba(15,23,42,0.04);
 }
-.c-dim { color: #4b6080; }
-.c-key { color: var(--orange); }
-.c-val { color: #86efac; }
-
-/* ── Bullet list ── */
-.bcp-bullets { display: flex; flex-direction: column; gap: 3px; }
-.bcp-item { display: flex; align-items: flex-start; gap: 6px; font-size: 10.5px; color: var(--text2); line-height: 1.5; }
-.bcp-item::before { content: '▸'; font-family: var(--mono); font-size: 9.5px; margin-top: 1px; flex-shrink: 0; }
-.s9-left  .bcp-item::before { color: var(--green); }
-.s9-right .bcp-item::before { color: var(--cyan); }
-.bcp-item strong { color: var(--text); font-weight: 700; }
-.bcp-item code {
-  font-family: var(--mono); font-size: 9px;
+.si-note::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px; background: var(--cyan); }
+.si-note-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 18.5px; font-weight: 800; color: var(--text); margin-bottom: 4px;
+}
+.si-note-title::before { content: ''; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; background: var(--cyan); }
+.si-note-body { font-size: 16.5px; color: var(--text2); line-height: 1.5; }
+.si-note-body strong { color: var(--text); font-weight: 700; }
+.si-note-body code {
+  font-family: var(--mono); font-size: 15px;
   background: var(--surf2); border-radius: 3px;
-  padding: 1px 4px; color: var(--cyan); border: 1px solid var(--border2);
+  padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
 }
-
-/* ── Flow diagram (signing chain) ── */
-.sign-chain { display: flex; align-items: center; gap: 4px; margin: 5px 0; flex-wrap: wrap; }
-.sc-node {
-  border-radius: 5px; padding: 4px 9px;
-  font-family: var(--mono); font-size: 8.5px; font-weight: 700;
-  border: 1px solid;
-}
-.sc-oidc  { background: var(--blue-dim2); border-color: rgba(37,99,235,0.28); color: var(--blue); }
-.sc-cert  { background: var(--cyan-dim);  border-color: rgba(8,145,178,0.28);  color: var(--cyan); }
-.sc-sig   { background: var(--green-dim); border-color: rgba(5,150,105,0.28);  color: var(--green); }
-.sc-reg   { background: var(--surf2);     border-color: var(--border2);         color: var(--text2); }
-.sc-arr   { color: var(--text3); font-size: 11px; }
-
-/* ── Divider ── */
-.sec-div { height: 1px; background: var(--border2); margin: 9px 0; flex-shrink: 0; }
-
-/* ── Multi-sig chain ── */
-.multisig { display: flex; flex-direction: column; gap: 3px; margin: 5px 0; }
-.ms-row {
-  display: flex; align-items: center; gap: 7px;
-  padding: 4px 9px; border-radius: 5px; border: 1px solid;
-  font-size: 10px;
-}
-.ms-vendor { background: var(--blue-dim2); border-color: rgba(37,99,235,0.22); color: var(--blue); }
-.ms-ci     { background: var(--cyan-dim);  border-color: rgba(8,145,178,0.22);  color: var(--cyan); }
-.ms-scan   { background: var(--green-dim); border-color: rgba(5,150,105,0.22);  color: var(--green); }
-.ms-icon { font-family: var(--mono); font-size: 9px; font-weight: 800; flex-shrink: 0; }
-.ms-label { font-weight: 600; }
-.ms-desc  { font-size: 9px; color: var(--text3); margin-left: auto; }
-
-/* ── Policy gate ── */
-.gate-flow {
-  display: flex; align-items: center; gap: 5px; margin-top: 5px; flex-wrap: wrap;
-}
-.gf-node {
-  padding: 4px 10px; border-radius: 4px; border: 1px solid;
-  font-family: var(--mono); font-size: 8.5px; font-weight: 700;
-}
-.gf-req  { background: var(--blue-dim2); border-color: rgba(37,99,235,0.28); color: var(--blue); }
-.gf-ctrl { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.28); color: #a78bfa; }
-.gf-pass { background: var(--green-dim); border-color: rgba(5,150,105,0.28); color: var(--green); }
-.gf-fail { background: var(--red-dim2);  border-color: rgba(225,29,72,0.28);  color: var(--red-b); }
-.gf-arr  { color: var(--text3); font-size: 11px; }
 </style>
 </head>
 <body>
@@ -144,165 +96,95 @@
   <div class="top-bar"></div>
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
-    <div class="s-topic">03 · Modern BCPs · Image Integrity &amp; Cosign</div>
-    <div class="s-idx">13 / 17</div>
+    <div class="s-topic">03 · Image Signing &amp; Verification · Cosign</div>
+    <div class="s-idx">12 / 15</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
-    <div class="sec-label">Criterion 2 · Modern Best Current Practices</div>
-    <div class="sec-heading">Image Integrity &amp; <span class="hl-cyan">Supply Chain BCPs</span></div>
+    <div class="sec-heading">Sign &amp; <span class="hl-cyan">Verify</span> With Cosign</div>
     <div class="sec-desc">
-      Each control below maps directly to a criticism from the previous slide — enforcing <strong>cryptographic provenance</strong> and absolute byte-for-byte build determinism across an un-tamperable supply chain.
+      With Docker Content Trust retired, <strong>Cosign</strong> is the practical replacement for signing and verifying image authenticity: it needs no separate trust server, and it's built directly into the OCI registry model.
     </div>
 
-    <div class="s9-body">
+    <div class="si-body">
 
-      <!-- LEFT: Tag hardening + Cosign -->
-      <div class="s9-col s9-left">
+      <div class="si-cols">
 
-        <!-- BCP 1: SHA256 digests -->
-        <div class="bcp-block">
-          <div class="bcp-header">
-            <span class="bcp-badge bb-green">ELIMINATES MUTABLE TAGS</span>
-            <span class="bcp-title">Tag Hardening via Immutable SHA256 Digests</span>
-          </div>
-          <div class="bcp-body">
-            Deprecate mutable semantic tags entirely. <strong>Pin every image to its SHA256 content hash</strong> directly in source code — this completely prevents silent image overrides regardless of what the publisher does to the tag.
-          </div>
-          <div class="cmd-block"><span class="c-dim"># Mutable — DO NOT USE in production</span>
-FROM alpine:<span style="color:var(--red-b)">latest</span>
-
-<span class="c-dim"># Immutable — byte-for-byte deterministic</span>
-FROM alpine@sha256:<span class="c-val">d5a1e63...</span></div>
-          <div class="bcp-bullets">
-            <div class="bcp-item">The digest is computed from the <strong>manifest content hash</strong> — any change to the image, including a tag overwrite, produces a different digest and breaks the build.</div>
-            <div class="bcp-item">Use <code>docker pull alpine:3.19 --quiet</code> → <code>docker inspect --format '{{.RepoDigests}}'</code> to extract the pinnable digest after auditing.</div>
-            <div class="bcp-item">Automate digest updates with <strong>Renovate Bot</strong> or <strong>Dependabot</strong> — get PRs for digest bumps with changelogs, not silent pulls.</div>
+        <div class="rl-item rl-registry">
+          <div class="rl-label">Where It Lives</div>
+          <div class="rl-head">Registry-Native, Not a Trust Server</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">No Separate Trust Server</span>
+              <span class="rl-point-body">The signature is stored <strong>alongside the image itself</strong>, as a native artifact in any OCI-compliant registry, nothing extra to run or maintain, unlike Notary v1.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Signs the Digest, Not the Tag</span>
+              <span class="rl-point-body">Cosign signs the image's content digest. A tag can be reassigned to a different image at any time, the digest can't, so the signature stays bound to the exact bytes that were built.</span>
+            </div>
           </div>
         </div>
 
-        <div class="sec-div"></div>
+        <div class="rl-item rl-crypto">
+          <div class="rl-label">Default Cryptography</div>
+          <div class="rl-head">SHA256 &amp; Elliptic Curve</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">1 · Hash With SHA256</span>
+              <span class="rl-point-body">The image manifest is canonically encoded and hashed with <strong>SHA256</strong>, producing the digest that actually gets signed, not the tag, not the raw layers.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">2 · Sign With ECDSA (P-256)</span>
+              <span class="rl-point-body"><code>cosign generate-key-pair</code> creates an <strong>ECDSA key pair on the P-256 elliptic curve</strong> by default; that private key signs the SHA256 digest, and the result is base64-encoded for storage in the registry.</span>
+            </div>
+          </div>
+        </div>
 
-        <!-- BCP 2: Cosign / Sigstore -->
-        <div class="bcp-block">
-          <div class="bcp-header">
-            <span class="bcp-badge bb-cyan">REPLACES DCT</span>
-            <span class="bcp-title">Keyless Image Signing — Sigstore Cosign</span>
+        <div class="rl-item rl-flow">
+          <div class="rl-label">Workflow</div>
+          <div class="rl-head">Sign, Verify, Enforce</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">Sign at Build</span>
+              <span class="rl-point-body"><code>cosign sign</code> runs right after the image is pushed, as part of the CI pipeline, not a manual step added later.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Verify, Then Enforce</span>
+              <span class="rl-point-body"><code>cosign verify</code> checks the signature before deployment, an unsigned or mismatched image is rejected outright, not just flagged.</span>
+            </div>
           </div>
-          <div class="bcp-body">
-            The modern BCP replacing Docker Content Trust. Cosign signs image manifests as <strong>native OCI artifacts stored inside the registry</strong> — no external Notary server required. Keyless signing uses short-lived OIDC-bound certificates, eliminating the risk of long-lived key leakage.
-          </div>
-          <div class="sign-chain">
-            <span class="sc-node sc-oidc">GitHub Actions OIDC</span>
-            <span class="sc-arr">→</span>
-            <span class="sc-node sc-cert">Fulcio CA · short-lived cert</span>
-            <span class="sc-arr">→</span>
-            <span class="sc-node sc-sig">Cosign signs digest</span>
-            <span class="sc-arr">→</span>
-            <span class="sc-node sc-reg">OCI registry · sig stored inline</span>
-          </div>
-          <div class="cmd-block"><span class="c-dim"># Sign (keyless — no private key to manage)</span>
-<span class="c-key">cosign</span> sign <span class="c-val">registry.io/myapp@sha256:d5a1e...</span>
-
-<span class="c-dim"># Verify before pulling</span>
-<span class="c-key">cosign</span> verify --certificate-identity-regexp \
-  <span class="c-val">"github.com/org/repo"</span> \
-  --certificate-oidc-issuer <span class="c-val">"https://token.actions.githubusercontent.com"</span> \
-  registry.io/myapp@sha256:d5a1e...</div>
         </div>
 
       </div>
 
-      <!-- RIGHT: Notary v2 + Policy gates -->
-      <div class="s9-col s9-right">
-
-        <!-- BCP 3: Notary v2 / Notation -->
-        <div class="bcp-block">
-          <div class="bcp-header">
-            <span class="bcp-badge bb-blue">ENTERPRISE MULTI-SIG</span>
-            <span class="bcp-title">Notary Project v2 / Notation — Multi-Signature Chains</span>
-          </div>
-          <div class="bcp-body">
-            OCI-compliant Notary v2 supports <strong>multi-party signature verification</strong> — vendor validation, CI build confirmation, and static scanner approval are cryptographically chained before the runtime layer is trusted. Solves DCT's single-signer limitation.
-          </div>
-          <div class="multisig">
-            <div class="ms-row ms-vendor">
-              <span class="ms-icon">①</span>
-              <span class="ms-label">Vendor signs base image</span>
-              <span class="ms-desc">upstream provenance</span>
-            </div>
-            <div class="ms-row ms-ci">
-              <span class="ms-icon">②</span>
-              <span class="ms-label">CI pipeline signs build artifact</span>
-              <span class="ms-desc">build integrity</span>
-            </div>
-            <div class="ms-row ms-scan">
-              <span class="ms-icon">③</span>
-              <span class="ms-label">Security scanner signs after scan</span>
-              <span class="ms-desc">vulnerability gate</span>
-            </div>
-          </div>
-          <div class="bcp-body" style="margin-top:5px;">
-            All three signatures are stored as <strong>OCI reference types</strong> in the same registry — no external database, fully OCI Spec compliant, portable across any compliant registry.
-          </div>
-          <div class="cmd-block"><span class="c-dim"># Sign with Notation</span>
-<span class="c-key">notation</span> sign registry.io/myapp@sha256:d5a...
-<span class="c-dim"># Verify full chain</span>
-<span class="c-key">notation</span> verify registry.io/myapp@sha256:d5a...</div>
+      <!-- Closing note -->
+      <div class="si-note">
+        <div class="si-note-title">Content, Not a Name</div>
+        <div class="si-note-body">
+          Because the signature is bound to a SHA256 digest instead of a mutable tag, verifying it answers one question precisely: <strong>are these exactly the bytes that were signed</strong>, regardless of what tag currently points at them.
         </div>
-
-        <div class="sec-div"></div>
-
-        <!-- BCP 4: Policy enforcement -->
-        <div class="bcp-block">
-          <div class="bcp-header">
-            <span class="bcp-badge bb-purp">POLICY GATE</span>
-            <span class="bcp-title">Admission Controllers — Kyverno / Gatekeeper</span>
-          </div>
-          <div class="bcp-body">
-            Implement admission controllers inside production clusters to evaluate signatures <strong>before execution</strong> — any container that fails verification is explicitly blocked at the Kubernetes API server, before the scheduler ever sees it.
-          </div>
-          <div class="gate-flow">
-            <span class="gf-node gf-req">kubectl apply</span>
-            <span class="gf-arr">→</span>
-            <span class="gf-node gf-ctrl">Kyverno / Gatekeeper</span>
-            <span class="gf-arr">→</span>
-            <span class="gf-node gf-pass">sig valid ✓ ADMIT</span>
-            <span class="gf-arr">/</span>
-            <span class="gf-node gf-fail">sig missing ✗ DENY</span>
-          </div>
-          <div class="bcp-bullets" style="margin-top:6px;">
-            <div class="bcp-item"><strong>Kyverno</strong> — native Kubernetes policy engine; verifies Cosign/Notation signatures via <code>verifyImages</code> rules in YAML, zero custom code.</div>
-            <div class="bcp-item"><strong>OPA Gatekeeper</strong> — Rego-based policies; flexible multi-condition gates combining signature, digest pinning, and registry allow-list checks.</div>
-            <div class="bcp-item">Both can enforce <strong>digest-only pulls</strong> cluster-wide — blocking any workload referencing a mutable tag, regardless of team.</div>
-          </div>
-        </div>
-
       </div>
 
     </div>
   </div>
 
   <div class="s-foot">
-    <div class="foot-left">SHA256 digest pinning · Sigstore Cosign · Keyless OIDC signing · Notary Project v2 · Kyverno · OPA Gatekeeper</div>
     <div class="slide-nums">
-      <span class="n" onclick="goTo(0)">01</span>
-      <span class="n" onclick="goTo(1)">02</span>
-      <span class="n" onclick="goTo(2)">03</span>
-      <span class="n" onclick="goTo(3)">04</span>
-      <span class="n" onclick="goTo(4)">05</span>
-      <span class="n" onclick="goTo(5)">06</span>
-      <span class="n" onclick="goTo(6)">07</span>
-      <span class="n" onclick="goTo(7)">08</span>
-      <span class="n" onclick="goTo(8)">09</span>
-      <span class="n" onclick="goTo(9)">10</span>
-      <span class="n" onclick="goTo(10)">11</span>
-      <span class="n" onclick="goTo(11)">12</span>
-      <span class="n on" onclick="goTo(12)">13</span>
-      <span class="n" onclick="goTo(13)">14</span>
-      <span class="n" onclick="goTo(14)">15</span>
-      <span class="n" onclick="goTo(15)">16</span>
-      <span class="n" onclick="goTo(16)">17</span>
+      <span class="n" onclick="goTo(0)">00</span>
+      <span class="n" onclick="goTo(1)">01</span>
+      <span class="n" onclick="goTo(2)">02</span>
+      <span class="n" onclick="goTo(3)">03</span>
+      <span class="n" onclick="goTo(4)">04</span>
+      <span class="n" onclick="goTo(5)">05</span>
+      <span class="n" onclick="goTo(6)">06</span>
+      <span class="n" onclick="goTo(7)">07</span>
+      <span class="n" onclick="goTo(8)">08</span>
+      <span class="n" onclick="goTo(9)">09</span>
+      <span class="n" onclick="goTo(10)">10</span>
+      <span class="n on" onclick="goTo(11)">11</span>
+      <span class="n" onclick="goTo(12)">12</span>
+      <span class="n" onclick="goTo(13)">13</span>
+      <span class="n" onclick="goTo(14)">14</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -312,8 +194,8 @@ FROM alpine@sha256:<span class="c-val">d5a1e63...</span></div>
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-8.html','slide-9.html','slide-12.html','slide-insecure-ex.html','slide-mitig-runtime.html','slide-demo.html'];
-  const CURRENT = 12;
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-demo.html'];
+  const CURRENT = 11;
 
   function goTo(idx) {
     const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
