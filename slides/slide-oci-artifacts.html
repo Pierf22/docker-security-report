@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker Security · Demo Context — OCI &amp; OCI Artifacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="slides.css"/>
+<style>
+#slide-oci-artifacts .sec-heading { font-size: 52px; margin-bottom: 6px; }
+#slide-oci-artifacts .sec-desc    { margin-bottom: 12px; font-size: 21.5px; line-height: 1.55; max-width: none; }
+
+.so-body {
+  display: flex; flex-direction: column; gap: 10px;
+  flex: 1; min-height: 0; overflow: hidden; padding-bottom: 5px;
+}
+.so-body > * { opacity: 0; transform: translateY(14px); }
+#slide-oci-artifacts.active .so-body > *:nth-child(1) { opacity:1; transform:none; transition: opacity 0.45s 0.18s, transform 0.45s 0.18s; }
+#slide-oci-artifacts.active .so-body > *:nth-child(2) { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
+
+/* ── Three columns side by side ── */
+.so-cols {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  flex: 1; min-height: 0;
+}
+.rl-item {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px 16px 14px 18px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+}
+.rl-item::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+}
+.rl-standard::before { background: var(--blue); }
+.rl-artifact::before { background: var(--purple); }
+.rl-trust::before     { background: var(--red-b); }
+
+.rl-label {
+  font-family: var(--mono); font-size: 13px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px;
+}
+.rl-standard .rl-label { color: var(--blue); }
+.rl-artifact .rl-label { color: var(--purple); }
+.rl-trust .rl-label     { color: var(--red-b); }
+
+.rl-head {
+  font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 11px; line-height: 1.2;
+}
+
+.rl-list { display: flex; flex-direction: column; gap: 9px; }
+.rl-point { position: relative; padding-left: 15px; }
+.rl-point::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
+.rl-standard .rl-point::before { background: var(--blue); }
+.rl-artifact .rl-point::before { background: var(--purple); }
+.rl-trust .rl-point::before     { background: var(--red-b); }
+.rl-point-lead { display: block; font-size: 16.5px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.rl-point-body { display: block; font-size: 16.5px; color: var(--text2); line-height: 1.46; }
+.rl-point-body strong { color: var(--text); font-weight: 700; }
+.rl-point-body code {
+  font-family: var(--mono); font-size: 15px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
+}
+
+/* ── Closing note ── */
+.so-note {
+  flex-shrink: 0;
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 16px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+}
+.so-note::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px; background: var(--yellow-b); }
+.so-note-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 18.5px; font-weight: 800; color: var(--text); margin-bottom: 4px;
+}
+.so-note-title::before { content: ''; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; background: var(--yellow-b); }
+.so-note-body { font-size: 16.5px; color: var(--text2); line-height: 1.5; }
+.so-note-body strong { color: var(--text); font-weight: 700; }
+.so-note-body code {
+  font-family: var(--mono); font-size: 15px;
+  background: var(--surf2); border-radius: 3px;
+  padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<div class="slide" id="slide-oci-artifacts">
+  <div class="top-bar"></div>
+  <div class="s-header">
+    <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
+    <div class="s-topic">Part 2 · OCI &amp; OCI Artifacts — Demo Context</div>
+    <div class="s-idx">15 / 16</div>
+  </div>
+
+  <div class="s-content" style="padding-top:10px;">
+    <div class="sec-heading">Demo: <span class="hl-cyan">OCI &amp; OCI Artifacts</span></div>
+    <div class="sec-desc">
+      Before the attack: what OCI actually standardizes, what an <strong>artifact</strong> is once you leave plain container images behind, and why nothing in the spec stops a client from trusting one blindly.
+    </div>
+
+    <div class="so-body">
+
+      <div class="so-cols">
+
+        <div class="rl-item rl-standard">
+          <div class="rl-label">The Standard</div>
+          <div class="rl-head">OCI · One Format, Every Registry</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">The Problem It Solved</span>
+              <span class="rl-point-body">Before OCI (2015, Linux Foundation), every runtime and registry had its own proprietary image format. <code>docker pull</code> only worked with Docker's own infrastructure.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Three Specs, Three Jobs</span>
+              <span class="rl-point-body"><strong>Image Spec</strong> defines layers, config and manifest. <strong>Runtime Spec</strong> defines how a runtime like <code>runc</code> starts a container from that image. <strong>Distribution Spec</strong> defines the HTTP API a registry exposes for push and pull.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Why It Matters</span>
+              <span class="rl-point-body">Docker Hub, GHCR, ECR, a private Harbor instance, all interchangeable to any client, because they all speak the exact same Distribution API.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rl-item rl-artifact">
+          <div class="rl-label">Beyond Images</div>
+          <div class="rl-head">Artifacts · Anything, Same API</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">The Concept</span>
+              <span class="rl-point-body">The Distribution Spec never requires a manifest to point at container layers. It can just as easily reference a <strong>Compose file</strong> pushed to a registry, or a <strong>Cosign signature</strong> sitting next to the image it signs, that's an <strong>OCI artifact</strong>.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">Manifest &amp; Annotations</span>
+              <span class="rl-point-body">Every artifact manifest carries a <code>mediaType</code> and free-form <strong>annotations</strong>, arbitrary key-value metadata describing it. What those values mean is entirely up to whatever tool reads them.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">How Clients Consume Them</span>
+              <span class="rl-point-body">A client, <code>docker compose</code>, <code>cosign</code>, <code>oras</code>, pulls the manifest and acts on its fields locally: writing a file, verifying a signature, rendering a chart.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rl-item rl-trust">
+          <div class="rl-label">Where Trust Ends</div>
+          <div class="rl-head">Data, Not a Guarantee</div>
+          <div class="rl-list">
+            <div class="rl-point">
+              <span class="rl-point-lead">No Validation Built Into the Spec</span>
+              <span class="rl-point-body">OCI doesn't mandate that a registry or client sanitize an annotation's value, its format, or what it might resolve to on disk.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">It's the Client's Job</span>
+              <span class="rl-point-body">Whatever a tool does with an annotation, join it into a local path, execute it, render it, is a decision that tool alone is responsible for securing.</span>
+            </div>
+            <div class="rl-point">
+              <span class="rl-point-lead">What's Coming Next</span>
+              <span class="rl-point-body">The demo that follows shows exactly what happens when that responsibility is skipped, one unchecked annotation, one file written outside where it should ever land.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Closing note -->
+      <div class="so-note">
+        <div class="so-note-title">An Artifact Is a Promise, Not a Proof</div>
+        <div class="so-note-body">
+          The registry stores bytes and metadata, nothing more. Whether an annotation is safe to treat as a filesystem path is never checked by the spec itself, <strong>that gap is exactly what CVE-2025-62725 walks through next</strong>.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="s-foot">
+    <div class="slide-nums">
+      <span class="n" onclick="goTo(0)">00</span>
+      <span class="n" onclick="goTo(1)">01</span>
+      <span class="n" onclick="goTo(2)">02</span>
+      <span class="n" onclick="goTo(3)">03</span>
+      <span class="n" onclick="goTo(4)">04</span>
+      <span class="n" onclick="goTo(5)">05</span>
+      <span class="n" onclick="goTo(6)">06</span>
+      <span class="n" onclick="goTo(7)">07</span>
+      <span class="n" onclick="goTo(8)">08</span>
+      <span class="n" onclick="goTo(9)">09</span>
+      <span class="n" onclick="goTo(10)">10</span>
+      <span class="n" onclick="goTo(11)">11</span>
+      <span class="n" onclick="goTo(12)">12</span>
+      <span class="n" onclick="goTo(13)">13</span>
+      <span class="n on" onclick="goTo(14)">14</span>
+      <span class="n" onclick="goTo(15)">15</span>
+    </div>
+    <div class="nav-hint">
+      <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-oci-artifacts.html','slide-demo.html'];
+  const CURRENT = 14;
+
+  function goTo(idx) {
+    const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
+    if (next === CURRENT) return;
+    document.querySelector('.slide').classList.remove('active');
+    setTimeout(() => { location.href = PAGES[next]; }, 300);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); goTo(CURRENT + 1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key))    { e.preventDefault(); goTo(CURRENT - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) dx < 0 ? goTo(CURRENT + 1) : goTo(CURRENT - 1);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.slide').classList.add('active');
+  }));
+</script>
+</body>
+</html>

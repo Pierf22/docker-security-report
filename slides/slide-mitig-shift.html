@@ -35,17 +35,17 @@
 .rl-item::before {
   content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
 }
-.rl-cap::before { background: var(--red-b); }
-.rl-priv::before { background: var(--orange); }
-.rl-nnp::before  { background: var(--yellow-b); }
+.rl-cap::before { background: var(--orange); }
+.rl-priv::before { background: var(--blue); }
+.rl-nnp::before  { background: var(--red-b); }
 
 .rl-label {
   font-family: var(--mono); font-size: 13px; font-weight: 800;
   letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px;
 }
-.rl-cap .rl-label  { color: var(--red-b); }
-.rl-priv .rl-label { color: var(--orange); }
-.rl-nnp .rl-label  { color: var(--yellow-b); }
+.rl-cap .rl-label  { color: var(--orange); }
+.rl-priv .rl-label { color: var(--blue); }
+.rl-nnp .rl-label  { color: var(--red-b); }
 
 .rl-head {
   font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 11px; line-height: 1.2;
@@ -54,9 +54,9 @@
 .rl-list { display: flex; flex-direction: column; gap: 9px; }
 .rl-point { position: relative; padding-left: 15px; }
 .rl-point::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
-.rl-cap .rl-point::before  { background: var(--red-b); }
-.rl-priv .rl-point::before { background: var(--orange); }
-.rl-nnp .rl-point::before  { background: var(--yellow-b); }
+.rl-cap .rl-point::before  { background: var(--orange); }
+.rl-priv .rl-point::before { background: var(--blue); }
+.rl-nnp .rl-point::before  { background: var(--red-b); }
 .rl-point-lead { display: block; font-size: 16.5px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
 .rl-point-body { display: block; font-size: 16.5px; color: var(--text2); line-height: 1.46; }
 .rl-point-body strong { color: var(--text); font-weight: 700; }
@@ -75,7 +75,7 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">02 · Privilege Control</div>
-    <div class="s-idx">08 / 15</div>
+    <div class="s-idx">08 / 16</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
@@ -163,6 +163,7 @@
       <span class="n" onclick="goTo(12)">12</span>
       <span class="n" onclick="goTo(13)">13</span>
       <span class="n" onclick="goTo(14)">14</span>
+      <span class="n" onclick="goTo(15)">15</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -172,7 +173,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-oci-artifacts.html','slide-demo.html'];
   const CURRENT = 7;
 
   function goTo(idx) {

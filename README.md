@@ -70,11 +70,11 @@ docker-security-report/
 │   ├── slides.css           # shared design system (CSS variables, layout, nav)
 │   ├── slide-*.html         # slides 02–14
 │   └── assets/              # images referenced by slides
-│       ├── docker_architecture.png
-│       ├── docker_layer.png
-│       ├── docker_namespace_cgroups.png
-│       ├── docker_cgroup_and_namespace.jpeg
-│       └── image.png
+├── demo/                    # CVE-2025-62725 live demo (GNS3)
+│   ├── README.md            # step-by-step reproduction guide
+│   ├── attack.py            # orchestratore — ARP poisoning + fake registry
+│   ├── arp_spoof.py         # ARP cache poisoning (scapy)
+│   └── malicious_registry.py # fake OCI registry HTTP server
 └── archive/                 # superseded drafts and unrelated files
     ├── docker-security-slides.html   # original monolithic single-file version
     ├── extra-slides/                 # old slide iterations
@@ -101,6 +101,7 @@ docker-security-report/
 |-----|-------------|------|-------|
 | CVE-2025-9074 | SSRF + Privilege Escalation — Docker Desktop internal API unauthenticated | 9.3 | 04 |
 | CVE-2019-5021 | Null root password — Official Alpine images 3.3–3.9 | 9.8 | 08 |
+| CVE-2025-62725 | OCI Resolver MITM — SSH Key Injection via plain HTTP registry interception | Critical | demo/ |
 
 ### BCPs Covered
 - **Daemon**: mTLS (port 2376), SSH tunneling, `docker context`, ECI, loopback binding + reverse proxy
@@ -114,6 +115,8 @@ docker-security-report/
 
 ## GNS3 Demo Architecture
 
+### Demo 1 — Container Escape via `--privileged`
+
 ```
 Kali Linux (attacker) ──→ Docker Host (target) ──→ Container (--privileged)
 ```
@@ -125,3 +128,24 @@ Kali Linux (attacker) ──→ Docker Host (target) ──→ Container (--priv
 4. `chroot /mnt` → interactive root shell on host OS
 
 **Mitigation**: `--cap-drop=ALL` terminates the chain at step 3 (`EPERM`). Rootless Mode makes step 4 impossible (uid=100155 on host). Falco fires `CRITICAL` on the mount syscall.
+
+---
+
+### Demo 2 — CVE-2025-62725: OCI Resolver MITM SSH Key Injection
+
+```
+Alice (vittima) ──── Darth (MITM) ──── Registry OCI (10.0.0.5)
+10.0.0.10            10.0.0.30
+```
+
+**Vulnerability**: Docker Compose with `__TEST__INSECURE__REGISTRY__=1` uses plain HTTP for OCI registry communication. An attacker on the same network intercepts the unencrypted response and returns a malicious OCI config payload.
+
+**Attack chain**:
+1. Darth poisons Alice's ARP cache — becomes MITM between Alice and the registry
+2. Darth's fake OCI registry serves a crafted manifest in response to `docker compose config`
+3. The payload writes Darth's SSH public key to `~/.ssh/authorized_keys` on Alice
+4. Darth SSHes into Alice with no password — full shell access
+
+**Detection gap**: `trivy fs`, `trivy config`, and `trivy fs <binary>` all report zero findings. The vulnerability is behavioral (runtime env var), not detectable by static analysis.
+
+→ See [`demo/`](demo/README.md) for full step-by-step reproduction guide.

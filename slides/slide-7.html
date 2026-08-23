@@ -23,9 +23,9 @@
 #slide-img.active .img-body > *:nth-child(3) { opacity:1; transform:none; transition: opacity 0.45s 0.32s, transform 0.45s 0.32s; }
 #slide-img.active .img-body > *:nth-child(4) { opacity:1; transform:none; transition: opacity 0.45s 0.40s, transform 0.45s 0.40s; }
 
-/* ── Three criticisms side by side ── */
+/* ── Two criticisms side by side ── */
 .crit-row {
-  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
   flex: 1; min-height: 0;
 }
 
@@ -104,13 +104,13 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">03 · Image Security</div>
-    <div class="s-idx">11 / 15</div>
+    <div class="s-idx">11 / 16</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
     <div class="sec-heading">Image <span class="hl-green">Security</span></div>
     <div class="sec-desc">
-      Security problems often start long before a container ever runs, at the moment its image is pulled and built. The three criticisms below show how that trust gets misplaced.
+      Security problems often start long before a container ever runs, at the moment its image is pulled and built. The two criticisms below show how that trust gets misplaced.
     </div>
 
     <div class="img-body">
@@ -137,7 +137,7 @@
         </div>
       </div>
 
-      <!-- Three criticisms side by side -->
+      <!-- Two criticisms side by side -->
       <div class="crit-row">
 
         <div class="vec-item vc-green">
@@ -147,15 +147,8 @@
           </div>
         </div>
 
-        <div class="vec-item vc-blue">
-          <div class="vi-head">Criticism 2 · Inherited From Day One</div>
-          <div class="vi-body">
-            Starting <code>FROM ubuntu:22.04</code> or <code>FROM alpine</code> is the fastest way to get something working, nobody rebuilds a distro from scratch. But because of how layers stack, every flaw already baked into that base, patched or not, becomes <strong>permanently part of every image built on top of it</strong>, with no way to surgically remove it later.
-          </div>
-        </div>
-
         <div class="vec-item vc-yellow">
-          <div class="vi-head">Criticism 3 · Nothing Verifies What You Pulled</div>
+          <div class="vi-head">Criticism 2 · Nothing Verifies What You Pulled</div>
           <div class="vi-body">
             <code>docker pull</code> just works out of the box, no keys to manage, no extra setup. But by default there's <strong>no cryptographic proof</strong> that the bytes you just pulled are the same ones anyone audited, or even came from who you think published them.
           </div>
@@ -183,6 +176,7 @@
       <span class="n" onclick="goTo(12)">12</span>
       <span class="n" onclick="goTo(13)">13</span>
       <span class="n" onclick="goTo(14)">14</span>
+      <span class="n" onclick="goTo(15)">15</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -192,7 +186,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-oci-artifacts.html','slide-demo.html'];
   const CURRENT = 10;
 
   function goTo(idx) {

@@ -47,7 +47,9 @@
 
 .rl-head {
   font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 11px; line-height: 1.2;
+  max-width: 78%;
 }
+.rl-logo { position: absolute; top: 13px; right: 16px; height: 72px; width: auto; }
 
 .rl-list { display: flex; flex-direction: column; gap: 9px; }
 .rl-point { position: relative; padding-left: 15px; }
@@ -113,7 +115,7 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">05 · Automated Governance · Trivy &amp; Falco</div>
-    <div class="s-idx">14 / 15</div>
+    <div class="s-idx">14 / 16</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
@@ -127,8 +129,9 @@
       <div class="smr-cols">
 
         <div class="rl-item rl-trivy">
+          <img class="rl-logo" src="assets/trivy-logo.png" alt="Trivy logo"/>
           <div class="rl-label">Before It Ships</div>
-          <div class="rl-head">Trivy · Static Vulnerability Scanning</div>
+          <div class="rl-head">Static Vulnerability Scanning</div>
           <div class="rl-list">
             <div class="rl-point">
               <span class="rl-point-lead">What It Is</span>
@@ -147,6 +150,7 @@
         </div>
 
         <div class="rl-item rl-falco">
+          <img class="rl-logo" src="assets/falco-logo.png" alt="Falco logo"/>
           <div class="rl-label">While It's Running</div>
           <div class="rl-head">Falco · Runtime Behavior Detection</div>
           <div class="rl-list">
@@ -200,6 +204,7 @@
       <span class="n" onclick="goTo(12)">12</span>
       <span class="n on" onclick="goTo(13)">13</span>
       <span class="n" onclick="goTo(14)">14</span>
+      <span class="n" onclick="goTo(15)">15</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -209,7 +214,7 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-demo.html'];
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-oci-artifacts.html','slide-demo.html'];
   const CURRENT = 13;
 
   function goTo(idx) {

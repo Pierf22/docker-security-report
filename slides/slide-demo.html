@@ -66,6 +66,19 @@
   padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
 }
 
+/* command / yaml block */
+.rl-cmd {
+  display: block;
+  margin-top: 6px;
+  background: var(--surf2); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 8px 11px;
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.6;
+  color: var(--text2); white-space: normal;
+}
+.rl-cmd .c-key { color: var(--red-b); }
+.rl-cmd .c-val { color: var(--text); }
+.rl-cmd .c-dim { color: var(--text3); }
+
 /* ── Closing note ── */
 .sd-note {
   flex-shrink: 0;
@@ -97,7 +110,7 @@
   <div class="s-header">
     <div class="s-course">Network &amp; Systems Security · A.A. 2025/26</div>
     <div class="s-topic">Part 2 · Practical Demo — CVE-2025-62725 Registry MITM</div>
-    <div class="s-idx">15 / 15</div>
+    <div class="s-idx">16 / 16</div>
   </div>
 
   <div class="s-content" style="padding-top:10px;">
@@ -134,12 +147,13 @@
           <div class="rl-head">CVE-2025-62725 · Compose Trusts the Response</div>
           <div class="rl-list">
             <div class="rl-point">
-              <span class="rl-point-lead">The Concept</span>
-              <span class="rl-point-body">Docker Compose resolves OCI artifact annotations by joining them directly into a local path, with no check that the result stays inside its own cache directory.</span>
+              <span class="rl-point-lead">What the Annotation Is For</span>
+              <span class="rl-point-body">An OCI compose artifact carries an annotation like <code>com.docker.compose.envfile</code>, meant to hold a plain <strong>filename</strong>. Compose takes that value and joins it onto its own local cache directory to decide where to save the resolved file, e.g. <code>cacheDir + "/" + annotationValue</code>.</span>
             </div>
             <div class="rl-point">
               <span class="rl-point-lead">Darth's Crafted Response</span>
-              <span class="rl-point-body">His fake registry answers with an artifact whose annotation is a path traversal, <code>../../../..</code>, instead of a normal filename.</span>
+              <span class="rl-point-body">Instead of a filename, his fake registry sets that annotation to a path traversal payload:</span>
+              <span class="rl-cmd"><span class="c-key">com.docker.compose.envfile</span>: <span class="c-val">"../../../.ssh/authorized_keys"</span></span>
             </div>
             <div class="rl-point">
               <span class="rl-point-lead">No Container Needed</span>
@@ -196,7 +210,8 @@
       <span class="n" onclick="goTo(11)">11</span>
       <span class="n" onclick="goTo(12)">12</span>
       <span class="n" onclick="goTo(13)">13</span>
-      <span class="n on" onclick="goTo(14)">14</span>
+      <span class="n" onclick="goTo(14)">14</span>
+      <span class="n on" onclick="goTo(15)">15</span>
     </div>
     <div class="nav-hint">
       <span class="key">←</span><span class="key">→</span>&nbsp;navigate&nbsp;&nbsp;<span class="key">Space</span>&nbsp;next
@@ -206,8 +221,8 @@
 
 </div>
 <script>
-  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-demo.html'];
-  const CURRENT = 14;
+  const PAGES = ['index.html','slide-2.html','slide-attack.html','slide-4.html','slide-6.html','slide-runtime-exposure.html','slide-cve-2019-5736.html','slide-mitig-shift.html','slide-mitig-blast.html','slide-mitig-secrets.html','slide-7.html','slide-9.html','slide-hardened-images.html','slide-mitig-runtime.html','slide-oci-artifacts.html','slide-demo.html'];
+  const CURRENT = 15;
 
   function goTo(idx) {
     const next = ((idx % PAGES.length) + PAGES.length) % PAGES.length;
