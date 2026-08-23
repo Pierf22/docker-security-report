@@ -2,105 +2,95 @@
 
 **Docker Compose OCI Resolver: MITM SSH Key Injection**
 
-Un attaccante posizionato come MITM tra Alice e il registry OCI intercetta la comunicazione non cifrata di Docker Compose e inietta una chiave SSH nella macchina vittima, senza che nessun tool di scansione statica lo rilevi.
+An attacker positioned as MITM between Alice and the OCI registry intercepts Docker Compose's unencrypted communication and injects an SSH key into the victim machine, without any static scanner detecting it.
 
-## Topologia
+## Attack scripts
 
+| File | Role |
+|------|------|
+| `attack.py` | Orchestrator, coordinates ARP poisoning and fake registry |
+| `arp_spoof.py` | Poisons Alice's ARP cache, redirects HTTP traffic to Darth |
+| `malicious_registry.py` | HTTP server that mimics the OCI registry and serves a crafted manifest |
+
+**Flow:** Darth positions himself between Alice and `10.0.0.5`. When Docker Compose fetches OCI configs over plain HTTP, the fake server responds with a payload that writes `darth_key.pub` into Alice's `~/.ssh/authorized_keys`.
+
+## Phase 0: Normal operation (before the attack)
+
+**On the registry node**, verify the registry is up:
+```bash
+docker ps
 ```
-Alice (vittima)   ──────   Darth (attaccante)
-10.0.0.10                  10.0.0.30
-Ubuntu 25.10               Raspberry Pi
 
-       │                         │
-       └───────── Registry ───────┘
-                 10.0.0.5
-                 OCI HTTP
-```
-
-## Script di attacco
-
-| File | Ruolo |
-|------|-------|
-| `attack.py` | Orchestratore, coordina ARP poisoning e fake registry |
-| `arp_spoof.py` | Avvelena la cache ARP di Alice, redirige il traffico HTTP verso Darth |
-| `malicious_registry.py` | Server HTTP che imita il registry OCI e serve un manifest manipolato |
-
-**Flusso:** Darth si interpone tra Alice e `10.0.0.5`. Quando Docker Compose richiede i config OCI via plain HTTP, il server fasullo risponde con un payload che scrive `darth_key.pub` in `~/.ssh/authorized_keys` di Alice.
-
-## Fase 0: Operazione normale (prima dell'attacco)
-
-Verifica che il registry risponde normalmente e che nessuna chiave è presente.
-
-**Su Alice:**
+**On Alice**, confirm connectivity and that no key is present:
 ```bash
 cd initech-project/
 docker compose ps
 ```
 
-> Docker Compose contatta il registry. Il registry richiede autenticazione, comportamento corretto, nessuna anomalia.
+> Docker Compose contacts the registry. The registry requires authentication, expected behavior, no anomaly.
 
-## Fase 1: Preparazione
+## Phase 1: Reset to clean state
 
-**Su Alice:**
+**On Alice:**
 ```bash
 rm -rf ~/.cache/docker-compose/
 > ~/.ssh/authorized_keys
-cat ~/.ssh/authorized_keys     # output vuoto, nessuna chiave
+cat ~/.ssh/authorized_keys     # empty output, no key
 ping -c 2 10.0.0.5
 ping -c 2 10.0.0.30
 ```
 
-**Su Darth:**
+**On Darth:**
 ```bash
 ping -c 2 10.0.0.10
 ping -c 2 10.0.0.5
 ```
 
-## Fase 2: Attacco
+## Phase 2: Attack
 
-**Su Darth (prima):**
+**On Darth (first):**
 ```bash
 sudo python3 ~/attack/attack.py
 ```
 
-Darth avvia ARP poisoning e il fake registry. In attesa di richieste da Alice.
+Darth starts ARP poisoning and the fake registry, waiting for requests from Alice.
 
-**Su Alice (dopo che Darth è in ascolto):**
+**On Alice (after Darth is listening):**
 ```bash
 docker compose config 2>/dev/null
 ```
 
-Docker Compose risolve i config OCI dal registry via HTTP. Il traffico transita attraverso Darth, che serve il payload malevolo.
+Docker Compose resolves OCI configs from the registry over plain HTTP. The traffic goes through Darth, who serves the malicious payload.
 
-## Fase 3: Verifica
+## Phase 3: Verify
 
-**Su Alice:**
+**On Alice:**
 ```bash
 cat ~/.ssh/authorized_keys
 # ssh-rsa AAAA... darth@initech-attack
 ```
 
-**Su Darth:**
+**On Darth:**
 ```bash
 ssh -i ~/attack/darth_key ubuntu@10.0.0.10
 ```
 
-Darth ottiene una shell interattiva su Alice senza password.
+Darth gets an interactive shell on Alice with no password.
 
-## Fase 4: Detection gap (Trivy)
+## Phase 4: Detection gap (Trivy)
 
-**Su Alice:**
+**On Alice:**
 ```bash
 trivy fs ~/initech-project/
 trivy config ~/initech-project/docker-compose.yml
 trivy fs ~/.docker/cli-plugins/docker-compose 2>/dev/null | grep -i CVE-2025-62725
 ```
 
-Tutti e tre i comandi non rilevano nulla. Trivy analizza staticamente i manifest e i filesystem, non esegue il binario e non può rilevare comportamenti condizionali attivati a runtime dalla variabile `__TEST__INSECURE__REGISTRY__`.
+All three commands report nothing. Trivy performs static analysis on manifests and filesystems, it does not execute the binary and cannot detect runtime behavior conditioned on `__TEST__INSECURE__REGISTRY__`.
 
-## Perché funziona
+## Why it works
 
-Il binary `docker-compose` installato su Alice è stato compilato con una modifica al resolver OCI (`internal/oci/resolver.go`):
+The `docker-compose` binary installed on Alice was compiled with a patch to the OCI resolver (`internal/oci/resolver.go`):
 
 ```go
 docker.WithPlainHTTP(func(s string) (bool, error) {
@@ -109,10 +99,10 @@ docker.WithPlainHTTP(func(s string) (bool, error) {
 }),
 ```
 
-Quando `__TEST__INSECURE__REGISTRY__=1` è impostato nell'ambiente, il resolver usa plain HTTP invece di HTTPS, eliminando TLS e qualsiasi verifica dell'identità del server. Darth può rispondere al posto del registry legittimo.
+When `__TEST__INSECURE__REGISTRY__=1` is set in the environment, the resolver uses plain HTTP instead of HTTPS, removing TLS and any server identity verification. Darth can respond in place of the legitimate registry.
 
-## Indicatori di compromissione (post-mortem)
+## Indicators of compromise (post-mortem)
 
-- Hash del binario `~/.docker/cli-plugins/docker-compose` diverso dalla versione ufficiale
-- Voce non autorizzata in `~/.ssh/authorized_keys`
-- Traffico HTTP verso il registry invece di HTTPS (porta 80 invece di 443)
+- Hash of `~/.docker/cli-plugins/docker-compose` differs from the official release
+- Unauthorized entry in `~/.ssh/authorized_keys`
+- HTTP traffic to the registry instead of HTTPS (port 80 instead of 443)
