@@ -67,6 +67,12 @@ ssh -i ~/attack/darth_key ubuntu@10.0.0.10
 
 Darth gets an interactive shell on Alice with no password.
 
+## GNS3 project
+
+The full GNS3 project (topology, appliances, disk images) is available on Google Drive:
+
+[Download GNS3 project](https://drive.google.com/file/d/1olWFDnEbQLLe24RE1CddJ00YV7KWue1g/view?usp=sharing)
+
 ## Fix
 
 - Update Docker Compose to a patched version
