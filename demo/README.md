@@ -27,7 +27,7 @@ cd initech-project/
 docker compose ps
 ```
 
-## Phase 1: Reset to clean state
+## Phase 1: Preparation
 
 **On Alice:**
 ```bash
