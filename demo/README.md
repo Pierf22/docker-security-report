@@ -4,6 +4,20 @@
 
 An attacker positioned as MITM between Alice and the OCI registry intercepts Docker Compose's unencrypted communication and injects an SSH key into the victim machine, without any static scanner detecting it.
 
+## GNS3 project
+
+The full GNS3 project (topology, appliances, disk images) is available on Google Drive:
+
+[Download GNS3 project](https://drive.google.com/file/d/1olWFDnEbQLLe24RE1CddJ00YV7KWue1g/view?usp=sharing)
+
+Once downloaded, import it into GNS3:
+
+1. Open GNS3
+2. **File → Import portable project**
+3. Select the downloaded `.gns3project` file
+4. GNS3 will extract the topology, appliances, and disk images automatically
+5. Start all nodes and proceed with the phases below
+
 ## Attack scripts
 
 | File | Role |
@@ -66,20 +80,6 @@ ssh -i ~/attack/darth_key ubuntu@10.0.0.10
 ```
 
 Darth gets an interactive shell on Alice with no password.
-
-## GNS3 project
-
-The full GNS3 project (topology, appliances, disk images) is available on Google Drive:
-
-[Download GNS3 project](https://drive.google.com/file/d/1olWFDnEbQLLe24RE1CddJ00YV7KWue1g/view?usp=sharing)
-
-Once downloaded, import it into GNS3:
-
-1. Open GNS3
-2. **File → Import portable project**
-3. Select the downloaded `.gns3project` file
-4. GNS3 will extract the topology, appliances, and disk images automatically
-5. Start all nodes and proceed with the phases above
 
 ## Fix
 
