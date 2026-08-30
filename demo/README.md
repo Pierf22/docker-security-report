@@ -73,6 +73,14 @@ The full GNS3 project (topology, appliances, disk images) is available on Google
 
 [Download GNS3 project](https://drive.google.com/file/d/1olWFDnEbQLLe24RE1CddJ00YV7KWue1g/view?usp=sharing)
 
+Once downloaded, import it into GNS3:
+
+1. Open GNS3
+2. **File → Import portable project**
+3. Select the downloaded `.gns3project` file
+4. GNS3 will extract the topology, appliances, and disk images automatically
+5. Start all nodes and proceed with the phases above
+
 ## Fix
 
 - Update Docker Compose to a patched version
