@@ -66,6 +66,24 @@
   padding: 1px 4px; color: var(--yellow); border: 1px solid var(--border2);
 }
 
+/* ── Multi-stage build card ── */
+.rl-ms-desc {
+  font-size: 15.5px; color: var(--text2); line-height: 1.5; margin-bottom: 10px;
+}
+.df-block {
+  background: var(--surf2); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 10px 12px;
+  overflow: hidden;
+}
+.df-block pre {
+  font-family: var(--mono); font-size: 12.5px;
+  line-height: 1.7; color: var(--text2); margin: 0;
+  white-space: pre;
+}
+.df-comment { color: var(--text3); }
+.df-kw { color: var(--cyan); font-weight: 700; }
+.df-stage { color: var(--orange); font-weight: 600; }
+
 /* ── Closing note ── */
 .hi-note {
   flex-shrink: 0;
@@ -126,38 +144,39 @@
 
         <div class="rl-item rl-check">
           <div class="rl-label">Mechanism 2</div>
-          <div class="rl-head">Check Before You Deploy · Fixed Tag, Verified</div>
-          <div class="rl-list">
-            <div class="rl-point">
-              <span class="rl-point-lead">Pin a Fixed Tag</span>
-              <span class="rl-point-body">Use a specific version tag instead of a floating one like <code>:latest</code>, so the image that gets checked is exactly the one that gets deployed.</span>
-            </div>
-            <div class="rl-point">
-              <span class="rl-point-lead">Check It on Docker's Site</span>
-              <span class="rl-point-body">Docker's own site shows the vulnerability report for that exact tag, broken down by severity, before it's ever pulled.</span>
-            </div>
-            <div class="rl-point">
-              <span class="rl-point-lead">Re-Check on Every Bump</span>
-              <span class="rl-point-body">Moving the pin to a newer tag means a new report, treat it as a new check, not a formality.</span>
-            </div>
+          <div class="rl-head">Multi-Stage Build · Minimal Runtime Image</div>
+          <div class="rl-ms-desc">
+            Separate build from runtime: only the final artefact ships. Compiler, source code, and build tools never end up in the deployed image.
+          </div>
+          <div class="df-block">
+            <pre><span class="df-comment"># Stage 1 · Build</span>
+<span class="df-kw">FROM</span> golang:1.22-alpine <span class="df-kw">AS</span> <span class="df-stage">builder</span>
+<span class="df-kw">WORKDIR</span> /app
+<span class="df-kw">COPY</span> . .
+<span class="df-kw">RUN</span> CGO_ENABLED=0 go build -o server .
+
+<span class="df-comment"># Stage 2 · Runtime only</span>
+<span class="df-kw">FROM</span> scratch
+<span class="df-kw">COPY</span> --from=<span class="df-stage">builder</span> /app/server /server
+<span class="df-kw">ENTRYPOINT</span> ["/server"]</pre>
           </div>
         </div>
 
         <div class="rl-item rl-rebuild">
           <div class="rl-label">Mechanism 3</div>
-          <div class="rl-head">Rebuild Regularly · Images Don't Patch Themselves</div>
+          <div class="rl-head">Verify &amp; Rebuild · Stay Current</div>
           <div class="rl-list">
             <div class="rl-point">
-              <span class="rl-point-lead">The Concept</span>
-              <span class="rl-point-body">An image is immutable once built, so nothing patched after that point reaches a container running from it.</span>
+              <span class="rl-point-lead">Pin a Specific Tag</span>
+              <span class="rl-point-body">Use <code>ubuntu:22.04</code>, not <code>:latest</code> — the tag you verify must be the exact tag you deploy.</span>
             </div>
             <div class="rl-point">
-              <span class="rl-point-lead">Why It Matters</span>
-              <span class="rl-point-body">An image that was clean on day one can go stale within months, as new CVEs surface in packages already baked in.</span>
+              <span class="rl-point-lead">Verify CVEs Before Deploying</span>
+              <span class="rl-point-body">Docker Hub shows the full vulnerability report for each tag. Check before pulling, re-check on every tag bump.</span>
             </div>
             <div class="rl-point">
-              <span class="rl-point-lead">Pair It With the Vuln Check</span>
-              <span class="rl-point-body">Every scheduled rebuild is another chance to catch a newly disclosed vulnerability on the pinned tag before it ships.</span>
+              <span class="rl-point-lead">Rebuild Regularly</span>
+              <span class="rl-point-body">Images are <strong>immutable</strong> — they don't patch themselves. A clean image on day one can go stale within months as new CVEs surface in baked-in packages.</span>
             </div>
           </div>
         </div>
