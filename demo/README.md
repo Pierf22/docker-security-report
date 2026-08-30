@@ -81,6 +81,17 @@ ssh -i ~/attack/darth_key ubuntu@10.0.0.10
 
 Darth gets an interactive shell on Alice with no password.
 
+## Notes on 404 warnings
+
+While the attack is running, Alice's terminal may show log lines like:
+
+```
+INFO[0000] fetch failed after status: 404 Not Found host=10.0.0.5
+```
+
+These are **expected and harmless**. After receiving the malicious manifest, Docker Compose verifies each blob by asking the registry: *"does a manifest with this digest also exist?"* The correct answer is 404 — it is a blob, not a manifest. Docker Compose receives the 404, accepts it, and falls back to reading the blob content from the inline `data` field already present in the manifest. The attack proceeds normally.
+
+
 ## Fix
 
 - Update Docker Compose to a patched version
