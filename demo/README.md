@@ -6,11 +6,7 @@ An attacker positioned as MITM between Alice and the OCI registry intercepts Doc
 
 ## GNS3 project
 
-The full GNS3 project (topology, appliances, disk images) is available on Google Drive:
-
-[Download GNS3 project](https://drive.google.com/file/d/1olWFDnEbQLLe24RE1CddJ00YV7KWue1g/view?usp=sharing)
-
-Once downloaded, import it into GNS3:
+The full GNS3 project (topology, appliances, disk images) is available on Google Drive. Once downloaded, import it into GNS3:
 
 1. Open GNS3
 2. **File → Import portable project**
