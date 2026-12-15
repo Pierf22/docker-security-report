@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/banner.png" alt="Docker Security Vulnerabilities: architecture, attack surface and common vulnerabilities" width="100%">
+
 # 🐳 Docker Security: Attack Surface, Real CVEs & Hardening
 
 **A deep dive into container security, from the Docker daemon API down to the kernel, with a live end-to-end exploit of a critical supply chain vulnerability.**
